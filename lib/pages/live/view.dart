@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:PiliPlus/common/skeleton/video_card_v.dart';
 import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
 import 'package:PiliPlus/common/style.dart';
@@ -21,6 +23,7 @@ import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/grid.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/theme_utils.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
@@ -29,6 +32,7 @@ import 'package:material_ui/material_ui.dart';
 class LivePage extends StatefulWidget {
   const LivePage({super.key});
 
+  /// 创建直播首页状态。
   @override
   State<LivePage> createState() => _LivePageState();
 }
@@ -39,9 +43,16 @@ class _LivePageState extends State<LivePage>
   late TextScaler textScaler;
   late ColorScheme colorScheme;
 
+  /// 返回直播页时保留当前分区和列表位置。
   @override
   bool get wantKeepAlive => true;
 
+  /// 吸顶区域和列表使用同一背景，避免滚动时透出卡片。
+  Color get _background => colorScheme.isDark && Pref.isPureBlackTheme
+      ? colorScheme.surface
+      : colorScheme.surfaceContainerLow;
+
+  /// 响应主题和系统字号变化。
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -49,13 +60,13 @@ class _LivePageState extends State<LivePage>
     colorScheme = ColorScheme.of(context);
   }
 
+  /// 保留原有滚动、刷新和底部导航留白。
   @override
   Widget build(BuildContext context) {
     super.build(context);
     return Container(
-      clipBehavior: Clip.hardEdge,
-      margin: const EdgeInsets.symmetric(horizontal: Style.safeSpace),
-      decoration: const BoxDecoration(borderRadius: Style.mdRadius),
+      color: _background,
+      padding: const .symmetric(horizontal: Style.safeSpace),
       child: refreshIndicator(
         key: controller.refreshKey,
         onRefresh: controller.onRefresh,
@@ -72,18 +83,19 @@ class _LivePageState extends State<LivePage>
     );
   }
 
+  /// 关注区收起后，固定栏高度包含分区按钮及上下留白。
   Widget _buildTop(Pair<LiveCardList?, LiveCardList?> data) {
     final list = data.second?.cardData?.areaEntranceV3?.list;
     if (list == null) return const SliverToBoxAdapter();
 
-    final areaHeight = 10.0 + textScaler.scale(14);
+    final areaHeight = max(44.0, 30 + textScaler.scale(14));
     final area = _buildLiveArea(list, areaHeight);
 
     final follow = data.first;
     if (follow != null) {
       return LiveSliverPinnedHeader(
-        areaHeight: areaHeight + 16 /* padding */,
-        backgroundColor: colorScheme.surface,
+        areaHeight: areaHeight + 16,
+        backgroundColor: _background,
         callback: controller.onTopHeightChanged,
         child: Column(
           children: [..._buildFollowList(follow), area],
@@ -93,11 +105,36 @@ class _LivePageState extends State<LivePage>
 
     controller.onTopHeightChanged(0.0);
     return SliverPinnedHeader(
-      backgroundColor: colorScheme.surface,
+      backgroundColor: _background,
       child: area,
     );
   }
 
+  /// 分区与排序标签共用选中状态和文字配色。
+  Widget _filterChip({
+    required String text,
+    required bool selected,
+    required double fontSize,
+    required VoidCallback onTap,
+  }) {
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: SearchText(
+        text: text,
+        height: 1,
+        fontSize: fontSize,
+        padding: const .symmetric(horizontal: 14, vertical: 15),
+        bgColor: selected ? colorScheme.primaryContainer : colorScheme.surface,
+        textColor: selected
+            ? colorScheme.onPrimaryContainer
+            : colorScheme.onSurfaceVariant,
+        onTap: (_) => onTap(),
+      ),
+    );
+  }
+
+  /// 分类可以横滑，首帧、赛事和全部标签按钮固定在右侧。
   Widget _buildLiveArea(List<CardLiveItem> list, double areaHeight) {
     return Padding(
       padding: const .symmetric(vertical: 8.0),
@@ -105,7 +142,6 @@ class _LivePageState extends State<LivePage>
         children: [
           Expanded(
             child: SizedBox(
-              // 10+14*textScaler
               height: areaHeight,
               child: Obx(() {
                 final areaIndex = controller.areaIndex.value;
@@ -113,23 +149,16 @@ class _LivePageState extends State<LivePage>
                   scrollDirection: .horizontal,
                   padding: const .only(right: 8),
                   physics: const AlwaysScrollableScrollPhysics(),
-                  separatorBuilder: (_, _) => const SizedBox(width: 12),
+                  separatorBuilder: (_, _) => const SizedBox(width: 8),
                   itemBuilder: (context, index) {
                     final isFirst = index == 0;
                     late final item = list[index - 1];
                     final isCurr = index == areaIndex;
-                    return SearchText(
-                      height: 1,
+                    return _filterChip(
                       fontSize: 14,
-                      padding: const .symmetric(horizontal: 8, vertical: 5),
                       text: isFirst ? '推荐' : item.title!,
-                      bgColor: isCurr
-                          ? colorScheme.secondaryContainer
-                          : Colors.transparent,
-                      textColor: isCurr
-                          ? colorScheme.onSecondaryContainer
-                          : null,
-                      onTap: (_) => controller.onSelectArea(
+                      selected: isCurr,
+                      onTap: () => controller.onSelectArea(
                         index,
                         isFirst ? null : item,
                       ),
@@ -141,9 +170,9 @@ class _LivePageState extends State<LivePage>
             ),
           ),
           iconButton(
-            size: 26,
-            iconSize: 18,
-            context: context,
+            size: 44,
+            iconSize: 21,
+            iconColor: colorScheme.primary,
             tooltip: '切换${controller.showFirstFrame ? '封面' : '首帧'}',
             icon: controller.showFirstFrame
                 ? const Icon(MdiIcons.alphaFBox)
@@ -153,13 +182,12 @@ class _LivePageState extends State<LivePage>
               setState(() {});
             },
           ),
-          const SizedBox(width: 8),
           iconButton(
-            size: 26,
-            iconSize: 16,
-            context: context,
+            size: 44,
+            iconSize: 21,
+            iconColor: colorScheme.onSurfaceVariant,
             tooltip: '游戏赛事',
-            icon: const Icon(Icons.gamepad),
+            icon: const Icon(Icons.sports_esports_outlined),
             onPressed: () => Get.toNamed(
               '/webview',
               parameters: {
@@ -169,13 +197,12 @@ class _LivePageState extends State<LivePage>
               },
             ),
           ),
-          const SizedBox(width: 8),
           iconButton(
-            size: 26,
-            iconSize: 16,
-            context: context,
+            size: 44,
+            iconSize: 21,
+            iconColor: colorScheme.onSurfaceVariant,
             tooltip: '全部标签',
-            icon: const Icon(Icons.widgets),
+            icon: const Icon(Icons.grid_view_rounded),
             onPressed: () => Get.to(const LiveAreaPage()),
           ),
         ],
@@ -183,14 +210,20 @@ class _LivePageState extends State<LivePage>
     );
   }
 
-  late final gridDelegate = SliverGridDelegateWithExtentAndRatio(
-    mainAxisSpacing: Style.cardSpace,
-    crossAxisSpacing: Style.cardSpace,
-    maxCrossAxisExtent: Grid.smallCardWidth,
-    childAspectRatio: Style.aspectRatio,
-    mainAxisExtent: textScaler.scale(90),
-  );
+  /// 加载占位与直播卡片共用列宽和按实际字号计算的文字高度。
+  SliverGridDelegateWithExtentAndRatio get gridDelegate =>
+      SliverGridDelegateWithExtentAndRatio(
+        mainAxisSpacing: Style.cardSpace,
+        crossAxisSpacing: Style.cardSpace,
+        maxCrossAxisExtent: Grid.smallCardWidth,
+        childAspectRatio: Style.aspectRatio,
+        mainAxisExtent: max(
+          90.0,
+          textScaler.scale(14) * 2.8 + textScaler.scale(12) * 1.3 + 32,
+        ),
+      );
 
+  /// 支持推荐和分区两种数据结构，保留原有分页与重试。
   Widget _buildBody(LoadingState<List?> loadingState) {
     return switch (loadingState) {
       Loading() => SliverPadding(
@@ -207,32 +240,24 @@ class _LivePageState extends State<LivePage>
         slivers: [
           if (controller.newTags case final newTags? when newTags.isNotEmpty)
             SliverPinnedHeader(
-              backgroundColor: colorScheme.surface,
+              backgroundColor: _background,
               child: SizedBox(
-                // 8+10+13*textScaler
-                height: 18.0 + textScaler.scale(13),
+                height: 38.0 + textScaler.scale(13),
                 child: Obx(() {
                   final tagIndex = controller.tagIndex.value;
                   return ListView.separated(
                     scrollDirection: .horizontal,
                     padding: const .only(bottom: 8),
-                    separatorBuilder: (_, _) => const SizedBox(width: 12),
+                    separatorBuilder: (_, _) => const SizedBox(width: 8),
                     physics: const AlwaysScrollableScrollPhysics(),
                     itemBuilder: (context, index) {
                       final item = newTags[index];
                       final isCurr = index == tagIndex;
-                      return SearchText(
-                        height: 1,
+                      return _filterChip(
                         fontSize: 13,
-                        padding: const .symmetric(horizontal: 8, vertical: 5),
                         text: item.name!,
-                        bgColor: isCurr
-                            ? colorScheme.secondaryContainer
-                            : Colors.transparent,
-                        textColor: isCurr
-                            ? colorScheme.onSecondaryContainer
-                            : null,
-                        onTap: (value) =>
+                        selected: isCurr,
+                        onTap: () =>
                             controller.onSelectTag(index, item.sortType),
                       );
                     },
@@ -272,6 +297,7 @@ class _LivePageState extends State<LivePage>
     };
   }
 
+  /// 关注人数允许换行，为右侧查看更多保留点击空间。
   Iterable<Widget> _buildFollowList(LiveCardList item) sync* {
     final totalCount = item.cardData?.myIdolV1?.extraInfo?.totalCount ?? 0;
     final list = item.cardData?.myIdolV1?.list;
@@ -283,22 +309,22 @@ class _LivePageState extends State<LivePage>
       child: Row(
         mainAxisAlignment: .spaceBetween,
         children: [
-          Text.rich(
-            TextSpan(
+          Expanded(
+            child: Wrap(
+              spacing: 8,
+              crossAxisAlignment: .center,
               children: [
-                const TextSpan(text: '我的关注  '),
-                TextSpan(
-                  text: totalCount.toString(),
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: colorScheme.primary,
+                Text(
+                  '我的关注',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: .w600,
                   ),
                 ),
-                TextSpan(
-                  text: '人正在直播',
+                Text(
+                  '$totalCount人正在直播',
                   style: TextStyle(
-                    fontSize: 13,
-                    color: colorScheme.outline,
+                    fontSize: 12,
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -306,7 +332,8 @@ class _LivePageState extends State<LivePage>
           ),
           moreTextButton(
             onTap: () => Get.to(const LiveFollowPage()),
-            color: colorScheme.outline,
+            padding: const .symmetric(vertical: 10),
+            color: colorScheme.primary,
           ),
         ],
       ),
@@ -316,14 +343,14 @@ class _LivePageState extends State<LivePage>
     }
   }
 
+  /// 主播头像和名称随字号留出高度，保留长按和右键入口。
   Widget _buildFollowBody(
     List<CardLiveItem> followList,
     int totalCount,
   ) {
     final listLength = followList.length;
     return SizedBox(
-      // 3+4+45+6+2+12*textScaler
-      height: 60.0 + textScaler.scale(12),
+      height: 64.0 + textScaler.scale(12) * 1.25,
       child: CustomScrollView(
         scrollDirection: Axis.horizontal,
         controller: controller.followController,
@@ -339,11 +366,11 @@ class _LivePageState extends State<LivePage>
                   child: GestureDetector(
                     onTap: () => Get.to(const LiveFollowPage()),
                     child: Container(
-                      width: 40,
-                      height: 40,
+                      width: 48,
+                      height: 48,
                       decoration: BoxDecoration(
                         shape: .circle,
-                        color: colorScheme.onInverseSurface,
+                        color: colorScheme.surfaceContainer,
                       ),
                       child: Icon(
                         Icons.keyboard_arrow_right,
@@ -393,7 +420,11 @@ class _LivePageState extends State<LivePage>
                           item.uname!,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12, height: 1),
+                          style: TextStyle(
+                            fontSize: 12,
+                            height: 1.25,
+                            color: colorScheme.onSurface,
+                          ),
                           textAlign: TextAlign.center,
                         ),
                       ],

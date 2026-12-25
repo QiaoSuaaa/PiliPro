@@ -34,15 +34,18 @@ class FollowItem extends StatelessWidget {
           afterMod: afterMod,
         ),
         style: FilledButton.styleFrom(
-          visualDensity: .compact,
-          tapTargetSize: .shrinkWrap,
-          padding: const .symmetric(horizontal: 15),
-          foregroundColor: isFollow ? colorScheme.outline : null,
-          backgroundColor: isFollow ? colorScheme.onInverseSurface : null,
+          minimumSize: const Size(72, 34),
+          padding: const .symmetric(horizontal: 14),
+          foregroundColor: isFollow
+              ? colorScheme.onSurfaceVariant
+              : colorScheme.onPrimary,
+          backgroundColor: isFollow
+              ? colorScheme.surfaceContainerHigh
+              : colorScheme.primary,
         ),
         child: Text(
           '${isFollow ? '已' : ''}关注',
-          style: const TextStyle(fontSize: 12),
+          style: const TextStyle(fontSize: 13, fontWeight: .w600),
         ),
       );
     }
@@ -65,16 +68,16 @@ class FollowItem extends StatelessWidget {
           }
         },
         child: Padding(
-          padding: const .symmetric(horizontal: 12, vertical: 10),
+          padding: const .symmetric(horizontal: 16, vertical: 12),
           child: Row(
             children: [
               PendantAvatar(
-                size: 45,
+                size: 48,
                 badgeSize: 14,
                 item.face,
                 officialType: item.officialVerify?.type,
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   spacing: 3,
@@ -84,22 +87,25 @@ class FollowItem extends StatelessWidget {
                       item.uname!,
                       maxLines: 1,
                       overflow: .ellipsis,
-                      style: const TextStyle(fontSize: 14),
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontSize: 15,
+                        fontWeight: .w600,
+                      ),
                     ),
-                    if (item.sign != null)
+                    if (item.sign?.isNotEmpty == true)
                       Text(
                         item.sign!,
                         maxLines: 1,
                         overflow: .ellipsis,
                         style: TextStyle(
                           fontSize: 13,
-                          color: colorScheme.outline,
+                          color: colorScheme.onSurfaceVariant,
                         ),
                       ),
                   ],
                 ),
               ),
-              ?followBtn,
+              if (followBtn != null) ...[const SizedBox(width: 8), followBtn],
             ],
           ),
         ),

@@ -42,6 +42,7 @@ class _HomePageState extends CommonPageState<HomePage>
     super.build(context);
     Widget tabBar;
     if (_homeController.tabs.length > 1) {
+      final textTheme = Theme.of(context).textTheme;
       tabBar = Padding(
         padding: const EdgeInsets.only(top: 4),
         child: SizedBox(
@@ -51,6 +52,20 @@ class _HomePageState extends CommonPageState<HomePage>
             controller: _homeController.tabController,
             tabs: _homeController.tabs.map((e) => Tab(text: e.label)).toList(),
             isScrollable: true,
+            labelPadding: const .symmetric(horizontal: 14),
+            labelColor: _colorScheme.onSurface,
+            unselectedLabelColor: _colorScheme.onSurfaceVariant,
+            labelStyle: textTheme.titleMedium!.copyWith(
+              fontSize: 17,
+              fontWeight: .w600,
+            ),
+            unselectedLabelStyle: textTheme.bodyLarge!.copyWith(fontSize: 15),
+            indicatorSize: .label,
+            indicator: UnderlineTabIndicator(
+              borderSide: BorderSide(width: 3, color: _colorScheme.primary),
+              borderRadius: Style.borderRadius6,
+              insets: const .symmetric(horizontal: 5),
+            ),
             dividerColor: Colors.transparent,
             dividerHeight: 0,
             splashBorderRadius: Style.mdRadius,
@@ -142,6 +157,7 @@ class _HomePageState extends CommonPageState<HomePage>
     );
   }
 
+  /// 绘制随主题切换的胶囊搜索框。
   Widget searchBar() {
     const borderRadius = BorderRadius.all(Radius.circular(25));
     return Expanded(
@@ -149,7 +165,7 @@ class _HomePageState extends CommonPageState<HomePage>
         height: 44,
         child: Material(
           borderRadius: borderRadius,
-          color: _colorScheme.onSecondaryContainer.withValues(alpha: 0.05),
+          color: _colorScheme.surfaceContainer,
           child: InkWell(
             borderRadius: borderRadius,
             splashColor: _colorScheme.primaryContainer.withValues(
@@ -166,7 +182,8 @@ class _HomePageState extends CommonPageState<HomePage>
                 const SizedBox(width: 14),
                 Icon(
                   Icons.search_outlined,
-                  color: _colorScheme.onSecondaryContainer,
+                  size: 21,
+                  color: _colorScheme.onSurfaceVariant,
                   semanticLabel: '搜索',
                 ),
                 const SizedBox(width: 10),
@@ -176,7 +193,7 @@ class _HomePageState extends CommonPageState<HomePage>
                       _homeController.defaultSearch.value,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: _colorScheme.outline),
+                      style: TextStyle(color: _colorScheme.onSurfaceVariant),
                     ),
                   ),
                 ),

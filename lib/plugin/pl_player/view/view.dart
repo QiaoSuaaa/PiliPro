@@ -1330,8 +1330,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     final primary = isFullScreen && colorScheme.isLight
         ? colorScheme.inversePrimary
         : colorScheme.primary;
-    late final thumbGlowColor = primary.withAlpha(80);
-    late final bufferedBarColor = primary.withValues(alpha: 0.4);
+    late final thumbGlowColor = primary.withValues(alpha: 0.24);
+    const bufferedBarColor = Color(0x80FFFFFF);
     const TextStyle textStyle = TextStyle(
       color: Colors.white,
       fontSize: 12,
@@ -1721,7 +1721,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                           buffered: plPlayerController.buffered.value,
                           total: plPlayerController.duration.value,
                           progressBarColor: primary,
-                          baseBarColor: const Color(0x33FFFFFF),
+                          baseBarColor: const Color(0x40FFFFFF),
                           bufferedBarColor: bufferedBarColor,
                           thumbColor: primary,
                           thumbGlowColor: thumbGlowColor,

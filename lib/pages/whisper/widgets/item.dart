@@ -73,13 +73,12 @@ class WhisperSessionItem extends StatelessWidget {
         : null;
 
     final theme = Theme.of(context);
+    final unread = item.hasUnread() && item.unread.style != .UNREAD_STYLE_NONE;
 
     return ListTile(
       safeArea: true,
       tileColor: item.isPinned
-          ? theme.colorScheme.onInverseSurface.withValues(
-              alpha: theme.isDark ? 0.4 : 0.8,
-            )
+          ? theme.colorScheme.primary.withValues(alpha: 0.06)
           : null,
       onLongPress: () => showDialog(
         context: context,
@@ -267,7 +266,7 @@ class WhisperSessionItem extends StatelessWidget {
                 : null,
             child: PendantAvatar(
               avatar,
-              size: 42,
+              size: 48,
               badgeSize: 14,
               pendantImage: pendant?.resImage.imageSrc.remote.hasUrl() == true
                   ? pendant!.resImage.imageSrc.remote.url
@@ -298,6 +297,7 @@ class WhisperSessionItem extends StatelessWidget {
                     overflow: .ellipsis,
                     style: TextStyle(
                       fontSize: 15,
+                      fontWeight: unread && !item.isMuted ? .w600 : .w500,
                       color:
                           vipInfo?['status'] != null &&
                               vipInfo!['status'] > 0 &&
@@ -331,30 +331,39 @@ class WhisperSessionItem extends StatelessWidget {
               DateFormatUtils.dateFormat((item.timestamp ~/ 1000000).toInt()),
               style: TextStyle(
                 fontSize: 12,
-                color: theme.colorScheme.outline,
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
         ],
       ),
       subtitle: Row(
+        spacing: 6,
         children: [
+          if (item.isPinned)
+            Icon(
+              Icons.push_pin_outlined,
+              size: 14,
+              color: theme.colorScheme.primary,
+              semanticLabel: '已置顶',
+            ),
           Expanded(
             child: Text(
               item.msgSummary.rawMsg,
               maxLines: 1,
               overflow: .ellipsis,
-              style: theme.textTheme.labelMedium!.copyWith(
-                color: theme.colorScheme.outline,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
           ),
           if (item.isMuted)
             Icon(
               size: 16,
-              Icons.notifications_off,
-              color: theme.colorScheme.outline,
+              Icons.notifications_off_outlined,
+              semanticLabel: '免打扰',
+              color: theme.colorScheme.onSurfaceVariant,
             )
-          else if (item.hasUnread() && item.unread.style != .UNREAD_STYLE_NONE)
+          else if (unread)
             Badge(
               label: item.unread.style == .UNREAD_STYLE_NUMBER
                   ? Text(item.unread.number.toString())

@@ -81,6 +81,9 @@ class VideoCardV extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = ColorScheme.of(context);
+
+    /// 长按封面时沿用原有的保存菜单。
     void onLongPress() => imageSaveDialog(
       title: videoItem.title,
       cover: videoItem.cover,
@@ -90,11 +93,16 @@ class VideoCardV extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         Card(
+          color:
+              CardTheme.of(context).color ??
+              (colors.brightness == .dark
+                  ? colors.surfaceContainer
+                  : colors.surface),
           child: InkWell(
             onTap: onPushDetail,
             onLongPress: onLongPress,
             onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-            borderRadius: const .all(.circular(12)),
+            borderRadius: Style.cardRadius,
             child: Column(
               crossAxisAlignment: .start,
               children: [
@@ -105,13 +113,14 @@ class VideoCardV extends StatelessWidget {
                       aspectRatio: Style.aspectRatio,
                       child: NetworkImgLayer.adaptive(
                         src: videoItem.cover,
-                        borderRadius: const .vertical(top: .circular(12)),
+                        borderRadius: Style.coverRadius,
                       ),
                     ),
                     if (videoItem.duration > 0)
                       PBadge(
-                        bottom: 6,
+                        bottom: 7,
                         right: 7,
+                        padding: const .symmetric(horizontal: 5, vertical: 3),
                         size: .small,
                         type: .gray,
                         text: DurationUtils.formatDuration(
@@ -141,11 +150,12 @@ class VideoCardV extends StatelessWidget {
     );
   }
 
+  /// 按标题、统计信息与作者的顺序排版卡片内容。
   Widget content(BuildContext context) {
     final theme = Theme.of(context);
     return Expanded(
       child: Padding(
-        padding: const .fromLTRB(6, 5, 6, 5),
+        padding: const .fromLTRB(9, 7, 9, 6),
         child: Column(
           crossAxisAlignment: .start,
           children: [
@@ -154,10 +164,17 @@ class VideoCardV extends StatelessWidget {
                 videoItem.title,
                 maxLines: 2,
                 overflow: .ellipsis,
-                style: const TextStyle(height: 1.38),
+                style: theme.textTheme.titleSmall!.copyWith(
+                  height: 1.36,
+                  letterSpacing: 0,
+                ),
               ),
             ),
-            videoStat(theme),
+            FittedBox(
+              fit: .scaleDown,
+              alignment: .centerLeft,
+              child: videoStat(theme),
+            ),
             Row(
               spacing: 2,
               children: [
@@ -167,14 +184,19 @@ class VideoCardV extends StatelessWidget {
                     isStack: false,
                     size: .small,
                     type: .line_primary,
-                    fontSize: 9,
+                    fontSize: 10,
                   ),
                 if (videoItem.rcmdReason != null)
-                  PBadge(
-                    text: videoItem.rcmdReason,
-                    isStack: false,
-                    size: .small,
-                    type: .secondary,
+                  Flexible(
+                    child: FittedBox(
+                      fit: .scaleDown,
+                      child: PBadge(
+                        text: videoItem.rcmdReason,
+                        isStack: false,
+                        size: .small,
+                        type: .secondary,
+                      ),
+                    ),
                   ),
                 if (videoItem.goto == 'picture')
                   const PBadge(
@@ -182,7 +204,7 @@ class VideoCardV extends StatelessWidget {
                     isStack: false,
                     size: .small,
                     type: .line_primary,
-                    fontSize: 9,
+                    fontSize: 10,
                   ),
                 if (videoItem.isFollowed)
                   const PBadge(
@@ -201,7 +223,7 @@ class VideoCardV extends StatelessWidget {
                     style: TextStyle(
                       height: 1.5,
                       fontSize: theme.textTheme.labelMedium!.fontSize,
-                      color: theme.colorScheme.outline,
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -217,8 +239,10 @@ class VideoCardV extends StatelessWidget {
   static final shortFormat = DateFormat('M-d');
   static final longFormat = DateFormat('yy-M-d');
 
+  /// 统计内容过宽时等比收紧，避免长日期挤掉播放量和弹幕数。
   Widget videoStat(ThemeData theme) {
     return Row(
+      mainAxisSize: .min,
       children: [
         StatWidget(
           type: .play,
@@ -232,22 +256,18 @@ class VideoCardV extends StatelessWidget {
           ),
         ],
         if (videoItem is RcmdVideoItemModel) ...[
-          const Spacer(),
-          Text.rich(
+          const SizedBox(width: 8),
+          Text(
+            DateFormatUtils.dateFormat(
+              videoItem.pubdate,
+              short: shortFormat,
+              long: longFormat,
+            ),
             maxLines: 1,
-            TextSpan(
-              style: TextStyle(
-                fontSize: theme.textTheme.labelSmall!.fontSize,
-                color: theme.colorScheme.outline.withValues(alpha: 0.8),
-              ),
-              text: DateFormatUtils.dateFormat(
-                videoItem.pubdate,
-                short: shortFormat,
-                long: longFormat,
-              ),
+            style: theme.textTheme.labelSmall!.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(width: 2),
         ],
       ],
     );

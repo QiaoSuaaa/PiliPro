@@ -1,6 +1,6 @@
-import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/select_mask.dart';
+import 'package:PiliPlus/common/widgets/video_card/library_row.dart';
 import 'package:PiliPlus/http/search.dart';
 import 'package:PiliPlus/http/user.dart';
 import 'package:PiliPlus/models_new/history/list.dart';
@@ -52,52 +52,38 @@ class HistoryItem extends StatelessWidget {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Style.safeSpace,
-                vertical: 5,
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            LibraryRow(
+              cover: Stack(
+                clipBehavior: Clip.none,
                 children: [
-                  Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      NetworkImgLayer(
-                        width: 160,
-                        height: 100,
-                        src: item.cover?.isNotEmpty == true
-                            ? item.cover
-                            : item.covers?.firstOrNull ?? '',
-                      ),
-                      ?item.label,
-                      if (hasDuration)
-                        ...item.progressIndicator(theme.colorScheme),
-                      Positioned.fill(
-                        child: selectMask(
-                          theme.colorScheme,
-                          item.checked,
-                        ),
-                      ),
-                    ],
+                  NetworkImgLayer(
+                    width: 160,
+                    height: 100,
+                    src: item.cover?.isNotEmpty == true
+                        ? item.cover
+                        : item.covers?.firstOrNull ?? '',
                   ),
-                  const SizedBox(width: 10),
-                  content(theme),
+                  ?item.label,
+                  if (hasDuration) ...item.progressIndicator(theme.colorScheme),
+                  Positioned.fill(
+                    child: selectMask(theme.colorScheme, item.checked),
+                  ),
                 ],
               ),
+              content: content(theme),
             ),
             Positioned(
-              right: 12,
+              right: 2,
               bottom: 0,
-              width: 29,
-              height: 29,
+              width: 44,
+              height: 44,
               child: PopupMenuButton(
                 padding: EdgeInsets.zero,
                 tooltip: '功能菜单',
                 icon: Icon(
                   Icons.more_vert_outlined,
-                  color: theme.colorScheme.outline,
-                  size: 18,
+                  color: theme.colorScheme.onSurfaceVariant,
+                  size: 20,
                 ),
                 position: PopupMenuPosition.under,
                 itemBuilder: (_) => [
@@ -113,9 +99,13 @@ class HistoryItem extends StatelessWidget {
                             size: 16,
                           ),
                           const SizedBox(width: 6),
-                          Text(
-                            '访问：${item.authorName}',
-                            style: const TextStyle(fontSize: 13),
+                          Flexible(
+                            child: Text(
+                              '访问：${item.authorName}',
+                              maxLines: 1,
+                              overflow: .ellipsis,
+                              style: const TextStyle(fontSize: 13),
+                            ),
                           ),
                         ],
                       ),
@@ -157,53 +147,56 @@ class HistoryItem extends StatelessWidget {
     );
   }
 
+  /// 标题和剧集名共用剩余高度，作者和时间避开右侧菜单。
   Widget content(ThemeData theme) {
-    return Expanded(
-      child: Column(
-        spacing: 2,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
+    final detail = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+      height: 1.3,
+    );
+    return Column(
+      spacing: 2,
+      crossAxisAlignment: .start,
+      children: [
+        Expanded(
+          child: Text(
             item.title!,
-            style: TextStyle(
-              fontSize: theme.textTheme.bodyMedium!.fontSize,
-              height: 1.42,
-              letterSpacing: 0.3,
-            ),
+            style: theme.textTheme.titleSmall?.copyWith(height: 1.35),
             maxLines: item.videos! > 1 ? 1 : 2,
-            overflow: TextOverflow.ellipsis,
+            overflow: .ellipsis,
           ),
-          if (item.history.business == 'pgc' &&
-              item.showTitle?.isNotEmpty == true)
-            Text(
+        ),
+        if (item.history.business == 'pgc' &&
+            item.showTitle?.isNotEmpty == true)
+          Flexible(
+            child: Text(
               item.showTitle!,
-              style: TextStyle(
-                fontSize: 13,
-                color: theme.colorScheme.outline,
-              ),
+              style: detail,
               maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-          const Spacer(),
-          if (item.authorName?.isNotEmpty == true)
-            Text(
-              item.authorName!,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: theme.textTheme.labelMedium!.fontSize,
-                color: theme.colorScheme.outline,
-              ),
-            ),
-          Text(
-            DateFormatUtils.chatFormat(item.viewAt!, isHistory: true),
-            style: TextStyle(
-              fontSize: theme.textTheme.labelMedium!.fontSize,
-              color: theme.colorScheme.outline,
+              overflow: .ellipsis,
             ),
           ),
-        ],
-      ),
+        Padding(
+          padding: const .only(right: 34),
+          child: Column(
+            crossAxisAlignment: .start,
+            children: [
+              if (item.authorName?.isNotEmpty == true)
+                Text(
+                  item.authorName!,
+                  maxLines: 1,
+                  overflow: .ellipsis,
+                  style: detail,
+                ),
+              Text(
+                DateFormatUtils.chatFormat(item.viewAt!, isHistory: true),
+                maxLines: 1,
+                overflow: .ellipsis,
+                style: detail,
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

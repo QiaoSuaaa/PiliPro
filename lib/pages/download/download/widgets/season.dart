@@ -1,9 +1,9 @@
-import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/select_mask.dart';
+import 'package:PiliPlus/common/widgets/video_card/library_row.dart';
 import 'package:PiliPlus/models_new/download/bili_download_entry_info.dart';
 import 'package:PiliPlus/models_new/download/download_info.dart';
 import 'package:PiliPlus/pages/common/multi_select/base.dart';
@@ -131,69 +131,41 @@ class SeasonInfoItem extends StatelessWidget {
         },
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Style.safeSpace,
-            vertical: 5,
-          ),
-          child: Row(
-            spacing: 10,
+        child: LibraryRow(
+          cover: Stack(
+            clipBehavior: .none,
             children: [
-              Stack(
-                clipBehavior: .none,
-                children: [
-                  NetworkImgLayer(
-                    width: 160,
-                    height: 100,
-                    src: seasonInfo.cover,
-                  ),
-                  const PBadge(text: '合集', top: 6.0, right: 6.0),
-                  PBadge(
-                    text:
-                        '${season.pages.fold(0, (a, b) => a + b.entries.length)}个视频',
-                    right: 6.0,
-                    bottom: 6.0,
-                    isBold: false,
-                    type: .gray,
-                  ),
-                  Positioned.fill(
-                    child: selectMask(colorScheme, season.checked),
-                  ),
-                ],
+              NetworkImgLayer(width: 160, height: 100, src: seasonInfo.cover),
+              const PBadge(text: '合集', top: 6.0, right: 6.0),
+              PBadge(
+                text:
+                    '${season.pages.fold(0, (a, b) => a + b.entries.length)}个视频',
+                right: 6.0,
+                bottom: 6.0,
+                isBold: false,
+                type: .gray,
               ),
+              Positioned.fill(child: selectMask(colorScheme, season.checked)),
+            ],
+          ),
+          content: Column(
+            crossAxisAlignment: .start,
+            children: [
               Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        seasonInfo.title,
-                        textAlign: TextAlign.start,
-                        style: const TextStyle(
-                          height: 1.42,
-                          letterSpacing: 0.3,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    Row(
-                      crossAxisAlignment: .end,
-                      mainAxisAlignment: .spaceBetween,
-                      children: [
-                        Text(
-                          seasonInfo.uname,
-                          style: TextStyle(
-                            fontSize: 12,
-                            height: 1.6,
-                            color: colorScheme.outline,
-                          ),
-                        ),
-                        // pageInfo.entries.first.moreBtn(colorScheme),
-                      ],
-                    ),
-                  ],
+                child: Text(
+                  seasonInfo.title,
+                  style: Theme.of(context).textTheme.titleSmall,
+                  maxLines: 2,
+                  overflow: .ellipsis,
+                ),
+              ),
+              Text(
+                seasonInfo.uname,
+                maxLines: 1,
+                overflow: .ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
             ],

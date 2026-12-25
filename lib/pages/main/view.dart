@@ -189,7 +189,7 @@ class _MainAppState extends PopScopeState<MainApp>
           () => BottomNavigationBar(
             currentIndex: _mainController.selectedIndex.value,
             onTap: _mainController.setIndex,
-            iconSize: 16,
+            iconSize: 22,
             selectedFontSize: 12,
             unselectedFontSize: 12,
             type: .fixed,

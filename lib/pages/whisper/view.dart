@@ -1,5 +1,6 @@
 import 'package:PiliPlus/common/skeleton/whisper_item.dart';
 import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
@@ -127,10 +128,11 @@ class _WhisperPageState extends State<WhisperPage> {
       case Success(:final response):
         if (response != null && response.isNotEmpty) {
           final divider = Divider(
-            indent: 72,
-            endIndent: 20,
-            height: 0,
-            color: Colors.grey.withValues(alpha: 0.1),
+            indent: 80,
+            endIndent: 16,
+            height: 1,
+            thickness: 0.5,
+            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
           );
           return SliverList.separated(
             itemCount: response.length,
@@ -151,7 +153,7 @@ class _WhisperPageState extends State<WhisperPage> {
             separatorBuilder: (context, index) => divider,
           );
         }
-        return HttpError(onReload: _controller.onReload);
+        return HttpError(errMsg: '暂无消息', onReload: _controller.onReload);
       case Error(:final errMsg):
         return HttpError(
           errMsg: errMsg,
@@ -160,63 +162,69 @@ class _WhisperPageState extends State<WhisperPage> {
     }
   }
 
+  /// 消息入口按可用宽度均分，放大字体时允许标题换行。
   Widget _buildTopItems() {
     return ViewSliverSafeArea.horizontal(
       sliver: SliverToBoxAdapter(
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: List.generate(_controller.msgFeedTopItems.length, (index) {
-            final item = _controller.msgFeedTopItems[index];
-            return GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Obx(
-                      () {
-                        final count = _controller.unreadCounts[index];
-                        return Badge(
-                          isLabelVisible: count > 0,
-                          label: Text(" $count "),
-                          alignment: Alignment.topRight,
-                          child: Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              shape: .circle,
-                              color: theme.colorScheme.onInverseSurface,
-                            ),
-                            child: Icon(
-                              item.icon,
-                              size: 20,
-                              color: theme.colorScheme.primary,
-                            ),
-                          ),
-                        );
-                      },
+        child: Card(
+          margin: const .fromLTRB(12, 6, 12, 12),
+          clipBehavior: .antiAlias,
+          child: Row(
+            crossAxisAlignment: .start,
+            children: List.generate(
+              _controller.msgFeedTopItems.length,
+              _topItem,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// 保留禁用提示和未读计数，点击反馈覆盖整个入口。
+  Widget _topItem(int index) {
+    final item = _controller.msgFeedTopItems[index];
+    final colors = theme.colorScheme;
+    final tint = item.enabled ? colors.primary : colors.onSurfaceVariant;
+    return Expanded(
+      child: InkWell(
+        onTap: () {
+          if (!item.enabled) {
+            SmartDialog.showToast('已禁用');
+            return;
+          }
+          _controller.unreadCounts[index] = 0;
+          Get.toNamed(item.route);
+        },
+        child: Padding(
+          padding: const .symmetric(vertical: 14),
+          child: Column(
+            spacing: 8,
+            children: [
+              Obx(() {
+                final count = _controller.unreadCounts[index];
+                return Badge(
+                  isLabelVisible: count > 0,
+                  label: Text('$count'),
+                  alignment: .topRight,
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      borderRadius: Style.cardRadius,
+                      color: tint.withValues(alpha: 0.12),
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      item.name,
-                      style: const TextStyle(fontSize: 13),
-                    ),
-                  ],
-                ),
+                    child: Icon(item.icon, size: 22, color: tint),
+                  ),
+                );
+              }),
+              Text(
+                item.name,
+                textAlign: .center,
+                style: theme.textTheme.labelLarge?.copyWith(fontSize: 13),
               ),
-              onTap: () {
-                if (!item.enabled) {
-                  SmartDialog.showToast('已禁用');
-                  return;
-                }
-                _controller.unreadCounts[index] = 0;
-                Get.toNamed(item.route);
-              },
-            );
-          }),
+            ],
+          ),
         ),
       ),
     );

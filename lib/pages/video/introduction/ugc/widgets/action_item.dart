@@ -42,8 +42,10 @@ class ActionItem extends StatelessWidget {
         : colorScheme.primary;
     Widget child = Icon(
       selectStatus ? selectIcon!.icon! : icon.icon,
-      size: 18,
-      color: selectStatus ? primary : icon.color ?? colorScheme.outline,
+      size: expand ? 20 : 18,
+      color: selectStatus
+          ? primary
+          : icon.color ?? colorScheme.onSurfaceVariant,
       semanticLabel: semanticsLabel,
     );
 
@@ -62,7 +64,7 @@ class ActionItem extends StatelessWidget {
     child = Material(
       type: .transparency,
       child: InkWell(
-        borderRadius: const .all(.circular(6)),
+        borderRadius: const .all(.circular(12)),
         onTap: _isThumbsUp ? null : onTap,
         onLongPress: _isThumbsUp ? null : onLongPress,
         onSecondaryTap: PlatformUtils.isMobile || _isThumbsUp
@@ -90,7 +92,7 @@ class ActionItem extends StatelessWidget {
       style: TextStyle(
         color: selectStatus
             ? theme.colorScheme.primary
-            : theme.colorScheme.outline,
+            : theme.colorScheme.onSurfaceVariant,
         fontSize: theme.textTheme.labelSmall!.fontSize,
       ),
     );

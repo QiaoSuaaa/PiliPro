@@ -84,7 +84,7 @@ class DynamicPanel extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
+              padding: const EdgeInsets.fromLTRB(12, 14, 12, 8),
               child: authorWidget,
             ),
             if (item.modules.moduleDispute case final moduleDispute?)
@@ -129,7 +129,7 @@ class DynamicPanel extends StatelessWidget {
         border: Border(
           bottom: BorderSide(
             width: 8,
-            color: theme.dividerColor.withValues(alpha: 0.05),
+            color: theme.colorScheme.surfaceContainerLow,
           ),
         ),
       ),

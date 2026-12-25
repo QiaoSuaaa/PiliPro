@@ -1,6 +1,7 @@
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
+import 'package:PiliPlus/common/widgets/personal_tab_bar.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
@@ -161,9 +162,7 @@ class _FollowPageState extends State<FollowPage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ViewSafeArea.horizontal(
-            child: TabBar(
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
+            child: PersonalTabBar(
               controller: _followController.tabController,
               tabs: List.generate(_followController.tabs.length, (index) {
                 return Obx(() {
@@ -185,7 +184,11 @@ class _FollowPageState extends State<FollowPage>
                             Text(
                               '${item.name}${count != null ? '($count)' : ''} ',
                             ),
-                            const Icon(Icons.menu, size: 18),
+                            const Icon(
+                              Icons.more_horiz,
+                              size: 18,
+                              semanticLabel: '分组管理',
+                            ),
                           ],
                         ),
                       ),

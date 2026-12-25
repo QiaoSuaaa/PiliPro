@@ -1,6 +1,7 @@
 import 'package:PiliPlus/common/widgets/appbar/appbar.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
 import 'package:PiliPlus/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart';
+import 'package:PiliPlus/common/widgets/personal_tab_bar.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart'
     show tabBarScrollPhysics;
@@ -14,7 +15,6 @@ import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:PiliPlus/utils/extension/scroll_controller_ext.dart';
 import 'package:PiliPlus/utils/request_utils.dart';
 import 'package:get/get.dart';
-import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LaterPage extends StatefulWidget {
@@ -86,9 +86,8 @@ class _LaterPageState extends State<LaterPage>
             body: ViewSafeArea.horizontal(
               child: Column(
                 children: [
-                  TabBar(
-                    // isScrollable: true,
-                    // tabAlignment: TabAlignment.start,
+                  PersonalTabBar(
+                    scrollable: false,
                     controller: _tabController,
                     tabs: LaterViewType.values.map((item) {
                       final count = _baseCtr.counts[item.index];
@@ -128,7 +127,9 @@ class _LaterPageState extends State<LaterPage>
 
   PreferredSizeWidget _buildAppbar(bool enableMultiSelect) {
     final theme = Theme.of(context);
-    Color color = theme.colorScheme.secondary;
+    final compact =
+        MediaQuery.sizeOf(context).width < 380 ||
+        MediaQuery.textScalerOf(context).scale(14) > 17;
     final btnStyle = TextButton.styleFrom(visualDensity: .compact);
     final textStyle = TextStyle(color: theme.colorScheme.onSurfaceVariant);
     return MultiSelectAppBarWidget(
@@ -195,29 +196,21 @@ class _LaterPageState extends State<LaterPage>
                   ..asc.value = value
                   ..onReload(),
                 borderRadius: const .all(.circular(20)),
-                child: Padding(
-                  padding: const .symmetric(horizontal: 12, vertical: 6),
-                  child: Text.rich(
-                    style: TextStyle(fontSize: 14, height: 1, color: color),
-                    strutStyle: const StrutStyle(
-                      leading: 0,
-                      height: 1,
-                      fontSize: 14,
-                    ),
-                    TextSpan(
-                      children: [
-                        TextSpan(text: value ? '最早添加' : '最近添加'),
-                        WidgetSpan(
-                          alignment: .middle,
-                          child: Icon(
-                            size: 14,
-                            MdiIcons.unfoldMoreHorizontal,
-                            color: color,
-                          ),
+                child: SizedBox(
+                  height: 48,
+                  child: Row(
+                    children: [
+                      if (!compact) Text(value ? '最早添加' : '最近添加'),
+                      SizedBox(
+                        width: compact ? 48 : 28,
+                        child: Icon(
+                          value ? Icons.arrow_upward : Icons.arrow_downward,
+                          semanticLabel: value ? '最早添加' : '最近添加',
+                          size: 20,
+                          color: theme.colorScheme.primary,
                         ),
-                      ],
-                      style: TextStyle(color: color),
-                    ),
+                      ),
+                    ],
                   ),
                 ),
                 itemBuilder: (_) => [
@@ -235,32 +228,7 @@ class _LaterPageState extends State<LaterPage>
           ),
           PopupMenuButton(
             tooltip: '清空',
-            borderRadius: const .all(.circular(20)),
-            child: Padding(
-              padding: const .symmetric(horizontal: 12, vertical: 6),
-              child: Text.rich(
-                style: TextStyle(fontSize: 14, height: 1, color: color),
-                strutStyle: const StrutStyle(
-                  leading: 0,
-                  height: 1,
-                  fontSize: 14,
-                ),
-                TextSpan(
-                  children: [
-                    const TextSpan(text: '清空'),
-                    WidgetSpan(
-                      alignment: .middle,
-                      child: Icon(
-                        size: 14,
-                        MdiIcons.unfoldMoreHorizontal,
-                        color: color,
-                      ),
-                    ),
-                  ],
-                  style: TextStyle(color: color),
-                ),
-              ),
-            ),
+            icon: const Icon(Icons.delete_sweep_outlined),
             itemBuilder: (_) => [
               PopupMenuItem(
                 onTap: () => currCtr().toViewClear(context, 1),

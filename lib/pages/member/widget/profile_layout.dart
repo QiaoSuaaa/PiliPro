@@ -33,7 +33,7 @@ const _kAvatarC = BoxConstraints.tightFor(
   height: kAvatarSize,
 );
 
-const _kPaddingBottom = 5.0;
+const _kPaddingBottom = 10.0;
 const _kPrInfoSpacing = 3.0;
 
 // vertical
@@ -42,8 +42,9 @@ const _kAvatarEffectiveHeight =
 const _kAvatarOffsetV = Offset(_kAvatarLeftPadding, _kAvatarTopPadding);
 
 const _kActionsTopPadding = 140.0;
-const _kActionsLeftPadding = 160.0;
-const _kActionsRightPadding = 15.0;
+// 头像右侧保留挂件间距，给窄屏上的三项统计和关注按钮留出空间。
+const _kActionsLeftPadding = _kAvatarLeftPadding + kAvatarSize + 24.0;
+const _kActionsRightPadding = 20.0;
 const _kActionsPaddingS = _kActionsLeftPadding + _kActionsRightPadding;
 
 const _kNameSpacingV = 8.0;

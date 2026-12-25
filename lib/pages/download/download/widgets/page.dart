@@ -1,9 +1,9 @@
-import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/select_mask.dart';
+import 'package:PiliPlus/common/widgets/video_card/library_row.dart';
 import 'package:PiliPlus/models_new/download/download_info.dart';
 import 'package:PiliPlus/pages/common/multi_select/base.dart';
 import 'package:PiliPlus/pages/download/detail/view.dart';
@@ -131,74 +131,55 @@ class PageInfoItem<T extends MultiSelectData> extends StatelessWidget {
         },
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Style.safeSpace,
-            vertical: 5,
-          ),
-          child: Row(
-            spacing: 10,
+        child: LibraryRow(
+          cover: Stack(
+            clipBehavior: .none,
             children: [
-              Stack(
-                clipBehavior: .none,
-                children: [
-                  NetworkImgLayer(
-                    width: 160,
-                    height: 100,
-                    src: pageInfo.cover,
-                  ),
-                  PBadge(
-                    text: '${pageInfo.entries.length}个视频',
-                    right: 6.0,
-                    bottom: 6.0,
-                    isBold: false,
-                    type: .gray,
-                  ),
-                  if (pageInfo.seasonType case final pgcType?)
-                    PBadge(
-                      text: BiliUtils.pgcType2Label(pgcType),
-                      right: 6.0,
-                      top: 6.0,
-                    ),
-                  Positioned.fill(
-                    child: selectMask(colorScheme, seasonInfo.checked),
-                  ),
-                ],
+              NetworkImgLayer(width: 160, height: 100, src: pageInfo.cover),
+              PBadge(
+                text: '${pageInfo.entries.length}个视频',
+                right: 6.0,
+                bottom: 6.0,
+                isBold: false,
+                type: .gray,
               ),
+              if (pageInfo.seasonType case final pgcType?)
+                PBadge(
+                  text: BiliUtils.pgcType2Label(pgcType),
+                  right: 6.0,
+                  top: 6.0,
+                ),
+              Positioned.fill(
+                child: selectMask(colorScheme, seasonInfo.checked),
+              ),
+            ],
+          ),
+          content: Column(
+            crossAxisAlignment: .start,
+            children: [
               Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        pageInfo.title,
-                        textAlign: TextAlign.start,
-                        style: const TextStyle(
-                          height: 1.42,
-                          letterSpacing: 0.3,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                child: Text(
+                  pageInfo.title,
+                  style: Theme.of(context).textTheme.titleSmall,
+                  maxLines: 2,
+                  overflow: .ellipsis,
+                ),
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${pageInfo.entries.fold(0, (p, n) => p + n.totalBytes).formatSize}  ${pageInfo.entries.first.ownerName ?? ""}',
+                      maxLines: 1,
+                      overflow: .ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
-                    Row(
-                      crossAxisAlignment: .end,
-                      mainAxisAlignment: .spaceBetween,
-                      children: [
-                        Text(
-                          '${pageInfo.entries.fold(0, (p, n) => p + n.totalBytes).formatSize}  ${pageInfo.entries.first.ownerName ?? ""}',
-                          style: TextStyle(
-                            fontSize: 12,
-                            height: 1.6,
-                            color: colorScheme.outline,
-                          ),
-                        ),
-                        pageInfo.entries.first.moreBtn(colorScheme),
-                      ],
-                    ),
-                  ],
-                ),
+                  ),
+                  pageInfo.entries.first.moreBtn(colorScheme),
+                ],
               ),
             ],
           ),

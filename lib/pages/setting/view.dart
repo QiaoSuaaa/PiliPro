@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
 import 'package:PiliPlus/common/widgets/icon/custom_icons.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
@@ -152,14 +153,24 @@ class _SettingPageState extends State<SettingPage> {
     if (_isPortrait) {
       return null;
     } else {
-      return type == _type ? theme.colorScheme.onInverseSurface : null;
+      return type == _type
+          ? theme.colorScheme.primary.withValues(alpha: 0.10)
+          : null;
     }
   }
 
+  /// 按现有顺序区分偏好、账号和关于三个区域。
   Widget _buildList() {
     final titleStyle = theme.textTheme.titleMedium!;
     final subTitleStyle = theme.textTheme.labelMedium!.copyWith(
-      color: theme.colorScheme.outline,
+      color: theme.colorScheme.onSurfaceVariant,
+      height: 1.45,
+    );
+    final separator = Divider(
+      height: 20,
+      indent: 16,
+      endIndent: 16,
+      color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
     );
     return CustomScrollView(
       slivers: [
@@ -171,6 +182,10 @@ class _SettingPageState extends State<SettingPage> {
                 .map(
                   (item) => ListTile(
                     tileColor: _getTileColor(item.type),
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: Style.mdRadius,
+                    ),
+                    iconColor: theme.colorScheme.primary,
                     onTap: () => _toPage(item.type),
                     leading: item.icon,
                     title: Text(item.type.title, style: titleStyle),
@@ -179,6 +194,7 @@ class _SettingPageState extends State<SettingPage> {
                         : Text(item.subtitle!, style: subTitleStyle),
                   ),
                 ),
+            separator,
             ListTile(
               onTap: () => LoginPageController.switchAccountDialog(context),
               leading: const Icon(Icons.switch_account_outlined),
@@ -193,6 +209,7 @@ class _SettingPageState extends State<SettingPage> {
                       title: Text('退出登录', style: titleStyle),
                     ),
             ),
+            separator,
             ListTile(
               tileColor: _getTileColor(_items.last.type),
               onTap: () => _toPage(_items.last.type),
@@ -294,13 +311,13 @@ class _SettingPageState extends State<SettingPage> {
       bottom: 8,
     ),
     child: Material(
-      color: theme.colorScheme.onInverseSurface,
+      color: theme.colorScheme.surfaceContainer,
       borderRadius: const BorderRadius.all(Radius.circular(50)),
       child: InkWell(
         onTap: () => Get.toNamed('/settingsSearch'),
         borderRadius: const BorderRadius.all(Radius.circular(50)),
         child: const Padding(
-          padding: EdgeInsets.symmetric(vertical: 8),
+          padding: EdgeInsets.symmetric(vertical: 12),
           child: Center(
             child: Row(
               mainAxisSize: MainAxisSize.min,

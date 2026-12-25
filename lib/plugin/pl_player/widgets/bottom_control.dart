@@ -72,8 +72,8 @@ class BottomControl extends StatelessWidget {
     final primary = colorScheme.isLight
         ? colorScheme.inversePrimary
         : colorScheme.primary;
-    final thumbGlowColor = primary.withAlpha(80);
-    final bufferedBarColor = primary.withValues(alpha: 0.4);
+    final thumbGlowColor = primary.withValues(alpha: 0.24);
+    const bufferedBarColor = Color(0x80FFFFFF);
 
     final enableHover =
         PlatformUtils.isDesktop &&
@@ -100,7 +100,7 @@ class BottomControl extends StatelessWidget {
                         buffered: controller.buffered.value,
                         total: controller.duration.value,
                         progressBarColor: primary,
-                        baseBarColor: const Color(0x33FFFFFF),
+                        baseBarColor: const Color(0x40FFFFFF),
                         bufferedBarColor: bufferedBarColor,
                         thumbColor: primary,
                         thumbGlowColor: thumbGlowColor,

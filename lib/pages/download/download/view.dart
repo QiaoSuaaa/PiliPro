@@ -160,6 +160,28 @@ class _DownloadPageState extends State<DownloadPage>
     return isSuccess;
   }
 
+  /// 用同一标题层级区分当前队列与本地视频。
+  Widget _sectionTitle(IconData icon, String title) {
+    final theme = Theme.of(context);
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: const .fromLTRB(12, 12, 12, 8),
+        child: Row(
+          spacing: 8,
+          children: [
+            Icon(icon, size: 20, color: theme.colorScheme.primary),
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(title, style: theme.textTheme.titleMedium),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Obx(() {
@@ -214,13 +236,9 @@ class _DownloadPageState extends State<DownloadPage>
                   if (entry != null) {
                     return SliverMainAxisGroup(
                       slivers: [
-                        SliverPadding(
-                          padding: const EdgeInsets.only(left: 12, bottom: 7),
-                          sliver: SliverToBoxAdapter(
-                            child: Text(
-                              '正在缓存 (${downloadService.waitDownloadQueue.length})',
-                            ),
-                          ),
+                        _sectionTitle(
+                          Icons.downloading_outlined,
+                          '正在缓存 (${downloadService.waitDownloadQueue.length})',
                         ),
                         SliverToBoxAdapter(
                           child: SizedBox(
@@ -244,18 +262,7 @@ class _DownloadPageState extends State<DownloadPage>
                   if (_controller.seasons.isNotEmpty) {
                     return SliverMainAxisGroup(
                       slivers: [
-                        SliverPadding(
-                          padding: EdgeInsets.only(
-                            left: 12,
-                            bottom: 7,
-                            top: downloadService.waitDownloadQueue.isEmpty
-                                ? 0
-                                : 7,
-                          ),
-                          sliver: const SliverToBoxAdapter(
-                            child: Text('已缓存视频'),
-                          ),
-                        ),
+                        _sectionTitle(Icons.offline_pin_outlined, '已缓存视频'),
                         SliverGrid.builder(
                           gridDelegate: gridDelegate,
                           itemBuilder: (context, index) {
@@ -324,7 +331,7 @@ class _DownloadPageState extends State<DownloadPage>
                   if (downloadService.waitDownloadQueue.isNotEmpty) {
                     return const SliverToBoxAdapter();
                   }
-                  return const HttpError();
+                  return const HttpError(errMsg: '暂无离线缓存');
                 }),
                 const ViewSliverSafeArea.bottom(),
               ],

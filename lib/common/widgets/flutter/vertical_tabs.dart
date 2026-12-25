@@ -2008,7 +2008,14 @@ class _VerticalTabBarState extends State<VerticalTabBar> {
           child: wrappedTabs[index],
         ),
       );
-      wrappedTabs[index] = MergeSemantics(child: wrappedTabs[index]);
+      // 让读屏器把每个分类识别为标签，并跟随控制器报告选中状态。
+      wrappedTabs[index] = MergeSemantics(
+        child: Semantics(
+          role: SemanticsRole.tab,
+          selected: index == _currentIndex,
+          child: wrappedTabs[index],
+        ),
+      );
       if (!widget.isScrollable && effectiveTabAlignment == TabAlignment.fill) {
         wrappedTabs[index] = Expanded(child: wrappedTabs[index]);
       }

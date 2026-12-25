@@ -120,9 +120,17 @@ class _MediaPageState extends CommonPageState<MinePage>
     );
   }
 
+  /// 用轻量背景将个人快捷入口与上下内容分组。
   Widget _buildActions() {
-    return MineItemLayout(
-      children: controller.list.map(_buildAction).toList(),
+    return Padding(
+      padding: const .symmetric(horizontal: Style.safeSpace),
+      child: Material(
+        color: colorScheme.surfaceContainerLow,
+        borderRadius: Style.cardRadius,
+        child: MineItemLayout(
+          children: controller.list.map(_buildAction).toList(),
+        ),
+      ),
     );
   }
 
@@ -135,7 +143,7 @@ class _MediaPageState extends CommonPageState<MinePage>
         mainAxisSize: .min,
         mainAxisAlignment: .center,
         children: [
-          Icon(action.icon, color: secondary),
+          Icon(action.icon, color: colorScheme.primary, size: 23),
           Text(action.title, style: const TextStyle(fontSize: 13)),
         ],
       ),
@@ -230,11 +238,11 @@ class _MediaPageState extends CommonPageState<MinePage>
       fontWeight: FontWeight.bold,
     );
     final labelStyle = theme.textTheme.labelMedium!.copyWith(
-      color: theme.colorScheme.outline,
+      color: theme.colorScheme.onSurfaceVariant,
     );
     final coinLabelStyle = TextStyle(
       fontSize: theme.textTheme.labelMedium!.fontSize,
-      color: theme.colorScheme.outline,
+      color: theme.colorScheme.onSurfaceVariant,
     );
     final coinValStyle = TextStyle(
       fontSize: theme.textTheme.labelMedium!.fontSize,
@@ -529,7 +537,7 @@ class _MediaPageState extends CommonPageState<MinePage>
     }
     return Column(
       children: [
-        Divider(height: 20, color: colorScheme.outline.withValues(alpha: 0.1)),
+        const SizedBox(height: 16),
         ListTile(
           dense: true,
           onTap: onPushDetail,
@@ -540,7 +548,7 @@ class _MediaPageState extends CommonPageState<MinePage>
                 children: [
                   TextSpan(
                     text: '${tab.label}  ',
-                    style: const TextStyle(fontSize: 16, fontWeight: .bold),
+                    style: const TextStyle(fontSize: 17, fontWeight: .w600),
                   ),
                   if (tabCtr.count != null)
                     TextSpan(
@@ -550,8 +558,8 @@ class _MediaPageState extends CommonPageState<MinePage>
                   WidgetSpan(
                     child: Icon(
                       Icons.arrow_forward_ios,
-                      size: 18,
-                      color: secondary,
+                      size: 14,
+                      color: colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],

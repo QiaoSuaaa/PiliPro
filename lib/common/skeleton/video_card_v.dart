@@ -9,7 +9,7 @@ class VideoCardVSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = ColorScheme.of(context).onInverseSurface;
+    final color = ColorScheme.of(context).surfaceContainerHighest;
     final child = Column(
       crossAxisAlignment: .start,
       children: [
@@ -18,13 +18,13 @@ class VideoCardVSkeleton extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: color,
-              borderRadius: const .vertical(top: Style.imgRadius),
+              borderRadius: Style.coverRadius,
             ),
           ),
         ),
         Expanded(
           child: Padding(
-            padding: const .fromLTRB(4, 5, 6, 6),
+            padding: const .fromLTRB(9, 7, 9, 6),
             child: Column(
               crossAxisAlignment: .start,
               mainAxisAlignment: .spaceBetween,

@@ -140,13 +140,13 @@ Widget _replyTranslateButton({
 
 (EdgeInsets, BorderRadius?) _subReplyDecoration(int index, int length) {
   if (length == 1) {
-    return const (.fromLTRB(8, 5, 8, 5), .all(.circular(6)));
+    return const (.fromLTRB(8, 5, 8, 5), Style.mdRadius);
   }
   if (index == 0) {
-    return const (.fromLTRB(8, 8, 8, 4), .vertical(top: .circular(6)));
+    return const (.fromLTRB(8, 8, 8, 4), .vertical(top: Style.imgRadius));
   }
   if (index == length - 1) {
-    return const (.fromLTRB(8, 4, 8, 8), .vertical(bottom: .circular(6)));
+    return const (.fromLTRB(8, 4, 8, 8), .vertical(bottom: Style.imgRadius));
   }
   return const (.fromLTRB(8, 4, 8, 4), null);
 }
@@ -446,7 +446,8 @@ class ReplyItemGrpc extends StatelessWidget {
               style: TextStyle(
                 color: (vip.status > 0 && vip.type == 2)
                     ? colorScheme.vipColor
-                    : colorScheme.outline,
+                    : colorScheme.onSurface,
+                fontWeight: .w500,
                 fontSize: 13,
               ),
             ),
@@ -465,7 +466,7 @@ class ReplyItemGrpc extends StatelessWidget {
       ctime: Text.rich(
         maxLines: 1,
         overflow: .ellipsis,
-        style: TextStyle(fontSize: 11, color: colorScheme.outline),
+        style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
         TextSpan(
           text: replyLevel == 0
               ? DateFormatUtils.format(
@@ -535,7 +536,7 @@ class ReplyItemGrpc extends StatelessWidget {
     late bool isProcessing = false;
     final color = replyControl.showTranslation
         ? colorScheme.primary
-        : colorScheme.outline.withValues(alpha: 0.8);
+        : colorScheme.onSurfaceVariant;
     return _replyTranslateButton(
       label: replyControl.showTranslation ? '原文' : '翻译',
       color: color,
@@ -581,7 +582,7 @@ class ReplyItemGrpc extends StatelessWidget {
     height: 1,
     fontSize: 12,
     fontWeight: .normal,
-    color: colorScheme.outline,
+    color: colorScheme.onSurfaceVariant,
   );
 
   Widget _buttonAction(
@@ -622,7 +623,7 @@ class ReplyItemGrpc extends StatelessWidget {
             icon: Icon(
               Icons.reply,
               size: 18,
-              color: colorScheme.outline.withValues(alpha: 0.8),
+              color: colorScheme.onSurfaceVariant,
             ),
             onPressed: () {
               feedBack();
@@ -661,8 +662,8 @@ class ReplyItemGrpc extends StatelessWidget {
 
     return Material(
       animationDuration: Duration.zero,
-      color: colorScheme.onInverseSurface,
-      borderRadius: const BorderRadius.all(Radius.circular(6)),
+      color: colorScheme.surfaceContainer,
+      borderRadius: Style.mdRadius,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -772,8 +773,8 @@ class ReplyItemGrpc extends StatelessWidget {
     return InkWell(
       onTap: () => replyReply?.call(replyItem, null),
       borderRadius: isSingle
-          ? const .all(.circular(6))
-          : const .vertical(bottom: .circular(6)),
+          ? Style.mdRadius
+          : const .vertical(bottom: Style.imgRadius),
       child: Padding(
         padding: isSingle
             ? const .fromLTRB(8, 6, 8, 6)

@@ -221,7 +221,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           TextSpan(text: argueMsg),
         ],
       ),
-      style: TextStyle(fontSize: 12, color: colorScheme.outline),
+      style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
     );
   }
 
@@ -304,7 +304,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
         padding: const .symmetric(horizontal: 4, vertical: 3),
         decoration: BoxDecoration(
           color: bgColor,
-          borderRadius: const BorderRadius.all(Radius.circular(4)),
+          borderRadius: Style.borderRadius6,
         ),
         child: Text(
           text,
@@ -341,7 +341,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
                 padding: const .symmetric(horizontal: 4, vertical: 2),
                 decoration: BoxDecoration(
                   color: colorScheme.secondaryContainer,
-                  borderRadius: const BorderRadius.all(Radius.circular(4)),
+                  borderRadius: Style.borderRadius6,
                 ),
                 child: Row(
                   mainAxisSize: .min,
@@ -404,17 +404,19 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           TextSpan(text: videoDetail.title),
         ],
       );
+      const titleStyle = TextStyle(
+        fontSize: 16,
+        fontWeight: .w600,
+        height: 1.4,
+      );
       if (isSelectable) {
-        return SelectionText.rich(
-          textSpan,
-          style: const TextStyle(fontSize: 16),
-        );
+        return SelectionText.rich(textSpan, style: titleStyle);
       }
       return Text.rich(
         textSpan,
         maxLines: isExpand ? null : 2,
         overflow: isExpand ? null : .ellipsis,
-        style: const TextStyle(fontSize: 16),
+        style: titleStyle,
       );
     }
 
@@ -434,11 +436,11 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
             tapTargetSize: .shrinkWrap,
             visualDensity: const VisualDensity(vertical: -2.8),
             foregroundColor: attr != 0
-                ? colorScheme.outline
-                : colorScheme.onSecondaryContainer,
+                ? colorScheme.onSurfaceVariant
+                : colorScheme.onPrimary,
             backgroundColor: attr != 0
-                ? colorScheme.onInverseSurface
-                : colorScheme.secondaryContainer,
+                ? colorScheme.surfaceContainer
+                : colorScheme.primary,
           ),
           child: Text(
             switch (attr) {
@@ -849,7 +851,10 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
               ),
               Text(
                 item.title!,
-                style: TextStyle(fontSize: 12, color: colorScheme.outline),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
           ),
@@ -900,7 +905,10 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
                 ),
                 Text(
                   '${NumUtils.numFormat(userStat.follower)}粉丝    ${'${NumUtils.numFormat(userStat.archiveCount)}视频'}',
-                  style: TextStyle(fontSize: 12, color: colorScheme.outline),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -917,18 +925,16 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
         StatWidget(
           type: .play,
           value: stat?.view,
-          color: colorScheme.outline,
         ),
         StatWidget(
           type: .danmaku,
           value: stat?.danmaku,
-          color: colorScheme.outline,
         ),
         Text(
           DateFormatUtils.format(pubdate),
           style: TextStyle(
             fontSize: 12,
-            color: colorScheme.outline,
+            color: colorScheme.onSurfaceVariant,
           ),
         ),
         if (MineController.anonymity.value)
@@ -942,7 +948,10 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           Obx(
             () => Text(
               '${introController.total.value}人在看',
-              style: TextStyle(fontSize: 12, color: colorScheme.outline),
+              style: TextStyle(
+                fontSize: 12,
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
       ],

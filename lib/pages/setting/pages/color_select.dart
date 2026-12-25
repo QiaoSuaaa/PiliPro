@@ -319,16 +319,15 @@ class _Preview extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       borderRadius: const .all(.circular(25)),
-                      color: colorScheme.onSecondaryContainer.withValues(
-                        alpha: 0.05,
-                      ),
+                      color: colorScheme.surfaceContainer,
                     ),
                     child: Row(
                       children: [
                         const SizedBox(width: 14),
                         Icon(
                           Icons.search_outlined,
-                          color: colorScheme.onSecondaryContainer,
+                          size: 21,
+                          color: colorScheme.onSurfaceVariant,
                         ),
                         const SizedBox(width: 10),
                       ],
@@ -364,14 +363,21 @@ class _Preview extends StatelessWidget {
             height: 42,
             child: TabBar(
               dividerHeight: 0,
+              isScrollable: true,
+              tabAlignment: .center,
+              labelPadding: const .symmetric(horizontal: 14),
+              labelColor: colorScheme.onSurface,
+              unselectedLabelColor: colorScheme.onSurfaceVariant,
+              labelStyle: const TextStyle(fontSize: 17, fontWeight: .w600),
+              unselectedLabelStyle: const TextStyle(fontSize: 15),
               tabs: HomeTabType.values.map((e) => Tab(text: e.label)).toList(),
             ),
           ),
         ),
         const Padding(
-          padding: .symmetric(horizontal: Style.safeSpace, vertical: 5),
+          padding: .symmetric(horizontal: Style.safeSpace, vertical: 10),
           child: Row(
-            spacing: 8,
+            spacing: Style.safeSpace,
             children: [cardV, cardV],
           ),
         ),

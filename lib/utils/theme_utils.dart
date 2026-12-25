@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/style.dart';
+import 'package:PiliPlus/models/common/theme/theme_color_type.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/font_utils.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
@@ -27,6 +28,7 @@ abstract final class ThemeUtils {
   static String themeUrl(bool isDark) =>
       'native.theme=${isDark ? 2 : 1}&night=${isDark ? 1 : 0}';
 
+  /// 用当前配色构造界面主题，保留系统取色和用户指定的字体。
   static ThemeData getThemeData({
     required ColorScheme colorScheme,
     required bool isDynamic,
@@ -34,6 +36,26 @@ abstract final class ThemeUtils {
   }) {
     final fontWeight = Pref.appFontWeight;
     final fontFamily = FontUtils.fontFamily;
+    final headingWeight = fontWeight == .normal ? FontWeight.w600 : fontWeight;
+    // 樱花粉只在强调处出现，背景与卡片使用中性色分层。
+    if (!isDynamic && Pref.customColor == sakuraThemeIndex) {
+      colorScheme = colorScheme.copyWith(
+        surface: isDark ? const Color(0xFF16171B) : Colors.white,
+        surfaceContainerLow: isDark
+            ? const Color(0xFF101115)
+            : const Color(0xFFF4F5F8),
+        surfaceContainer: isDark
+            ? const Color(0xFF202126)
+            : const Color(0xFFEFEFF3),
+        onSurface: isDark ? const Color(0xFFF5F5F7) : const Color(0xFF191A20),
+        onSurfaceVariant: isDark
+            ? const Color(0xFFB1B3BD)
+            : const Color(0xFF646774),
+      );
+    }
+    final highlight = colorScheme.primary.withValues(
+      alpha: isDark ? 0.16 : 0.10,
+    );
 
     TextTheme? textTheme;
     if (fontWeight != .normal) {
@@ -69,17 +91,56 @@ abstract final class ThemeUtils {
         scrolledUnderElevation: 0,
         backgroundColor: colorScheme.surface,
         titleTextStyle: TextStyle(
-          fontSize: 16,
-          fontWeight: fontWeight,
+          fontSize: 17,
+          fontWeight: headingWeight,
           fontFamily: fontFamily,
           color: colorScheme.onSurface,
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        surfaceTintColor: isDark ? colorScheme.surfaceContainerHighest : null,
+        elevation: 0,
+        backgroundColor: colorScheme.surface,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: highlight,
+        iconTheme: WidgetStateProperty<IconThemeData>.fromMap({
+          WidgetState.selected: IconThemeData(
+            color: colorScheme.primary,
+            size: 24,
+          ),
+          WidgetState.any: IconThemeData(
+            color: colorScheme.onSurfaceVariant,
+            size: 24,
+          ),
+        }),
+        labelTextStyle: WidgetStateProperty<TextStyle>.fromMap({
+          WidgetState.selected: TextStyle(
+            fontFamily: fontFamily,
+            fontSize: 12,
+            fontWeight: headingWeight,
+            color: colorScheme.primary,
+          ),
+          WidgetState.any: TextStyle(
+            fontFamily: fontFamily,
+            fontSize: 12,
+            fontWeight: fontWeight,
+            color: colorScheme.onSurfaceVariant,
+          ),
+        }),
+      ),
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        elevation: 0,
+        backgroundColor: colorScheme.surface,
+        selectedItemColor: colorScheme.primary,
+        unselectedItemColor: colorScheme.onSurfaceVariant,
+      ),
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: colorScheme.surface,
+        indicatorColor: highlight,
+        selectedIconTheme: IconThemeData(color: colorScheme.primary),
+        selectedLabelTextStyle: TextStyle(color: colorScheme.primary),
       ),
       snackBarTheme: SnackBarThemeData(
-        elevation: 20,
+        elevation: 4,
         actionTextColor: colorScheme.primary,
         closeIconColor: colorScheme.secondary,
         backgroundColor: colorScheme.secondaryContainer,
@@ -90,13 +151,17 @@ abstract final class ThemeUtils {
         ),
       ),
       popupMenuTheme: PopupMenuThemeData(
-        surfaceTintColor: isDark ? colorScheme.surfaceContainerHighest : null,
+        elevation: 4,
+        color: isDark ? colorScheme.surfaceContainer : colorScheme.surface,
+        shape: const RoundedRectangleBorder(borderRadius: Style.cardRadius),
+        surfaceTintColor: Colors.transparent,
       ),
       cardTheme: CardThemeData(
-        elevation: 1,
+        elevation: isDark ? 0 : 1,
         margin: EdgeInsets.zero,
-        shadowColor: Colors.transparent,
-        surfaceTintColor: isDark ? colorScheme.onSurfaceVariant : null,
+        shape: const RoundedRectangleBorder(borderRadius: Style.cardRadius),
+        shadowColor: colorScheme.shadow.withValues(alpha: 0.12),
+        surfaceTintColor: Colors.transparent,
       ),
       progressIndicatorTheme: isDark
           ? ProgressIndicatorThemeData(
@@ -107,9 +172,11 @@ abstract final class ThemeUtils {
           // ignore: deprecated_member_use
           : const ProgressIndicatorThemeData(year2023: false),
       dialogTheme: DialogThemeData(
+        shape: const RoundedRectangleBorder(borderRadius: Style.dialogRadius),
+        surfaceTintColor: Colors.transparent,
         titleTextStyle: TextStyle(
           fontSize: 18,
-          fontWeight: fontWeight,
+          fontWeight: headingWeight,
           fontFamily: fontFamily,
           color: colorScheme.onSurface,
         ),
@@ -132,8 +199,8 @@ abstract final class ThemeUtils {
           fontWeight: fontWeight,
         ),
         decoration: const BoxDecoration(
-          color: Color(0xE6616161), // Colors.grey[700]!.withValues(alpha: 0.9)
-          borderRadius: BorderRadius.all(Radius.circular(4)),
+          color: Color(0xEB292A30),
+          borderRadius: Style.mdRadius,
         ),
       ),
       cupertinoOverrideTheme: CupertinoThemeData(
@@ -171,6 +238,7 @@ abstract final class ThemeUtils {
     return theme;
   }
 
+  /// 纯黑模式保持页面底色为黑色，卡片和弹层保留层次。
   static ThemeData darkenTheme(ThemeData theme) {
     final colorScheme = theme.colorScheme;
     final color = colorScheme.surfaceContainerHighest.darken(0.7);
@@ -213,6 +281,7 @@ abstract final class ThemeUtils {
         surfaceTint: colorScheme.surfaceTint.darken(),
         inverseSurface: colorScheme.inverseSurface.darken(),
         onInverseSurface: colorScheme.onInverseSurface.darken(),
+        surfaceContainerLow: colorScheme.surfaceContainerLow.darken(),
         surfaceContainer: colorScheme.surfaceContainer.darken(),
         surfaceContainerHigh: colorScheme.surfaceContainerHigh.darken(),
         surfaceContainerHighest: colorScheme.surfaceContainerHighest.darken(

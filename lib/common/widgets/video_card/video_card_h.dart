@@ -22,7 +22,11 @@ class VideoCardH extends StatelessWidget {
     this.onTap,
     this.onViewLater,
     this.onRemove,
+    this.coverSize = const Size(160, 100),
+    this.trailingSpace = 0,
   });
+  final Size coverSize;
+  final double trailingSpace;
   final HorizontalVideoModel videoItem;
   final VoidCallback? onTap;
   final ValueChanged<int>? onViewLater;
@@ -53,14 +57,15 @@ class VideoCardH extends StatelessWidget {
                 vertical: 5,
               ),
               child: Row(
-                crossAxisAlignment: .start,
+                crossAxisAlignment: .center,
                 children: [
                   Stack(
                     clipBehavior: .none,
                     children: [
                       NetworkImgLayer(
-                        width: 160,
-                        height: 100,
+                        width: coverSize.width,
+                        height: coverSize.height,
+                        borderRadius: Style.cardRadius,
                         src: videoItem.cover,
                       ),
                       if (videoItem.badge case final badge?)
@@ -87,6 +92,7 @@ class VideoCardH extends StatelessWidget {
                           bottom: 0,
                           right: 0,
                           child: VideoProgressIndicator(
+                            radius: Style.videoRadius.x,
                             color: theme.colorScheme.primary,
                             backgroundColor:
                                 theme.colorScheme.secondaryContainer,
@@ -128,7 +134,12 @@ class VideoCardH extends StatelessWidget {
     );
   }
 
+  /// 让普通标题与搜索高亮标题共用相同的排版。
   Widget content(ThemeData theme) {
+    final titleStyle = theme.textTheme.titleSmall!.copyWith(
+      height: 1.4,
+      letterSpacing: 0,
+    );
     String pubdate = DateFormatUtils.dateFormat(videoItem.pubdate!);
     if (pubdate != '') pubdate += '  ';
     return Expanded(
@@ -145,10 +156,7 @@ class VideoCardH extends StatelessWidget {
                       .map(
                         (e) => TextSpan(
                           text: e.text,
-                          style: TextStyle(
-                            fontSize: theme.textTheme.bodyMedium!.fontSize,
-                            height: 1.42,
-                            letterSpacing: 0.3,
+                          style: titleStyle.copyWith(
                             color: e.isEm
                                 ? theme.colorScheme.primary
                                 : theme.colorScheme.onSurface,
@@ -164,11 +172,7 @@ class VideoCardH extends StatelessWidget {
               child: Text(
                 videoItem.title,
                 textAlign: .start,
-                style: TextStyle(
-                  fontSize: theme.textTheme.bodyMedium!.fontSize,
-                  height: 1.42,
-                  letterSpacing: 0.3,
-                ),
+                style: titleStyle,
                 maxLines: 2,
                 overflow: .ellipsis,
               ),
@@ -179,24 +183,31 @@ class VideoCardH extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               height: 1,
-              color: theme.colorScheme.outline,
+              color: theme.colorScheme.onSurfaceVariant,
               overflow: .ellipsis,
             ),
           ),
           if (videoItem.isLive != true) ...[
             const SizedBox(height: 3),
-            Row(
-              spacing: 8,
-              children: [
-                StatWidget(
-                  type: .play,
-                  value: videoItem.stat.view,
+            Padding(
+              padding: .only(right: trailingSpace),
+              child: FittedBox(
+                fit: .scaleDown,
+                child: Row(
+                  mainAxisSize: .min,
+                  spacing: 8,
+                  children: [
+                    StatWidget(
+                      type: .play,
+                      value: videoItem.stat.view,
+                    ),
+                    StatWidget(
+                      type: .danmaku,
+                      value: videoItem.stat.danmu,
+                    ),
+                  ],
                 ),
-                StatWidget(
-                  type: .danmaku,
-                  value: videoItem.stat.danmu,
-                ),
-              ],
+              ),
             ),
           ],
         ],

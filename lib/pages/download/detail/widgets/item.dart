@@ -8,6 +8,7 @@ import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/progress_bar/video_progress_indicator.dart';
 import 'package:PiliPlus/common/widgets/select_mask.dart';
+import 'package:PiliPlus/common/widgets/video_card/library_row.dart';
 import 'package:PiliPlus/models/common/sponsor_block/segment_type.dart';
 import 'package:PiliPlus/models/common/video/source_type.dart';
 import 'package:PiliPlus/models_new/download/bili_download_entry_info.dart';
@@ -85,7 +86,7 @@ class DetailItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final outline = theme.colorScheme.outline;
+    final outline = theme.colorScheme.onSurfaceVariant;
     final cid = entry.source?.cid ?? entry.pageData?.cid;
     final canDel = onDelete != null;
     final enableMultiSelect = controller.enableMultiSelect.value;
@@ -251,188 +252,91 @@ class DetailItem extends StatelessWidget {
         },
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-        child: Padding(
-          padding: const .symmetric(horizontal: Style.safeSpace, vertical: 5),
-          child: Row(
-            spacing: 10,
+        child: LibraryRow(
+          cover: Stack(
+            clipBehavior: .none,
             children: [
-              Stack(
-                clipBehavior: .none,
-                children: [
-                  cover,
-                  entry.qaBadge,
-                  if (progress != null)
-                    ListenableBuilder(
-                      listenable: progress!,
-                      builder: (_, _) {
-                        final progress = GStorage.watchProgress.get(
-                          cid.toString(),
-                        );
-                        if (progress != null) {
-                          return Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: 0,
-                            child: Column(
-                              crossAxisAlignment: .end,
-                              children: [
-                                Padding(
-                                  padding: const .only(right: 6, bottom: 3),
-                                  child: PBadge(
-                                    isStack: false,
-                                    text: progress >= entry.totalTimeMilli - 400
-                                        ? '已看完'
-                                        : '${DurationUtils.formatDuration(
-                                                progress ~/ 1000,
-                                              )}/'
-                                              '${DurationUtils.formatDuration(
-                                                entry.totalTimeMilli ~/ 1000,
-                                              )}',
-                                    type: .gray,
-                                  ),
-                                ),
-                                VideoProgressIndicator(
-                                  color: theme.colorScheme.primary,
-                                  backgroundColor:
-                                      theme.colorScheme.secondaryContainer,
-                                  progress: progress / entry.totalTimeMilli,
-                                ),
-                              ],
+              cover,
+              entry.qaBadge,
+              if (progress != null)
+                ListenableBuilder(
+                  listenable: progress!,
+                  builder: (_, _) {
+                    final progress = GStorage.watchProgress.get(cid.toString());
+                    if (progress != null) {
+                      return Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        child: Column(
+                          crossAxisAlignment: .end,
+                          children: [
+                            Padding(
+                              padding: const .only(right: 6, bottom: 3),
+                              child: PBadge(
+                                isStack: false,
+                                text: progress >= entry.totalTimeMilli - 400
+                                    ? '已看完'
+                                    : '${DurationUtils.formatDuration(progress ~/ 1000)}/${DurationUtils.formatDuration(entry.totalTimeMilli ~/ 1000)}',
+                                type: .gray,
+                              ),
                             ),
-                          );
-                        }
-                        return PBadge(
-                          text: DurationUtils.formatDuration(
-                            entry.totalTimeMilli ~/ 1000,
-                          ),
-                          right: 6.0,
-                          bottom: 7.0,
-                          type: .gray,
-                        );
-                      },
-                    )
-                  else if (entry.totalTimeMilli != 0)
-                    PBadge(
-                      text: DurationUtils.formatDuration(
-                        entry.totalTimeMilli ~/ 1000,
-                      ),
-                      right: 6,
-                      bottom: 7,
-                      type: .gray,
-                    ),
-                  Positioned.fill(
-                    child: selectMask(
-                      theme.colorScheme,
-                      checked ?? entry.checked,
-                    ),
-                  ),
-                ],
+                            VideoProgressIndicator(
+                              color: theme.colorScheme.primary,
+                              backgroundColor:
+                                  theme.colorScheme.secondaryContainer,
+                              progress: progress / entry.totalTimeMilli,
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+                    return _durationBadge();
+                  },
+                )
+              else if (entry.totalTimeMilli != 0)
+                _durationBadge(),
+              Positioned.fill(
+                child: selectMask(theme.colorScheme, checked ?? entry.checked),
               ),
+            ],
+          ),
+          content: Column(
+            crossAxisAlignment: .start,
+            spacing: 3,
+            children: [
               Expanded(
-                child: Stack(
-                  clipBehavior: .none,
-                  children: [
-                    Column(
-                      spacing: 5,
-                      crossAxisAlignment: .start,
-                      children: [
-                        Text(
-                          showTitle ? entry.title : entry.showTitle,
-                          textAlign: .start,
-                          style: const TextStyle(
-                            height: 1.42,
-                            letterSpacing: 0.3,
-                          ),
-                          maxLines: showTitle
-                              ? entry.ep != null
-                                    ? 1
-                                    : 2
-                              : 2,
-                          overflow: .ellipsis,
-                        ),
-                        if (showTitle) ...[
-                          if (entry.pageData?.part case final part?)
-                            if (part != entry.title)
-                              Text(
-                                part,
-                                maxLines: 1,
-                                overflow: .ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                          if (entry.ep?.showTitle case final showTitle?)
-                            Text(
-                              showTitle,
-                              maxLines: 2,
-                              overflow: .ellipsis,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                        ],
-                      ],
-                    ),
-                    if (entry.isCompleted) ...[
-                      Positioned(
-                        left: 0,
-                        bottom: 0,
-                        child: Text(
-                          '${entry.totalBytes.formatSize}${entry.ownerName != null ? '  ${entry.ownerName}' : ''}',
-                          style: TextStyle(
-                            fontSize: 12,
-                            height: 1.6,
-                            color: outline,
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        right: 0,
-                        bottom: 0,
-                        child: entry.moreBtn(theme.colorScheme),
-                      ),
-                    ] else
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        child: isCurr
-                            ? RepaintBoundary(
-                                child: Obx(
-                                  () {
-                                    final curDownload =
-                                        downloadService.curDownload.value;
-                                    if (curDownload != null) {
-                                      final status = curDownload.status;
-                                      final color = status != .pause
-                                          ? theme.colorScheme.primary
-                                          : theme.colorScheme.outline;
-                                      return progressWidget(
-                                        statusMsg: status.message,
-                                        progressStr:
-                                            status == .downloading ||
-                                                status == .pause
-                                            ? '${curDownload.downloadedBytes.formatSize}/${curDownload.totalBytes.formatSize}'
-                                            : '',
-                                        progress: curDownload.totalBytes == 0
-                                            ? 0
-                                            : curDownload.downloadedBytes /
-                                                  curDownload.totalBytes,
-                                        color: color,
-                                        highlightColor: theme.highlightColor,
-                                      );
-                                    }
-                                    return entryProgress(theme);
-                                  },
-                                ),
-                              )
-                            : entryProgress(theme),
-                      ),
-                  ],
+                flex: showTitle && entry.ep != null ? 1 : 2,
+                child: Text(
+                  showTitle ? entry.title : entry.showTitle,
+                  style: theme.textTheme.titleSmall,
+                  maxLines: showTitle && entry.ep != null ? 1 : 2,
+                  overflow: .ellipsis,
                 ),
               ),
+              if (showTitle) ...[
+                if (entry.pageData?.part case final part?)
+                  if (part != entry.title)
+                    Flexible(child: _subtitle(part, outline)),
+                if (entry.ep?.showTitle case final showTitle?)
+                  Flexible(child: _subtitle(showTitle, outline)),
+              ],
+              if (entry.isCompleted)
+                Row(
+                  children: [
+                    Expanded(
+                      child: _subtitle(
+                        '${entry.totalBytes.formatSize}${entry.ownerName != null ? '  ${entry.ownerName}' : ''}',
+                        outline,
+                      ),
+                    ),
+                    entry.moreBtn(theme.colorScheme),
+                  ],
+                )
+              else if (isCurr)
+                RepaintBoundary(child: Obx(() => _currentProgress(theme)))
+              else
+                entryProgress(theme),
             ],
           ),
         ),
@@ -440,6 +344,43 @@ class DetailItem extends StatelessWidget {
     );
   }
 
+  /// 无观看进度时在封面右下角显示总时长。
+  Widget _durationBadge() => PBadge(
+    text: DurationUtils.formatDuration(entry.totalTimeMilli ~/ 1000),
+    right: 6,
+    bottom: 7,
+    type: .gray,
+  );
+
+  /// 当前任务状态变化时只刷新进度区。
+  Widget _currentProgress(ThemeData theme) {
+    final curDownload = downloadService.curDownload.value;
+    if (curDownload == null) return entryProgress(theme);
+    final status = curDownload.status;
+    return progressWidget(
+      statusMsg: status.message,
+      progressStr: status == .downloading || status == .pause
+          ? '${curDownload.downloadedBytes.formatSize}/${curDownload.totalBytes.formatSize}'
+          : '',
+      progress: curDownload.totalBytes == 0
+          ? 0
+          : curDownload.downloadedBytes / curDownload.totalBytes,
+      color: status != .pause
+          ? theme.colorScheme.primary
+          : theme.colorScheme.onSurfaceVariant,
+      highlightColor: theme.highlightColor,
+    );
+  }
+
+  /// 副标题限制在标题区，避免遮挡下载进度和菜单。
+  Widget _subtitle(String text, Color color) => Text(
+    text,
+    maxLines: 1,
+    overflow: .ellipsis,
+    style: TextStyle(fontSize: 12, color: color),
+  );
+
+  /// 显示队列条目的下载进度。
   Widget entryProgress(ThemeData theme) => progressWidget(
     statusMsg: entry.status.message,
     progressStr: entry.totalBytes == 0
@@ -448,10 +389,11 @@ class DetailItem extends StatelessWidget {
     progress: entry.totalBytes == 0
         ? 0
         : entry.downloadedBytes / entry.totalBytes,
-    color: theme.colorScheme.outline,
+    color: theme.colorScheme.onSurfaceVariant,
     highlightColor: theme.highlightColor,
   );
 
+  /// 下载状态与文件大小分别对齐，窄屏下缩放较长的数字。
   Widget progressWidget({
     required String statusMsg,
     required String progressStr,
@@ -465,22 +407,26 @@ class DetailItem extends StatelessWidget {
       crossAxisAlignment: .start,
       children: [
         Row(
+          spacing: 6,
           mainAxisAlignment: .spaceBetween,
           children: [
-            Text(
-              statusMsg,
-              style: TextStyle(
-                fontSize: 12,
-                height: 1,
-                color: color,
+            Flexible(
+              child: FittedBox(
+                fit: .scaleDown,
+                child: Text(
+                  statusMsg,
+                  style: TextStyle(fontSize: 12, height: 1, color: color),
+                ),
               ),
             ),
-            Text(
-              progressStr,
-              style: TextStyle(
-                fontSize: 12,
-                height: 1,
-                color: color,
+            Flexible(
+              flex: 2,
+              child: FittedBox(
+                fit: .scaleDown,
+                child: Text(
+                  progressStr,
+                  style: TextStyle(fontSize: 12, height: 1, color: color),
+                ),
               ),
             ),
           ],
@@ -488,7 +434,8 @@ class DetailItem extends StatelessWidget {
         LinearProgressIndicator(
           // ignore: deprecated_member_use
           year2023: true,
-          minHeight: 2.5,
+          minHeight: 4,
+          semanticsLabel: statusMsg,
           borderRadius: Style.mdRadius,
           color: color,
           backgroundColor: highlightColor,

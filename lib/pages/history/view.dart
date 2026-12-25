@@ -1,9 +1,11 @@
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/appbar/appbar.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart';
 import 'package:PiliPlus/common/widgets/keep_alive_wrapper.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
+import 'package:PiliPlus/common/widgets/personal_tab_bar.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart'
     show tabBarScrollPhysics;
@@ -107,7 +109,7 @@ class _HistoryPageState extends State<HistoryPage>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     ?_buildPauseTip,
-                    TabBar(
+                    PersonalTabBar(
                       controller: _historyController.tabController,
                       onTap: (index) {
                         if (!_historyController
@@ -230,53 +232,36 @@ class _HistoryPageState extends State<HistoryPage>
     };
   }
 
-  PreferredSizeWidget? get _buildPauseTip {
+  /// 暂停提示随系统字号增高，避免按钮与提示文字相互挤压。
+  Widget? get _buildPauseTip {
     if (_historyController.baseCtr.pauseStatus.value) {
       final theme = Theme.of(context).colorScheme;
-      return PreferredSize(
-        preferredSize: const Size.fromHeight(38),
-        child: Container(
-          height: 38,
-          color: theme.secondaryContainer.withValues(alpha: 0.8),
-          padding: const EdgeInsets.only(left: 16, right: 6),
+      return Padding(
+        padding: const .symmetric(horizontal: Style.safeSpace, vertical: 4),
+        child: Material(
+          borderRadius: Style.cardRadius,
+          color: theme.secondaryContainer.withValues(alpha: 0.65),
           child: Row(
             children: [
+              const SizedBox(width: 12),
+              Icon(
+                Icons.pause_circle_outline,
+                color: theme.onSecondaryContainer,
+              ),
+              const SizedBox(width: 8),
               Expanded(
-                child: Text.rich(
-                  strutStyle: const StrutStyle(height: 1, leading: 0),
-                  style: TextStyle(
-                    height: 1,
-                    color: theme.onSecondaryContainer,
-                  ),
-                  TextSpan(
-                    children: [
-                      WidgetSpan(
-                        alignment: PlaceholderAlignment.middle,
-                        child: Icon(
-                          Icons.info_outline,
-                          size: 18,
-                          color: theme.onSecondaryContainer,
-                        ),
-                      ),
-                      const TextSpan(text: ' 历史记录功能已关闭'),
-                    ],
-                  ),
+                child: Text(
+                  '历史记录功能已关闭',
+                  style: TextStyle(color: theme.onSecondaryContainer),
                 ),
               ),
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => _historyController.baseCtr.onPauseHistory(context),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 6,
-                    horizontal: 10,
-                  ),
-                  child: Text(
-                    '点击开启',
-                    strutStyle: const StrutStyle(height: 1, leading: 0),
-                    style: TextStyle(height: 1, color: theme.primary),
-                  ),
+              TextButton(
+                onPressed: () =>
+                    _historyController.baseCtr.onPauseHistory(context),
+                style: TextButton.styleFrom(
+                  foregroundColor: theme.onSecondaryContainer,
                 ),
+                child: const Text('点击开启'),
               ),
             ],
           ),

@@ -122,8 +122,16 @@ class _SearchPageState extends State<SearchPage> {
       onChanged: _searchController.onChange,
       decoration: InputDecoration(
         visualDensity: .standard,
+        filled: true,
+        fillColor: theme.colorScheme.surfaceContainer,
+        isDense: true,
+        contentPadding: const .symmetric(horizontal: 14, vertical: 10),
         hintText: _searchController.hintText ?? '搜索',
-        border: InputBorder.none,
+        hintStyle: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+        border: const OutlineInputBorder(
+          borderRadius: .all(.circular(24)),
+          borderSide: BorderSide.none,
+        ),
       ),
       onSubmitted: (value) => _searchController.submit(),
     ),
@@ -183,8 +191,8 @@ class _SearchPageState extends State<SearchPage> {
         fontWeight: .bold,
       ),
     );
-    final outline = theme.colorScheme.outline;
-    final secondary = theme.colorScheme.secondary;
+    final outline = theme.colorScheme.onSurfaceVariant;
+    final secondary = theme.colorScheme.primary;
     final style = TextStyle(
       height: 1,
       fontSize: 13,
@@ -290,7 +298,7 @@ class _SearchPageState extends State<SearchPage> {
         if (list.isEmpty) {
           return const SliverToBoxAdapter();
         }
-        final secondary = theme.colorScheme.secondary;
+        final secondary = theme.colorScheme.primary;
         return SliverPadding(
           padding: .fromLTRB(
             10,
@@ -381,7 +389,7 @@ class _SearchPageState extends State<SearchPage> {
           disable: !enable,
           child: Icon(
             Icons.history,
-            color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
+            color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
         style: const ButtonStyle(
@@ -406,7 +414,7 @@ class _SearchPageState extends State<SearchPage> {
     tooltip: '导入/导出历史记录',
     icon: Icon(
       Icons.import_export_outlined,
-      color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
+      color: theme.colorScheme.onSurfaceVariant,
     ),
     style: const ButtonStyle(
       visualDensity: .comfortable,

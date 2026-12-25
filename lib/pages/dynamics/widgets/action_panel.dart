@@ -17,15 +17,16 @@ class ActionPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
-    final outline = theme.colorScheme.outline;
+    final actionColor = theme.colorScheme.onSurfaceVariant;
     final moduleStat = item.modules.moduleStat!;
     final forward = moduleStat.forward!;
     final comment = moduleStat.comment!;
     final like = moduleStat.like!;
     final btnStyle = TextButton.styleFrom(
       tapTargetSize: .padded,
-      padding: const EdgeInsets.symmetric(horizontal: 15),
-      foregroundColor: outline,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      shape: const RoundedRectangleBorder(borderRadius: .all(.circular(12))),
+      foregroundColor: actionColor,
     );
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -54,7 +55,7 @@ class ActionPanel extends StatelessWidget {
                 icon: Icon(
                   FontAwesomeIcons.shareFromSquare,
                   size: 16,
-                  color: outline,
+                  color: actionColor,
                   semanticLabel: "转发",
                 ),
                 style: btnStyle,
@@ -77,7 +78,7 @@ class ActionPanel extends StatelessWidget {
             icon: Icon(
               FontAwesomeIcons.comment,
               size: 16,
-              color: outline,
+              color: actionColor,
               semanticLabel: "评论",
             ),
             style: btnStyle,
@@ -98,7 +99,8 @@ class ActionPanel extends StatelessWidget {
                 label = '已赞';
               } else {
                 icon = FontAwesomeIcons.thumbsUp;
-                color = outline;
+                // 下方用图标颜色识别点赞状态，保持原有未点赞色。
+                color = theme.colorScheme.outline;
                 label = '点赞';
               }
               final likeIcon = Icon(
@@ -126,7 +128,9 @@ class ActionPanel extends StatelessWidget {
                   child: Text(
                     like.count != null ? NumUtils.numFormat(like.count) : '点赞',
                     key: ValueKey<int?>(like.count),
-                    style: TextStyle(color: like.status! ? primary : outline),
+                    style: TextStyle(
+                      color: like.status! ? primary : actionColor,
+                    ),
                   ),
                 ),
               );

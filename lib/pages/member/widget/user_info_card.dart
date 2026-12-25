@@ -160,16 +160,20 @@ class UserInfoCard extends StatelessWidget {
         child: Column(
           mainAxisSize: .min,
           children: [
-            Text(
-              NumUtils.numFormat(count),
-              style: const TextStyle(fontSize: 14),
+            FittedBox(
+              fit: .scaleDown,
+              child: Text(
+                NumUtils.numFormat(count),
+                style: const TextStyle(fontSize: 16, fontWeight: .w600),
+              ),
             ),
+            const SizedBox(height: 3),
             Text(
               type.title,
               style: TextStyle(
                 height: 1.2,
                 fontSize: 12,
-                color: colorScheme.outline,
+                color: colorScheme.onSurfaceVariant,
               ),
             ),
           ],
@@ -188,7 +192,7 @@ class UserInfoCard extends StatelessWidget {
       _buildName(context, colorScheme),
       if (card.officialVerify?.desc?.isNotEmpty ?? false)
         _buildVerify(colorScheme),
-      if (card.sign?.isNotEmpty ?? false) _buildSign(),
+      if (card.sign?.isNotEmpty ?? false) _buildSign(colorScheme),
       ?_buildChargeAndGuard(colorScheme, isPortrait),
       if (card.followingsFollowedUpper?.items?.isNotEmpty ?? false)
         _buildFollowedUp(colorScheme, card.followingsFollowedUpper!),
@@ -235,15 +239,9 @@ class UserInfoCard extends StatelessWidget {
           onTap: () => Utils.copyText(card.name!),
           child: Text(
             card.name!,
-            strutStyle: const StrutStyle(
-              height: 1,
-              leading: 0,
-              fontSize: 17,
-              fontWeight: .bold,
-            ),
             style: TextStyle(
-              height: 1,
-              fontSize: 17,
+              height: 1.25,
+              fontSize: 19,
               fontWeight: .bold,
               color: (card.vip?.status ?? -1) > 0 && card.vip?.type == 2
                   ? colorScheme.vipColor
@@ -295,10 +293,10 @@ class UserInfoCard extends StatelessWidget {
   Widget _buildVerify(ColorScheme colorScheme) {
     Widget child = Container(
       margin: const .only(top: 8),
-      padding: const .symmetric(horizontal: 5, vertical: 2),
+      padding: const .symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        borderRadius: const .all(.circular(12)),
-        color: colorScheme.onInverseSurface,
+        borderRadius: Style.mdRadius,
+        color: colorScheme.surfaceContainerHigh,
       ),
       child: Text.rich(
         TextSpan(
@@ -330,8 +328,8 @@ class UserInfoCard extends StatelessWidget {
               text: card.officialVerify!.spliceTitle!,
               style: TextStyle(
                 fontSize: 12,
-                fontWeight: .bold,
-                color: colorScheme.onSurface.withValues(alpha: 0.7),
+                fontWeight: .w600,
+                color: colorScheme.onSurfaceVariant,
               ),
             ),
           ],
@@ -343,21 +341,22 @@ class UserInfoCard extends StatelessWidget {
 
   static final _regex = RegExp(r'\n{2,}');
 
-  Widget _buildSign() {
+  /// 签名保留选中和复制能力，多行时增加行距。
+  Widget _buildSign(ColorScheme colors) {
     return Padding(
-      padding: const .only(top: 6),
+      padding: const .only(top: 8),
       child: SelectionText(
         card.sign!.trim().replaceAll(_regex, '\n'),
-        style: const TextStyle(fontSize: 14),
+        style: TextStyle(fontSize: 14, height: 1.45, color: colors.onSurface),
       ),
     );
   }
 
   Widget _buildExtraInfo(ColorScheme colorScheme) {
     final style = TextStyle(
-      height: 1,
+      height: 1.3,
       fontSize: 12,
-      color: colorScheme.outline,
+      color: colorScheme.onSurfaceVariant,
     );
     const strutStyle = StrutStyle(height: 1, leading: 0, fontSize: 12);
     return Padding(
@@ -479,16 +478,21 @@ class UserInfoCard extends StatelessWidget {
     WidgetStateProperty<Color>? foregroundColor;
     WidgetStateProperty<Color>? backgroundColor;
     if (relation != 0) {
-      overlayColor_ = overlayColor(colorScheme.outline);
-      foregroundColor = WidgetStatePropertyAll(colorScheme.outline);
-      backgroundColor = WidgetStatePropertyAll(colorScheme.onInverseSurface);
+      overlayColor_ = overlayColor(colorScheme.onSurfaceVariant);
+      foregroundColor = WidgetStatePropertyAll(colorScheme.onSurfaceVariant);
+      backgroundColor = WidgetStatePropertyAll(
+        colorScheme.surfaceContainerHigh,
+      );
+    } else {
+      foregroundColor = WidgetStatePropertyAll(colorScheme.onPrimary);
+      backgroundColor = WidgetStatePropertyAll(colorScheme.primary);
     }
-    final follotBtn = FilledButton.tonal(
+    final followBtn = FilledButton.tonal(
       onPressed: !isOwner && relation == -1 ? null : onFollow,
       style: ButtonStyle(
         tapTargetSize: .padded,
         padding: const WidgetStatePropertyAll(.zero),
-        visualDensity: const VisualDensity(vertical: -1.8),
+        visualDensity: const VisualDensity(vertical: -1),
         overlayColor: overlayColor_,
         foregroundColor: foregroundColor,
         backgroundColor: backgroundColor,
@@ -582,10 +586,11 @@ class UserInfoCard extends StatelessWidget {
                     );
                   }
                 },
-                icon: const Icon(Icons.mail_outline, size: 21),
+                tooltip: '私信',
+                icon: const Icon(Icons.mail_outline, size: 20),
                 style: ButtonStyle(
-                  visualDensity: .compact,
-                  tapTargetSize: .shrinkWrap,
+                  visualDensity: .standard,
+                  tapTargetSize: .padded,
                   padding: const WidgetStatePropertyAll(.zero),
                   side: WidgetStatePropertyAll(
                     BorderSide(
@@ -595,7 +600,7 @@ class UserInfoCard extends StatelessWidget {
                   ),
                 ),
               ),
-            Expanded(child: follotBtn),
+            Expanded(child: followBtn),
           ],
         ),
       ],

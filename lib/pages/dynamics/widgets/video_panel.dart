@@ -53,6 +53,7 @@ Widget videoSeasonWidget(
                 aspectRatio: Style.aspectRatio,
                 child: NetworkImgLayer.adaptive(
                   src: cover,
+                  borderRadius: Style.cardRadius,
                   quality: 40,
                 ),
               ),
@@ -85,7 +86,7 @@ Widget videoSeasonWidget(
                         Colors.black54,
                       ],
                     ),
-                    borderRadius: .vertical(bottom: Style.imgRadius),
+                    borderRadius: .vertical(bottom: Style.videoRadius),
                   ),
                   child: DefaultTextStyle.merge(
                     style: TextStyle(
@@ -98,8 +99,8 @@ Widget videoSeasonWidget(
                         if (video.durationText case final durationText?) ...[
                           DecoratedBox(
                             decoration: const BoxDecoration(
-                              color: Colors.black45,
-                              borderRadius: .all(.circular(4)),
+                              color: Color(0xA608090E),
+                              borderRadius: Style.borderRadius6,
                             ),
                             child: Text(' $durationText '),
                           ),
@@ -123,7 +124,7 @@ Widget videoSeasonWidget(
           Text(
             title,
             maxLines: isDetail ? null : 1,
-            style: const TextStyle(fontWeight: FontWeight.bold),
+            style: theme.textTheme.titleSmall,
             overflow: isDetail ? null : TextOverflow.ellipsis,
           ),
       ],

@@ -3,24 +3,30 @@ import 'package:PiliPlus/common/style.dart';
 import 'package:material_ui/material_ui.dart';
 
 class VideoCardHSkeleton extends StatelessWidget {
-  const VideoCardHSkeleton({super.key, this.skeleton = true});
+  const VideoCardHSkeleton({
+    super.key,
+    this.skeleton = true,
+    this.coverSize = const Size(160, 100),
+  });
+
+  final Size coverSize;
 
   final bool skeleton;
 
   @override
   Widget build(BuildContext context) {
-    final color = ColorScheme.of(context).onInverseSurface;
+    final color = ColorScheme.of(context).surfaceContainerHighest;
     final child = Padding(
       padding: const .symmetric(horizontal: Style.safeSpace, vertical: 5),
       child: Row(
-        crossAxisAlignment: .start,
+        crossAxisAlignment: .center,
         children: [
           DecoratedBox(
             decoration: BoxDecoration(
               color: color,
-              borderRadius: Style.mdRadius,
+              borderRadius: Style.cardRadius,
             ),
-            child: const SizedBox(width: 160, height: 110),
+            child: SizedBox.fromSize(size: coverSize),
           ),
           Expanded(
             child: Padding(
@@ -49,15 +55,19 @@ class VideoCardHSkeleton extends StatelessWidget {
                   Row(
                     spacing: 8,
                     children: [
-                      Container(
-                        color: color,
-                        width: 40,
-                        height: 13,
+                      Flexible(
+                        child: Container(
+                          color: color,
+                          width: 40,
+                          height: 13,
+                        ),
                       ),
-                      Container(
-                        color: color,
-                        width: 40,
-                        height: 13,
+                      Flexible(
+                        child: Container(
+                          color: color,
+                          width: 40,
+                          height: 13,
+                        ),
                       ),
                     ],
                   ),

@@ -23,9 +23,13 @@ class LiveCardVApp extends StatelessWidget {
     this.showFirstFrame = false,
   });
 
+  /// 展示封面或首帧，并为反馈菜单保留单独的点击区域。
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    /// 保存当前正在展示的图片。
     void onLongPress() => imageSaveDialog(
       title: item.title,
       cover: showFirstFrame ? item.systemCover : item.cover,
@@ -33,11 +37,17 @@ class LiveCardVApp extends StatelessWidget {
     return Stack(
       children: [
         Card(
+          color:
+              theme.cardTheme.color ??
+              (colors.brightness == .dark
+                  ? colors.surfaceContainer
+                  : colors.surface),
+          margin: EdgeInsets.zero,
           child: InkWell(
             onTap: () => PageUtils.toLiveRoom(item.roomid),
             onLongPress: onLongPress,
             onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-            borderRadius: const .all(.circular(12)),
+            borderRadius: Style.cardRadius,
             child: Column(
               crossAxisAlignment: .start,
               children: [
@@ -48,7 +58,7 @@ class LiveCardVApp extends StatelessWidget {
                       aspectRatio: Style.aspectRatio,
                       child: NetworkImgLayer.adaptive(
                         src: showFirstFrame ? item.systemCover : item.cover,
-                        borderRadius: const .vertical(top: .circular(12)),
+                        borderRadius: Style.coverRadius,
                       ),
                     ),
                     Positioned(
@@ -66,13 +76,15 @@ class LiveCardVApp extends StatelessWidget {
         ),
         if (!item.feedback.isNullOrEmpty)
           Positioned(
-            right: -5,
-            bottom: -2,
-            width: 29,
-            height: 29,
+            right: 0,
+            bottom: 0,
+            width: 44,
+            height: 44,
             child: IconButton(
+              tooltip: '直播反馈',
               padding: .zero,
               onPressed: () {
+                /// 反馈原因沿用原有的提交逻辑。
                 Widget actionButton(Reason r) => SearchText(
                   text: r.name!,
                   onTap: (_) async {
@@ -111,7 +123,7 @@ class LiveCardVApp extends StatelessWidget {
                                 TextSpan(
                                   text: '\n${i.subtitle}',
                                   style: TextStyle(
-                                    color: theme.colorScheme.outline,
+                                    color: theme.colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                               ],
@@ -141,8 +153,8 @@ class LiveCardVApp extends StatelessWidget {
               },
               icon: Icon(
                 Icons.more_vert_outlined,
-                size: 17,
-                color: theme.colorScheme.outline,
+                size: 19,
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
           ),
@@ -150,10 +162,11 @@ class LiveCardVApp extends StatelessWidget {
     );
   }
 
+  /// 将主播名与反馈菜单错开，标题最多两行。
   Widget liveContent(ThemeData theme) {
     return Expanded(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(5, 8, 5, 4),
+        padding: const .fromLTRB(9, 7, 9, 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -161,19 +174,24 @@ class LiveCardVApp extends StatelessWidget {
             Text(
               item.title.toString(),
               textAlign: TextAlign.start,
-              style: const TextStyle(letterSpacing: 0.3),
+              style: theme.textTheme.titleSmall?.copyWith(
+                height: 1.4,
+                letterSpacing: 0,
+              ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
-            Text(
-              item.uname.toString(),
-              textAlign: TextAlign.start,
-              style: TextStyle(
-                fontSize: theme.textTheme.labelMedium!.fontSize,
-                color: theme.colorScheme.outline,
+            Padding(
+              padding: .only(right: item.feedback.isNullOrEmpty ? 0 : 35),
+              child: Text(
+                item.uname ?? '',
+                style: theme.textTheme.labelMedium?.copyWith(
+                  height: 1.3,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                maxLines: 1,
+                overflow: .ellipsis,
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),
@@ -181,29 +199,36 @@ class LiveCardVApp extends StatelessWidget {
     );
   }
 
+  /// 分区和观看人数分别限宽，长文案不越过卡片边界。
   Widget videoStat() {
+    const style = TextStyle(fontSize: 11, color: Colors.white, height: 1.2);
     return Container(
-      height: 50,
-      padding: const EdgeInsets.only(top: 26, left: 10, right: 10),
+      padding: const .fromLTRB(8, 22, 8, 6),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: <Color>[Colors.transparent, Colors.black54],
-          tileMode: TileMode.mirror,
+          colors: [Colors.transparent, Color(0xD6090A10)],
         ),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisAlignment: .spaceBetween,
+        spacing: 6,
         children: [
-          Text(
-            item.areaName.toString(),
-            style: const TextStyle(fontSize: 11, color: Colors.white),
+          Flexible(
+            child: Text(
+              item.areaName ?? '',
+              maxLines: 1,
+              overflow: .ellipsis,
+              style: style,
+            ),
           ),
           if (item.watchedShow?.textLarge case final textLarge?)
-            Text(
-              textLarge,
-              style: const TextStyle(fontSize: 11, color: Colors.white),
+            Flexible(
+              child: FittedBox(
+                fit: .scaleDown,
+                child: Text(textLarge, style: style),
+              ),
             ),
         ],
       ),

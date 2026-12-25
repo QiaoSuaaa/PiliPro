@@ -70,12 +70,15 @@ class AuthorPanel extends StatelessWidget {
       moduleAuthor.name!,
       maxLines: 1,
       overflow: .ellipsis,
-      style:
-          moduleAuthor.vip != null &&
-              moduleAuthor.vip!.status > 0 &&
-              moduleAuthor.vip!.type == 2
-          ? TextStyle(color: colorScheme.vipColor)
-          : null,
+      style: TextStyle(
+        fontWeight: .w600,
+        color:
+            moduleAuthor.vip != null &&
+                moduleAuthor.vip!.status > 0 &&
+                moduleAuthor.vip!.type == 2
+            ? colorScheme.vipColor
+            : colorScheme.onSurface,
+      ),
     );
 
     final pubTime = moduleAuthor.pubTs != null
@@ -96,7 +99,7 @@ class AuthorPanel extends StatelessWidget {
         TextSpan(
           text:
               '$pubTime${moduleAuthor.pubAction != null ? ' ${moduleAuthor.pubAction}' : ''}',
-          style: TextStyle(fontSize: 11, color: colorScheme.outline),
+          style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
           children: badgeText != null && badgeText.isNotEmpty
               ? [
                   TextSpan(

@@ -3,6 +3,10 @@ import 'package:material_ui/material_ui.dart'
 
 abstract final class Style {
   static const cardSpace = 8.0;
+  static const videoRadius = Radius.circular(14);
+  static const cardRadius = BorderRadius.all(videoRadius);
+  static const coverRadius = BorderRadius.vertical(top: videoRadius);
+  static const dialogRadius = BorderRadius.all(Radius.circular(22));
   static const safeSpace = 12.0;
   static const mdRadius = BorderRadius.all(imgRadius);
   static const imgRadius = Radius.circular(10);
@@ -11,7 +15,7 @@ abstract final class Style {
   static const aspectRatio16x9 = 16 / 9;
   static const aspectRatio3x4 = 3 / 4;
   static const imgMaxRatio = 2.6;
-  static const bottomSheetRadius = BorderRadius.vertical(top: .circular(18));
+  static const bottomSheetRadius = BorderRadius.vertical(top: .circular(22));
   static const dialogFixedConstraints = BoxConstraints.tightFor(width: 420);
   static const topBarHeight = 52.0;
   static const buttonStyle = ButtonStyle(
