@@ -5,16 +5,16 @@
 
 
 <div align="center">
-    <h1>PiliPlus</h1>
+    <h1>PiliPro</h1>
 <div align="center">
 
 中文 | [English](README.en.md)
 
-![GitHub repo size](https://img.shields.io/github/repo-size/bggRGjQaUbCoE/PiliPlus) 
-![GitHub Repo stars](https://img.shields.io/github/stars/bggRGjQaUbCoE/PiliPlus) 
-![GitHub all releases](https://img.shields.io/github/downloads/bggRGjQaUbCoE/PiliPlus/total) 
+![GitHub repo size](https://img.shields.io/github/repo-size/QiaoSuaaa/PiliPro) 
+![GitHub Repo stars](https://img.shields.io/github/stars/QiaoSuaaa/PiliPro) 
+![GitHub all releases](https://img.shields.io/github/downloads/QiaoSuaaa/PiliPro/total) 
 </div>
-    <p>使用Flutter开发的BiliBili第三方客户端</p>
+    <p>基于 <a href="https://github.com/bggRGjQaUbCoE/PiliPlus">PiliPlus</a> 优化的 Flutter 第三方 BiliBili 客户端（现代极简风 + 苹果设计细节）</p>
     
 <img src="assets/screenshots/510shots_so.png" width="32%" alt="home" />
 <img src="assets/screenshots/174shots_so.png" width="32%" alt="home" />
@@ -26,6 +26,15 @@
 
 
 <br/>
+
+## PiliPro 界面与体验优化
+
+本仓库在完整保留上游 [bggRGjQaUbCoE/PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus) 全部功能与业务逻辑的基础上，对全项目 UI 进行了统一的视觉与排版精修（现代极简风 + 苹果设计细节）：
+
+- **统一视觉令牌与深浅色层次**：全局统一圆角规范（卡片 14dp / 弹窗与底栏 22dp / 次级元素 10dp）、柔和底色与清晰卡片层次，兼顾亮色、暗色与纯黑模式。
+- **高对比度与清晰排版**：系统提升次要文案、副标题与时间戳的可读性（统一 `onSurfaceVariant`），收敛硬边框与重分隔线为柔和细边线。
+- **全页面一致性**：覆盖首页、动态、搜索、个人中心、视频详情与播放器控制栏、评论、收藏/历史/离线、设置体系及所有二级与工具页面，统一胶囊搜索框、标签栏与按钮样式。
+- **无障碍与窄屏大字号适配**：针对系统大字号（含 2.0x 缩放）与 320px 窄屏进行系统防溢出治理，保证按钮触控区舒适可用，同时兼顾平板与桌面端自适应布局。
 
 ## 适配平台
 
@@ -215,17 +224,18 @@
 
 ## 下载
 
-可以从 [Releases](https://github.com/bggRGjQaUbCoE/PiliPlus/releases) 下载，或克隆仓库拉取代码后在本地编译。
+可以从 [Releases](https://github.com/QiaoSuaaa/PiliPro/releases) 下载，或克隆仓库拉取代码后在本地编译。
 
 <br/>
 
 ## 声明
 
-此项目（PiliPlus）是个人为了兴趣而开发，仅用于学习和测试，请于下载后24小时内删除。
+此项目（PiliPro）基于上游开源项目 [bggRGjQaUbCoE/PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus) 进行界面与交互细节优化，是个人为了兴趣而开发，仅用于学习和测试，请于下载后24小时内删除。
 所用API皆从官方网站收集，不提供任何破解内容。
+在此致敬上游项目：[bggRGjQaUbCoE/PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus)
 在此致敬原作者：[guozhigq/pilipala](https://github.com/guozhigq/pilipala)
 在此致敬上游作者：[orz12/PiliPalaX](https://github.com/orz12/PiliPalaX)
-本仓库做了更激进的修改，感谢原作者的开源精神。
+本仓库在保留上游全部功能的基础上，持续跟进上游更新并对用户界面进行系统性精修，感谢上游与各位原作者的开源精神。
 
 感谢使用
 
@@ -234,6 +244,9 @@
 
 ## 致谢
 
+- [PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus)
+- [PiliPalaX](https://github.com/orz12/PiliPalaX)
+- [pilipala](https://github.com/guozhigq/pilipala)
 - [bilibili-API-collect](https://github.com/SocialSisterYi/bilibili-API-collect)
 - [flutter_meedu_videoplayer](https://github.com/zezo357/flutter_meedu_videoplayer)
 - [media-kit](https://github.com/media-kit/media-kit)
@@ -246,10 +259,10 @@
 
 ## Star History
 
-<a href="https://star-history.dera.page/#bggRGjQaUbCoE/PiliPlus&Date">
+<a href="https://star-history.dera.page/#QiaoSuaaa/PiliPro&Date">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://star-history.dera.page/svg?repos=bggRGjQaUbCoE/PiliPlus&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=bggRGjQaUbCoE/PiliPlus&type=Date" />
-   <img alt="Star History Chart" src="https://star-history.dera.page/svg?repos=bggRGjQaUbCoE/PiliPlus&type=Date" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://star-history.dera.page/svg?repos=QiaoSuaaa/PiliPro&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=QiaoSuaaa/PiliPro&type=Date" />
+   <img alt="Star History Chart" src="https://star-history.dera.page/svg?repos=QiaoSuaaa/PiliPro&type=Date" />
  </picture>
 </a>
