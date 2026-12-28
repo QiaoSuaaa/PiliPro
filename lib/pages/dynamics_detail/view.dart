@@ -295,17 +295,22 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
     actions: isPortrait ? null : [ratioWidget(), const SizedBox(width: 16)],
   );
 
+  /// 构建动态详情页转发/评论/点赞分类标签栏。
   Widget _buildTabBar() {
     return SizedBox(
-      height: 40,
+      height: 42,
       child: DynTabBar(
         padding: .zero,
         // isScrollable: true,
         indicatorSize: .tab,
         tabAlignment: .start,
         controller: tabController,
-        labelPadding: const .symmetric(horizontal: 12),
-        dividerColor: colorScheme.outline.withValues(alpha: 0.1),
+        labelPadding: const .symmetric(horizontal: 14),
+        labelColor: colorScheme.primary,
+        unselectedLabelColor: colorScheme.onSurfaceVariant,
+        labelStyle: theme.textTheme.labelLarge?.copyWith(fontWeight: .w600),
+        unselectedLabelStyle: theme.textTheme.labelLarge,
+        dividerColor: colorScheme.outlineVariant.withValues(alpha: 0.45),
         onTap: (value) {
           if (!tabController.indexIsChanging) {
             final positions = PrimaryScrollController.of(context).positions;
@@ -465,18 +470,19 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
     );
   }
 
+  /// 构建动态详情底部互动操作栏，严格保留主色点赞状态判断语义。
   Widget _buildBottom() {
     if (!controller.showDynActionBar) {
       return fabButton;
     }
 
     final primary = colorScheme.primary;
-    final outline = colorScheme.outline;
+    final inactiveColor = colorScheme.onSurfaceVariant;
     final btnStyle = ButtonStyle(
       tapTargetSize: .padded,
-      overlayColor: overlayColor(outline),
-      foregroundColor: WidgetStatePropertyAll(outline),
-      padding: const WidgetStatePropertyAll(.symmetric(horizontal: 15)),
+      overlayColor: overlayColor(inactiveColor),
+      foregroundColor: WidgetStatePropertyAll(inactiveColor),
+      padding: const WidgetStatePropertyAll(.symmetric(horizontal: 10)),
     );
 
     Widget textIconButton({
@@ -495,13 +501,18 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
         status = false;
         count = text;
       }
-      final color = status ? primary : outline;
+      final color = status ? primary : inactiveColor;
       final child = Icon(status ? activatedIcon : icon, size: 16, color: color);
       return TextButton.icon(
         icon: child,
         style: btnStyle,
         onPressed: () => onPressed(child.color!),
-        label: Text(count, style: TextStyle(color: color)),
+        label: Text(
+          count,
+          maxLines: 1,
+          overflow: .ellipsis,
+          style: TextStyle(color: color, fontSize: 13),
+        ),
       );
     }
 
@@ -528,7 +539,8 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
                   color: colorScheme.surface,
                   border: Border(
                     top: BorderSide(
-                      color: colorScheme.outline.withValues(alpha: 0.08),
+                      color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+                      width: 0.5,
                     ),
                   ),
                 ),
@@ -616,25 +628,37 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
     );
   }
 
+  /// 构建动态详情评论区的吸顶排序栏。
   @override
   Widget buildReplyHeader([bool isPortrait = true]) {
-    final secondary = colorScheme.secondary;
-    final child = Padding(
-      padding: const .fromLTRB(12, 2.5, 6, 2.5),
+    final secondary = colorScheme.onSurfaceVariant;
+    final child = Container(
+      padding: const .fromLTRB(14, 4, 8, 4),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+            width: 0.5,
+          ),
+        ),
+      ),
       child: Obx(
         () {
           final sortType = controller.sortType.value;
           return Row(
             mainAxisAlignment: .spaceBetween,
             children: [
-              Text(sortType.desc),
+              Text(
+                sortType.desc,
+                style: theme.textTheme.titleSmall?.copyWith(fontWeight: .w600),
+              ),
               TextButton.icon(
                 style: Style.buttonStyle.copyWith(
                   overlayColor: overlayColor(secondary),
                   foregroundColor: WidgetStatePropertyAll(secondary),
                 ),
                 onPressed: controller.queryBySort,
-                icon: Icon(Icons.sort, size: 16, color: secondary),
+                icon: Icon(Icons.sort_rounded, size: 16, color: secondary),
                 label: Text(
                   sortType.descShort,
                   style: const TextStyle(fontSize: 13),

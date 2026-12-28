@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
+import 'package:PiliPlus/common/widgets/personal_tab_bar.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/models/common/pgc_review_type.dart';
@@ -43,6 +44,7 @@ class _PgcReviewPageState extends State<PgcReviewPage>
     super.dispose();
   }
 
+  /// 构建番剧评价页面，使用统一的胶囊分类标签栏。
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -51,32 +53,8 @@ class _PgcReviewPageState extends State<PgcReviewPage>
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TabBar(
+          PersonalTabBar(
             controller: _tabController,
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            dividerHeight: 0,
-            indicatorWeight: 0,
-            overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-            splashFactory: NoSplash.splashFactory,
-            padding: const EdgeInsets.only(left: 6),
-            indicatorPadding: const EdgeInsets.symmetric(
-              horizontal: 3,
-              vertical: 8,
-            ),
-            indicator: BoxDecoration(
-              color: theme.colorScheme.secondaryContainer,
-              borderRadius: const BorderRadius.all(Radius.circular(20)),
-            ),
-            indicatorSize: TabBarIndicatorSize.tab,
-            labelColor: theme.colorScheme.onSecondaryContainer,
-            unselectedLabelColor: theme.colorScheme.outline,
-            labelStyle:
-                TabBarTheme.of(
-                  context,
-                ).labelStyle?.copyWith(fontSize: 13) ??
-                const TextStyle(fontSize: 13),
-            dividerColor: Colors.transparent,
             tabs: PgcReviewType.values.map((e) => Tab(text: e.label)).toList(),
             onTap: (index) {
               try {

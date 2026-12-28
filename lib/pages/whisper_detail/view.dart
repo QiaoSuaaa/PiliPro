@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io' show File;
 
 import 'package:PiliPlus/common/assets.dart';
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/dialog/report.dart';
 import 'package:PiliPlus/common/widgets/flutter/chat_list_view.dart';
 import 'package:PiliPlus/common/widgets/flutter/text_field/text_field.dart';
@@ -61,6 +62,12 @@ class _WhisperDetailPageState
     );
     return SimpleScaffold(
       appBar: AppBar(
+        shape: Border(
+          bottom: BorderSide(
+            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
+            width: 0.5,
+          ),
+        ),
         title: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () {
@@ -78,17 +85,15 @@ class _WhisperDetailPageState
                 type: ImageType.avatar,
                 src: _whisperDetailController.face,
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
               Flexible(
                 child: Text(
                   _whisperDetailController.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(height: 1, fontSize: 16),
-                  strutStyle: const StrutStyle(
-                    leading: 0,
-                    height: 1,
-                    fontSize: 16,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: .w600,
+                    height: 1.1,
                   ),
                 ),
               ),
@@ -264,10 +269,16 @@ class _WhisperDetailPageState
 
   Widget _buildInputView(Color containerColor) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
       decoration: BoxDecoration(
         color: containerColor,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: Style.bottomSheetRadius,
+        border: Border(
+          top: BorderSide(
+            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
+            width: 0.5,
+          ),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -275,7 +286,10 @@ class _WhisperDetailPageState
           IconButton(
             onPressed: () =>
                 updatePanelType(panelType.value == .emoji ? .keyboard : .emoji),
-            icon: const Icon(Icons.emoji_emotions),
+            icon: Icon(
+              Icons.emoji_emotions_outlined,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
             tooltip: '表情',
           ),
           Expanded(
@@ -291,13 +305,19 @@ class _WhisperDetailPageState
               decoration: InputDecoration(
                 filled: true,
                 hintText: '发个消息聊聊呗~',
+                hintStyle: TextStyle(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
                 fillColor: theme.colorScheme.surface,
                 border: const OutlineInputBorder(
                   borderSide: BorderSide.none,
-                  borderRadius: BorderRadius.all(Radius.circular(6)),
+                  borderRadius: BorderRadius.all(Radius.circular(18)),
                   gapPadding: 0,
                 ),
-                contentPadding: const EdgeInsets.all(10),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
               ),
               // inputFormatters: [LengthLimitingTextInputFormatter(500)],
             ),
@@ -367,8 +387,11 @@ class _WhisperDetailPageState
                 },
                 icon: Icon(
                   enablePublish
-                      ? Icons.send
+                      ? Icons.send_rounded
                       : Icons.add_photo_alternate_outlined,
+                  color: enablePublish
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.onSurfaceVariant,
                 ),
                 tooltip: enablePublish ? '发送' : '图片',
               );

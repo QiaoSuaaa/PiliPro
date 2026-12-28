@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/pages/video/introduction/pgc/controller.dart';
 import 'package:PiliPlus/utils/scroll_offset_helper.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,13 +43,14 @@ class SeasonPanel extends StatelessWidget {
     }
   }
 
+  /// 构建番剧季度横向切换卡片列表。
   @override
   Widget build(BuildContext context) {
     final seasons = pgcController.pgcItem.seasons!;
     final controller = _scrollController;
     final colorScheme = ColorScheme.of(context);
     return SizedBox(
-      height: 35,
+      height: 36,
       child: ListView.builder(
         padding: .zero,
         itemExtent: kPageItemExtent,
@@ -63,10 +65,19 @@ class SeasonPanel extends StatelessWidget {
             width: kPageItemExtent,
             margin: index != seasons.length - 1 ? const .only(right: 10) : null,
             child: Material(
-              color: colorScheme.onInverseSurface,
-              borderRadius: const .all(.circular(6)),
+              color: isCurr
+                  ? colorScheme.primary.withValues(alpha: 0.1)
+                  : colorScheme.surfaceContainerHigh,
+              shape: RoundedRectangleBorder(
+                borderRadius: Style.mdRadius,
+                side: isCurr
+                    ? BorderSide(
+                        color: colorScheme.primary.withValues(alpha: 0.35),
+                      )
+                    : BorderSide.none,
+              ),
               child: InkWell(
-                borderRadius: const .all(.circular(6)),
+                borderRadius: Style.mdRadius,
                 onTap: () {
                   if (isCurr || pgcController.changingSeason) return;
                   pgcController.changeSeason(item.seasonId!, index).then((res) {
@@ -77,7 +88,7 @@ class SeasonPanel extends StatelessWidget {
                   });
                 },
                 child: Padding(
-                  padding: const .symmetric(horizontal: 8),
+                  padding: const .symmetric(horizontal: 10),
                   child: Align(
                     alignment: .centerLeft,
                     child: Text(
@@ -87,6 +98,7 @@ class SeasonPanel extends StatelessWidget {
                       style: TextStyle(
                         height: 1,
                         fontSize: 13,
+                        fontWeight: isCurr ? .w600 : null,
                         color: isCurr
                             ? colorScheme.primary
                             : colorScheme.onSurface,

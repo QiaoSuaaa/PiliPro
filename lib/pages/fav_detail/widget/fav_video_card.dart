@@ -1,10 +1,10 @@
-import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/select_mask.dart';
 import 'package:PiliPlus/common/widgets/stat/stat.dart';
+import 'package:PiliPlus/common/widgets/video_card/library_row.dart';
 import 'package:PiliPlus/grpc/bilibili/app/listener/v1.pbenum.dart'
     show PlaylistSource;
 import 'package:PiliPlus/models/common/badge_type.dart';
@@ -61,11 +61,13 @@ class FavVideoCardH extends StatelessWidget {
     }
   }
 
+  /// 构建收藏夹视频卡片，接入自适应媒体行并分离取消收藏按钮避免遮挡。
   @override
   Widget build(BuildContext context) {
     final isOwner = !isSort && ctr!.isOwner;
     late final enableMultiSelect = ctr?.enableMultiSelect.value ?? false;
-    final colorScheme = ColorScheme.of(context);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
 
     final onLongPress = isSort || enableMultiSelect
         ? null
@@ -91,124 +93,137 @@ class FavVideoCardH extends StatelessWidget {
             : _onTap,
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Style.safeSpace,
-            vertical: 5,
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        child: LibraryRow(
+          cover: Stack(
+            clipBehavior: Clip.none,
             children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  NetworkImgLayer(
-                    width: 160,
-                    height: 100,
-                    src: item.cover,
-                  ),
-                  PBadge(
-                    text: DurationUtils.formatDuration(item.duration),
-                    right: 6.0,
-                    bottom: 6.0,
-                    type: PBadgeType.gray,
-                  ),
-                  if (item.type == 12)
-                    const PBadge(
-                      text: '音频',
-                      top: 6.0,
-                      right: 6.0,
-                      type: PBadgeType.gray,
-                    )
-                  else
-                    PBadge(
-                      text: item.ogv?.typeName,
-                      top: 6.0,
-                      right: 6.0,
-                      bottom: null,
-                      left: null,
-                    ),
-                  if (!isSort)
-                    Positioned.fill(
-                      child: selectMask(
-                        colorScheme,
-                        item.checked,
-                      ),
-                    ),
-                ],
+              NetworkImgLayer(
+                width: 160,
+                height: 100,
+                src: item.cover,
               ),
-              const SizedBox(width: 10),
-              content(context, colorScheme, isOwner),
+              PBadge(
+                text: DurationUtils.formatDuration(item.duration),
+                right: 6.0,
+                bottom: 6.0,
+                type: PBadgeType.gray,
+              ),
+              if (item.type == 12)
+                const PBadge(
+                  text: '音频',
+                  top: 6.0,
+                  right: 6.0,
+                  type: PBadgeType.gray,
+                )
+              else
+                PBadge(
+                  text: item.ogv?.typeName,
+                  top: 6.0,
+                  right: 6.0,
+                  bottom: null,
+                  left: null,
+                ),
+              if (!isSort)
+                Positioned.fill(
+                  child: selectMask(
+                    colorScheme,
+                    item.checked,
+                  ),
+                ),
             ],
           ),
+          content: content(context, theme, colorScheme, isOwner),
         ),
       ),
     );
   }
 
-  Widget content(BuildContext context, ColorScheme colorScheme, bool isOwner) {
-    return Expanded(
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Column(
-            spacing: 3,
+  /// 构建收藏视频卡片右侧标题、收藏信息、播放统计与取消收藏按钮。
+  Widget content(
+    BuildContext context,
+    ThemeData theme,
+    ColorScheme colorScheme,
+    bool isOwner,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                item.title!,
-                textAlign: TextAlign.start,
-                style: const TextStyle(
-                  letterSpacing: 0.3,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              if (item.type == 24 && item.intro?.isNotEmpty == true)
-                Text(
-                  item.intro!,
+              Flexible(
+                child: Text(
+                  item.title!,
+                  textAlign: TextAlign.start,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    height: 1.35,
+                    color: colorScheme.onSurface,
+                  ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: colorScheme.outline,
-                  ),
-                ),
-              const Spacer(),
-              Text(
-                '${DateFormatUtils.dateFormat(item.favTime)} ${item.upper?.name}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  height: 1,
-                  fontSize: 12,
-                  color: colorScheme.outline,
                 ),
               ),
-              if (item.type != 24)
-                Row(
-                  spacing: 8,
-                  children: [
-                    StatWidget(
-                      type: StatType.play,
-                      value: item.cntInfo?.play,
-                    ),
-                    StatWidget(
-                      type: StatType.danmaku,
-                      value: item.cntInfo?.danmaku,
-                    ),
-                  ],
+              if (item.type == 24 && item.intro?.isNotEmpty == true) ...[
+                const SizedBox(height: 2),
+                Text(
+                  item.intro!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
+              ],
             ],
           ),
-          if (isOwner)
-            Positioned(
-              right: 0,
-              bottom: -8,
-              child: iconButton(
-                icon: const Icon(Icons.clear),
+        ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${DateFormatUtils.dateFormat(item.favTime)} ${item.upper?.name ?? ''}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  if (item.type != 24) ...[
+                    const SizedBox(height: 2),
+                    FittedBox(
+                      fit: .scaleDown,
+                      alignment: .centerLeft,
+                      child: Row(
+                        spacing: 8,
+                        children: [
+                          StatWidget(
+                            type: StatType.play,
+                            value: item.cntInfo?.play,
+                          ),
+                          StatWidget(
+                            type: StatType.danmaku,
+                            value: item.cntInfo?.danmaku,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (isOwner)
+              iconButton(
+                size: 32,
+                iconSize: 18,
+                icon: const Icon(Icons.close_rounded),
                 tooltip: '取消收藏',
-                iconColor: colorScheme.outline,
+                iconColor: colorScheme.onSurfaceVariant,
                 onPressed: () => showDialog(
                   context: context,
                   builder: (context) => AlertDialog(
@@ -219,7 +234,7 @@ class FavVideoCardH extends StatelessWidget {
                         onPressed: Get.back,
                         child: Text(
                           '取消',
-                          style: TextStyle(color: colorScheme.outline),
+                          style: TextStyle(color: colorScheme.onSurfaceVariant),
                         ),
                       ),
                       TextButton(
@@ -233,9 +248,9 @@ class FavVideoCardH extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }

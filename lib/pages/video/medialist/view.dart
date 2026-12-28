@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
@@ -7,6 +8,7 @@ import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/stat/stat.dart';
+import 'package:PiliPlus/common/widgets/video_card/library_row.dart';
 import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
 import 'package:PiliPlus/models/common/badge_type.dart';
 import 'package:PiliPlus/models/common/stat_type.dart';
@@ -79,18 +81,22 @@ class _MediaListPanelState extends State<MediaListPanel>
     super.dispose();
   }
 
+  /// 构建播放列表抽屉顶栏与主体内容。
   @override
   Widget buildPage() {
+    final colors = theme.colorScheme;
     return Material(
-      color: theme.colorScheme.surface,
+      color: colors.surface,
       child: Column(
         children: [
           Container(
-            height: 45,
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: const .symmetric(vertical: 2),
             decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
-                  color: theme.colorScheme.outline.withValues(alpha: 0.1),
+                  color: colors.outlineVariant.withValues(alpha: 0.45),
+                  width: 0.5,
                 ),
               ),
             ),
@@ -100,7 +106,11 @@ class _MediaListPanelState extends State<MediaListPanel>
                 Expanded(
                   child: Text(
                     widget.panelTitle ?? '稍后再看',
-                    style: const TextStyle(fontSize: 16),
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: .w600,
+                    ),
                   ),
                 ),
                 iconButton(
@@ -120,7 +130,7 @@ class _MediaListPanelState extends State<MediaListPanel>
                   icon: const Icon(Icons.close),
                   onPressed: Get.back,
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 12),
               ],
             ),
           ),
@@ -169,12 +179,14 @@ class _MediaListPanelState extends State<MediaListPanel>
     );
   }
 
+  /// 构建单个播放列表视频项，接入自适应媒体行并高亮当前播放项。
   Widget _buildItem(
     int index,
     MediaListItemModel item,
     bool isCurr,
     bool showDelBtn,
   ) {
+    final colors = theme.colorScheme;
     void onLongPress() => imageSaveDialog(
       title: item.title,
       cover: item.cover,
@@ -186,7 +198,9 @@ class _MediaListPanelState extends State<MediaListPanel>
       child: SizedBox(
         height: 110,
         child: Material(
-          type: MaterialType.transparency,
+          color: isCurr
+              ? colors.primary.withValues(alpha: 0.08)
+              : Colors.transparent,
           child: InkWell(
             onTap: () {
               if (item.type != 2) {
@@ -198,129 +212,133 @@ class _MediaListPanelState extends State<MediaListPanel>
             },
             onLongPress: onLongPress,
             onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 5,
+            child: LibraryRow(
+              cover: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  NetworkImgLayer(
+                    src: item.cover,
+                    width: 160,
+                    height: 100,
                   ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          NetworkImgLayer(
-                            src: item.cover,
-                            width: 160,
-                            height: 100,
+                  if (item.badge?.isNotEmpty == true)
+                    PBadge(
+                      text: item.badge,
+                      right: 6.0,
+                      top: 6.0,
+                      type: switch (item.badge) {
+                        '充电专属' => PBadgeType.error,
+                        _ => PBadgeType.primary,
+                      },
+                    ),
+                  PBadge(
+                    text: DurationUtils.formatDuration(
+                      item.duration,
+                    ),
+                    right: 6.0,
+                    bottom: 6.0,
+                    type: PBadgeType.gray,
+                  ),
+                ],
+              ),
+              content: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            item.title!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              height: 1.3,
+                              fontWeight: isCurr ? .w600 : null,
+                              color: isCurr ? colors.primary : colors.onSurface,
+                            ),
                           ),
-                          if (item.badge?.isNotEmpty == true)
-                            PBadge(
-                              text: item.badge,
-                              right: 6.0,
-                              top: 6.0,
-                              type: switch (item.badge) {
-                                '充电专属' => PBadgeType.error,
-                                _ => PBadgeType.primary,
-                              },
+                        ),
+                        if (item.type == 24 &&
+                            item.intro?.isNotEmpty == true) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            item.intro!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
                             ),
-                          PBadge(
-                            text: DurationUtils.formatDuration(
-                              item.duration,
-                            ),
-                            right: 6.0,
-                            bottom: 6.0,
-                            type: PBadgeType.gray,
                           ),
                         ],
-                      ),
-                      const SizedBox(width: 10),
+                      ],
+                    ),
+                  ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
-                              item.title!,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontWeight: isCurr ? FontWeight.bold : null,
-                                color: isCurr
-                                    ? theme.colorScheme.primary
-                                    : null,
-                              ),
-                            ),
-                            if (item.type == 24 &&
-                                item.intro?.isNotEmpty == true) ...[
-                              const SizedBox(height: 3),
-                              Text(
-                                item.intro!,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: theme.colorScheme.outline,
-                                ),
-                              ),
-                            ],
-                            const Spacer(),
                             Text(
                               item.upper!.name!,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: theme.colorScheme.outline,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: colors.onSurfaceVariant,
                               ),
                             ),
                             if (item.type == 2) ...[
-                              const SizedBox(height: 3),
-                              Row(
-                                spacing: 8,
-                                children: [
-                                  StatWidget(
-                                    type: StatType.play,
-                                    value: item.cntInfo!.play,
-                                  ),
-                                  StatWidget(
-                                    type: StatType.danmaku,
-                                    value: item.cntInfo!.danmaku,
-                                  ),
-                                ],
+                              const SizedBox(height: 2),
+                              FittedBox(
+                                fit: .scaleDown,
+                                alignment: .centerLeft,
+                                child: Row(
+                                  spacing: 8,
+                                  children: [
+                                    StatWidget(
+                                      type: StatType.play,
+                                      value: item.cntInfo!.play,
+                                    ),
+                                    StatWidget(
+                                      type: StatType.danmaku,
+                                      value: item.cntInfo!.danmaku,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ],
                         ),
                       ),
+                      if (showDelBtn && !isCurr)
+                        SizedBox(
+                          width: 32,
+                          height: 32,
+                          child: IconButton(
+                            tooltip: '移除',
+                            padding: EdgeInsets.zero,
+                            style: Style.buttonStyle,
+                            onPressed: () => showConfirmDialog(
+                              context: context,
+                              title: const Text('确定移除该视频？'),
+                              onConfirm: () => widget.onDelete!(item, index),
+                            ),
+                            onLongPress: () => widget.onDelete!(item, index),
+                            icon: Icon(
+                              Icons.close_rounded,
+                              size: 18,
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
                     ],
                   ),
-                ),
-                if (showDelBtn && !isCurr)
-                  Positioned(
-                    right: 12,
-                    bottom: -6,
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: () => showConfirmDialog(
-                        context: context,
-                        title: const Text('确定移除该视频？'),
-                        onConfirm: () => widget.onDelete!(item, index),
-                      ),
-                      onLongPress: () => widget.onDelete!(item, index),
-                      child: Padding(
-                        padding: const EdgeInsets.all(9),
-                        child: Icon(
-                          Icons.clear,
-                          size: 18,
-                          color: theme.colorScheme.outline,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

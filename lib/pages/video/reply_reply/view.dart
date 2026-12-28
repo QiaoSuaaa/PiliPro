@@ -140,6 +140,7 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
     super.dispose();
   }
 
+  /// 构建楼中楼评论面板主体与视频详情模式顶栏。
   @override
   Widget buildPage() {
     Widget child() => enableSlide ? slideList() : buildList();
@@ -150,23 +151,30 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
             ? Column(
                 children: [
                   Container(
-                    height: 45,
+                    constraints: const BoxConstraints(minHeight: 48),
                     decoration: BoxDecoration(
                       border: Border(
                         bottom: BorderSide(
-                          width: 1,
-                          color: theme.dividerColor.withValues(alpha: 0.1),
+                          width: 0.5,
+                          color: colorScheme.outlineVariant.withValues(
+                            alpha: 0.45,
+                          ),
                         ),
                       ),
                     ),
-                    padding: const EdgeInsets.only(left: 12, right: 2),
+                    padding: const EdgeInsets.only(left: 16, right: 4),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: <Widget>[
-                        Text(isDialogue ? '对话列表' : '评论详情'),
+                        Text(
+                          isDialogue ? '对话列表' : '评论详情',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: .w600,
+                          ),
+                        ),
                         IconButton(
                           tooltip: '关闭',
-                          icon: const Icon(Icons.close, size: 20),
+                          icon: const Icon(Icons.close_rounded, size: 20),
                           onPressed: Get.back,
                         ),
                       ],
@@ -217,6 +225,7 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
     );
   }
 
+  /// 构建一楼原评论及其底部的柔和分隔带。
   Widget _header(ReplyInfo firstFloor) {
     return SliverMainAxisGroup(
       slivers: [
@@ -231,21 +240,37 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
           ),
         ),
         SliverToBoxAdapter(
-          child: Divider(
-            height: 20,
-            color: theme.dividerColor.withValues(alpha: 0.1),
-            thickness: 6,
+          child: Container(
+            height: 8,
+            decoration: BoxDecoration(
+              color: colorScheme.surfaceContainerLow,
+              border: Border.symmetric(
+                horizontal: BorderSide(
+                  width: 0.5,
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+                ),
+              ),
+            ),
           ),
         ),
       ],
     );
   }
 
+  /// 构建楼中楼吸顶回复统计与排序栏。
   Widget _sortWidget(ColorScheme colorScheme) {
     return SliverPinnedHeader(
       backgroundColor: colorScheme.surface,
-      child: Padding(
-        padding: const .fromLTRB(12, 2.5, 6, 2.5),
+      child: Container(
+        padding: const .fromLTRB(14, 4, 8, 4),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              width: 0.5,
+              color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+            ),
+          ),
+        ),
         child: Row(
           spacing: 6,
           children: [
@@ -255,7 +280,9 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
                 return count != -1
                     ? Text(
                         '相关回复共${NumUtils.numFormat(count)}条',
-                        style: const TextStyle(fontSize: 13),
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: .w600,
+                        ),
                       )
                     : const SizedBox.shrink();
               },
@@ -296,8 +323,8 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
                   );
                 }
               },
-              icon: const Icon(Icons.view_comfortable_outlined, size: 22),
-              color: colorScheme.outline,
+              icon: const Icon(Icons.view_comfortable_outlined, size: 20),
+              color: colorScheme.onSurfaceVariant,
               tooltip: '线程化展示',
             ),
             Expanded(
@@ -322,11 +349,18 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
             TextButton.icon(
               style: Style.buttonStyle,
               onPressed: controller.queryBySort,
-              icon: Icon(Icons.sort, size: 16, color: colorScheme.secondary),
+              icon: Icon(
+                Icons.sort_rounded,
+                size: 16,
+                color: colorScheme.onSurfaceVariant,
+              ),
               label: Obx(
                 () => Text(
                   controller.sortType.value.label,
-                  style: TextStyle(fontSize: 13, color: colorScheme.secondary),
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ),

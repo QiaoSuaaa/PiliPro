@@ -7,9 +7,11 @@ import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/keep_alive_wrapper.dart';
+import 'package:PiliPlus/common/widgets/personal_tab_bar.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart'
     show tabBarScrollPhysics;
 import 'package:PiliPlus/common/widgets/stat/stat.dart';
+import 'package:PiliPlus/common/widgets/video_card/library_row.dart';
 import 'package:PiliPlus/http/fav.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/video.dart';
@@ -363,20 +365,24 @@ class _EpisodePanelState extends State<EpisodePanel>
     Get.back();
   }
 
+  /// 构建选集抽屉页面主体，含顶栏、分组标签与选集列表。
   @override
   Widget buildPage() {
     final child = Column(
       children: [
         _buildToolbar(),
-        if (_hasSections)
-          TabBar(
-            dividerHeight: 1,
-            isScrollable: true,
+        if (_hasSections) ...[
+          PersonalTabBar(
             controller: _tabController,
-            padding: const .only(right: 60),
             tabs: _sections.map((e) => Tab(text: e.title)).toList(),
-            dividerColor: colorScheme.outline.withValues(alpha: 0.1),
+            onTap: (_) {},
           ),
+          Divider(
+            height: 0.5,
+            thickness: 0.5,
+            color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ],
         Expanded(child: enableSlide ? slideList() : buildList()),
       ],
     );
@@ -558,12 +564,70 @@ class _EpisodePanelState extends State<EpisodePanel>
       }
     }
 
+    final hasCover = cover?.isNotEmpty == true;
+    final info = Column(
+      crossAxisAlignment: .start,
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            textAlign: .start,
+            style: theme.textTheme.titleSmall?.copyWith(
+              height: 1.35,
+              fontWeight: isCurrItem ? .w600 : null,
+              color: isCurrItem ? primary : colorScheme.onSurface,
+            ),
+            maxLines: 2,
+            overflow: .ellipsis,
+          ),
+        ),
+        Column(
+          mainAxisSize: .min,
+          crossAxisAlignment: .start,
+          children: [
+            if (pubdate != null)
+              Text(
+                DateFormatUtils.format(pubdate),
+                maxLines: 1,
+                overflow: .ellipsis,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+            if (view != null) ...[
+              const SizedBox(height: 2),
+              FittedBox(
+                fit: .scaleDown,
+                alignment: .centerLeft,
+                child: Row(
+                  spacing: 8,
+                  children: [
+                    StatWidget(
+                      value: view,
+                      type: .play,
+                    ),
+                    if (danmaku != null)
+                      StatWidget(
+                        value: danmaku,
+                        type: .danmaku,
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
+
     return Padding(
       padding: const .only(bottom: 2),
       child: SizedBox(
         height: 110,
         child: Material(
-          type: .transparency,
+          color: isCurrItem
+              ? primary.withValues(alpha: 0.08)
+              : Colors.transparent,
           child: InkWell(
             onTap: () {
               if (isCurrItem) return;
@@ -575,16 +639,9 @@ class _EpisodePanelState extends State<EpisodePanel>
             },
             onLongPress: onLongPress,
             onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-            child: Padding(
-              padding: const .symmetric(
-                horizontal: Style.safeSpace,
-                vertical: 5,
-              ),
-              child: Row(
-                spacing: 10,
-                children: [
-                  if (cover?.isNotEmpty == true)
-                    Stack(
+            child: hasCover
+                ? LibraryRow(
+                    cover: Stack(
                       clipBehavior: .none,
                       children: [
                         NetworkImgLayer(
@@ -605,11 +662,11 @@ class _EpisodePanelState extends State<EpisodePanel>
                             top: 0,
                             right: 0,
                             child: Container(
-                              padding: const .symmetric(horizontal: 4),
+                              padding: const .symmetric(horizontal: 5),
                               decoration: BoxDecoration(
                                 color: colorScheme.secondaryContainer,
                                 borderRadius: const .only(
-                                  bottomLeft: .circular(4),
+                                  bottomLeft: .circular(6),
                                   topRight: Style.imgRadius,
                                 ),
                               ),
@@ -617,6 +674,7 @@ class _EpisodePanelState extends State<EpisodePanel>
                                 (index + 1).toString(),
                                 style: TextStyle(
                                   fontSize: 12,
+                                  fontWeight: .w600,
                                   color: colorScheme.onSecondaryContainer,
                                 ),
                               ),
@@ -637,67 +695,28 @@ class _EpisodePanelState extends State<EpisodePanel>
                             type: episode.badgeType,
                           ),
                       ],
-                    )
-                  else if (isCurrItem)
-                    Image.asset(
-                      Assets.livingStatic,
-                      color: primary,
-                      height: 12,
-                      cacheHeight: 12.cacheSize(context),
                     ),
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: .min,
-                      crossAxisAlignment: .start,
+                    content: info,
+                  )
+                : Padding(
+                    padding: const .symmetric(
+                      horizontal: Style.safeSpace,
+                      vertical: 8,
+                    ),
+                    child: Row(
+                      spacing: 10,
                       children: [
-                        Expanded(
-                          child: Text(
-                            title,
-                            textAlign: .start,
-                            style: TextStyle(
-                              height: 1.42,
-                              letterSpacing: 0.3,
-                              fontWeight: isCurrItem ? .bold : null,
-                              color: isCurrItem ? primary : null,
-                            ),
-                            maxLines: 2,
-                            overflow: .ellipsis,
+                        if (isCurrItem)
+                          Image.asset(
+                            Assets.livingStatic,
+                            color: primary,
+                            height: 12,
+                            cacheHeight: 12.cacheSize(context),
                           ),
-                        ),
-                        if (pubdate != null)
-                          Text(
-                            DateFormatUtils.format(pubdate),
-                            maxLines: 1,
-                            style: TextStyle(
-                              fontSize: 12,
-                              height: 1,
-                              color: colorScheme.outline,
-                              overflow: .clip,
-                            ),
-                          ),
-                        if (view != null) ...[
-                          const SizedBox(height: 2),
-                          Row(
-                            spacing: 8,
-                            children: [
-                              StatWidget(
-                                value: view,
-                                type: .play,
-                              ),
-                              if (danmaku != null)
-                                StatWidget(
-                                  value: danmaku,
-                                  type: .danmaku,
-                                ),
-                            ],
-                          ),
-                        ],
+                        Expanded(child: info),
                       ],
                     ),
                   ),
-                ],
-              ),
-            ),
           ),
         ),
       ),
@@ -763,12 +782,16 @@ class _EpisodePanelState extends State<EpisodePanel>
     },
   );
 
+  /// 构建选集面板顶部标题与定位排序工具栏。
   Widget _buildToolbar() => Container(
-    height: 45,
-    padding: .symmetric(horizontal: !_isSidePanel ? 14 : 6),
+    constraints: const BoxConstraints(minHeight: 48),
+    padding: .symmetric(horizontal: !_isSidePanel ? 14 : 6, vertical: 2),
     decoration: BoxDecoration(
       border: Border(
-        bottom: BorderSide(color: colorScheme.outline.withValues(alpha: 0.1)),
+        bottom: BorderSide(
+          color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+          width: 0.5,
+        ),
       ),
     ),
     child: Row(
@@ -776,7 +799,7 @@ class _EpisodePanelState extends State<EpisodePanel>
         if (!_isSidePanel)
           Text(
             _type.title,
-            style: const TextStyle(fontSize: 16),
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: .w600),
           ),
         if (_favState != null) Obx(() => _buildFavBtn(_favState!.value)),
         iconButton(

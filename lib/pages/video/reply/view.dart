@@ -67,9 +67,11 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
     colorScheme = ColorScheme.of(context);
   }
 
+  /// 构建视频评论区吸顶排序栏与评论列表。
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    final theme = Theme.of(context);
     return fabAnimWrapper(
       child: refreshIndicator(
         onRefresh: controller.onRefresh,
@@ -82,8 +84,18 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
             slivers: [
               SliverFloatingHeaderWidget(
                 backgroundColor: colorScheme.surface,
-                child: Padding(
-                  padding: const .fromLTRB(12, 2.5, 6, 2.5),
+                child: Container(
+                  padding: const .fromLTRB(14, 4, 8, 4),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(
+                        color: colorScheme.outlineVariant.withValues(
+                          alpha: 0.45,
+                        ),
+                        width: 0.5,
+                      ),
+                    ),
+                  ),
                   child: Obx(() {
                     final sortType = controller.sortType.value;
                     return Row(
@@ -91,21 +103,23 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
                       children: [
                         Text(
                           sortType.desc,
-                          style: const TextStyle(fontSize: 13),
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: .w600,
+                          ),
                         ),
                         TextButton.icon(
                           style: Style.buttonStyle,
                           onPressed: controller.queryBySort,
                           icon: Icon(
-                            Icons.sort,
+                            Icons.sort_rounded,
                             size: 16,
-                            color: colorScheme.secondary,
+                            color: colorScheme.onSurfaceVariant,
                           ),
                           label: Text(
                             sortType.descShort,
                             style: TextStyle(
                               fontSize: 13,
-                              color: colorScheme.secondary,
+                              color: colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ),

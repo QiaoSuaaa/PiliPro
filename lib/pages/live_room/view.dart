@@ -1,6 +1,7 @@
 import 'dart:io' show Platform;
 
 import 'package:PiliPlus/common/assets.dart';
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/extra_hittest_stack.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
@@ -461,11 +462,14 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     );
   }
 
+  /// 构建直播间高能观众人数文本。
   Widget _onlineBuilder() {
     if (liveController.onlineCount.value case final onlineCount?) {
       return Text(
         '高能观众($onlineCount)',
-        style: const TextStyle(fontSize: 12, color: Colors.white),
+        maxLines: 1,
+        overflow: .ellipsis,
+        style: const TextStyle(fontSize: 12, color: Colors.white70),
       );
     }
     return const SizedBox.shrink();
@@ -495,6 +499,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     }
   }
 
+  /// 构建直播间顶部主播头像、昵称与观看信息栏。
   Widget _buildTitle() {
     final roomInfoH5 = liveController.roomInfoH5.value;
     if (roomInfoH5 == null) return const SizedBox.shrink();
@@ -505,11 +510,18 @@ class _LiveRoomPageState extends State<LiveRoomPage>
         spacing: 10,
         mainAxisSize: .min,
         children: [
-          NetworkImgLayer(
-            width: 34,
-            height: 34,
-            type: .avatar,
-            src: roomInfoH5.anchorInfo!.baseInfo!.face,
+          Container(
+            padding: const .all(1),
+            decoration: BoxDecoration(
+              shape: .circle,
+              border: Border.all(color: Colors.white30),
+            ),
+            child: NetworkImgLayer(
+              width: 34,
+              height: 34,
+              type: .avatar,
+              src: roomInfoH5.anchorInfo!.baseInfo!.face,
+            ),
           ),
           Flexible(
             child: Column(
@@ -517,15 +529,18 @@ class _LiveRoomPageState extends State<LiveRoomPage>
               crossAxisAlignment: .start,
               children: [
                 Row(
-                  spacing: 10,
+                  spacing: 8,
                   mainAxisSize: .min,
                   crossAxisAlignment: .end,
                   children: [
                     Flexible(
                       child: Text(
                         roomInfoH5.anchorInfo!.baseInfo!.uname!,
+                        maxLines: 1,
+                        overflow: .ellipsis,
                         style: const TextStyle(
                           fontSize: 14,
+                          fontWeight: .w600,
                           color: Colors.white,
                         ),
                       ),
@@ -696,11 +711,12 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     );
   }
 
+  /// 构建直播间底部弹幕输入栏与互动按钮区。
   Widget _buildInputWidget() {
     final child = DecoratedBox(
       decoration: const BoxDecoration(
         color: Colours.white10,
-        borderRadius: .vertical(top: .circular(20)),
+        borderRadius: Style.bottomSheetRadius,
         border: Border(top: BorderSide(color: Colours.white10)),
       ),
       child: Padding(
@@ -717,8 +733,20 @@ class _LiveRoomPageState extends State<LiveRoomPage>
                 children: [
                   Obx(_buildDmBtn),
                   ?medalBtn,
-                  const Expanded(
-                    child: Text('发送弹幕', style: TextStyle(color: baseWhite)),
+                  Expanded(
+                    child: Container(
+                      padding: const .symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.12),
+                        borderRadius: Style.dialogRadius,
+                      ),
+                      child: const Text(
+                        '发送弹幕',
+                        maxLines: 1,
+                        overflow: .ellipsis,
+                        style: TextStyle(color: baseWhite, fontSize: 13),
+                      ),
+                    ),
                   ),
                   LiveLikeButton(liveController: liveController),
                   SizedBox.square(
@@ -752,7 +780,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
           right: 0,
           child: Obx(
             () => _BorderIndicator(
-              radius: const .circular(20),
+              radius: const .circular(22),
               isLeft: liveController.pageIndex.value == 0,
             ),
           ),

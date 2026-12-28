@@ -1,5 +1,6 @@
 import 'dart:io' show File;
 
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
@@ -217,162 +218,197 @@ class _CreateFavPageState extends State<CreateFavPage> {
     }
   }
 
+  /// 构建圆角分组表单卡片容器。
+  Widget _buildGroupCard(Widget child) {
+    return Card(
+      margin: EdgeInsets.zero,
+      elevation: 0,
+      clipBehavior: Clip.antiAlias,
+      color: colorScheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: Style.cardRadius,
+        side: BorderSide(
+          color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+          width: 0.5,
+        ),
+      ),
+      child: child,
+    );
+  }
+
+  /// 构建创建/编辑收藏夹的分组卡片表单主体。
   Widget _buildBody() {
+    final divider = Divider(
+      height: 0.5,
+      thickness: 0.5,
+      indent: 16,
+      endIndent: 16,
+      color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+    );
     return ViewInsetsSafeArea(
       child: SingleChildScrollView(
+        padding: const .symmetric(horizontal: Style.safeSpace, vertical: 12),
         child: ViewSafeArea.bottom(
           minBottom: 25,
           child: Column(
             spacing: 12,
             children: [
-              Builder(
-                builder: (context) => ListTile(
-                  visualDensity: .standard,
-                  tileColor: colorScheme.onInverseSurface,
-                  onTap: () => EasyThrottle.throttle(
-                    'imagePicker',
-                    const Duration(milliseconds: 500),
-                    () => _onEditCover(context),
-                  ),
-                  leading: Text('封面', style: leadingStyle),
-                  trailing: Row(
-                    spacing: 10,
-                    mainAxisSize: .min,
-                    children: [
-                      if (_cover?.isNotEmpty == true)
-                        Padding(
-                          padding: const .symmetric(vertical: 5),
-                          child: NetworkImgLayer(
-                            src: _cover,
-                            height: 55,
-                            width: 88,
-                            borderRadius: const .all(.circular(6)),
-                          ),
-                        ),
-                      Icon(
-                        Icons.keyboard_arrow_right,
-                        color: colorScheme.outline,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              ListTile(
-                tileColor: colorScheme.onInverseSurface,
-                title: Row(
+              _buildGroupCard(
+                Column(
                   children: [
-                    SizedBox(
-                      width: 55,
-                      child: Text.rich(
-                        TextSpan(
+                    Builder(
+                      builder: (context) => ListTile(
+                        visualDensity: .standard,
+                        onTap: () => EasyThrottle.throttle(
+                          'imagePicker',
+                          const Duration(milliseconds: 500),
+                          () => _onEditCover(context),
+                        ),
+                        leading: Text('封面', style: leadingStyle),
+                        trailing: Row(
+                          spacing: 10,
+                          mainAxisSize: .min,
                           children: [
-                            TextSpan(
-                              text: '*',
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: colorScheme.error,
+                            if (_cover?.isNotEmpty == true)
+                              Padding(
+                                padding: const .symmetric(vertical: 5),
+                                child: NetworkImgLayer(
+                                  src: _cover,
+                                  height: 55,
+                                  width: 88,
+                                  borderRadius: Style.mdRadius,
+                                ),
                               ),
-                            ),
-                            const TextSpan(
-                              text: '名称',
-                              style: TextStyle(fontSize: 14),
+                            Icon(
+                              Icons.keyboard_arrow_right_rounded,
+                              color: colorScheme.onSurfaceVariant,
                             ),
                           ],
                         ),
                       ),
                     ),
-                    Expanded(
-                      child: TextField(
-                        autofocus: true,
-                        controller: _titleController,
-                        style: const TextStyle(fontSize: 14),
-                        inputFormatters: [
-                          LengthLimitingTextInputFormatter(20),
+                    divider,
+                    ListTile(
+                      title: Row(
+                        children: [
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(minWidth: 56),
+                            child: Text.rich(
+                              TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: '*',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: colorScheme.error,
+                                    ),
+                                  ),
+                                  const TextSpan(
+                                    text: '名称',
+                                    style: TextStyle(fontSize: 14),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: TextField(
+                              autofocus: true,
+                              controller: _titleController,
+                              style: const TextStyle(fontSize: 14),
+                              inputFormatters: [
+                                LengthLimitingTextInputFormatter(20),
+                              ],
+                              decoration: InputDecoration(
+                                isDense: true,
+                                hintText: '请输入收藏夹名称',
+                                hintStyle: TextStyle(
+                                  fontSize: 14,
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                                border: const OutlineInputBorder(
+                                  borderSide: .none,
+                                  gapPadding: 0,
+                                ),
+                                contentPadding: .zero,
+                              ),
+                            ),
+                          ),
                         ],
-                        decoration: InputDecoration(
-                          isDense: true,
-                          hintText: '名称',
-                          hintStyle: TextStyle(
-                            fontSize: 14,
-                            color: colorScheme.outline,
+                      ),
+                    ),
+                    divider,
+                    ListTile(
+                      title: Row(
+                        crossAxisAlignment: .start,
+                        children: [
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(minWidth: 56),
+                            child: Text(
+                              '简介',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
                           ),
-                          border: const OutlineInputBorder(
-                            borderSide: .none,
-                            gapPadding: 0,
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: TextField(
+                              minLines: 6,
+                              maxLines: 6,
+                              controller: _introController,
+                              style: const TextStyle(fontSize: 14),
+                              inputFormatters: [
+                                LengthLimitingTextInputFormatter(200),
+                              ],
+                              decoration: InputDecoration(
+                                isDense: true,
+                                hintText: '可填写简介',
+                                hintStyle: TextStyle(
+                                  fontSize: 14,
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                                border: const OutlineInputBorder(
+                                  borderSide: BorderSide.none,
+                                  gapPadding: 0,
+                                ),
+                                contentPadding: .zero,
+                              ),
+                            ),
                           ),
-                          contentPadding: .zero,
-                        ),
+                        ],
                       ),
                     ),
                   ],
                 ),
               ),
-              ListTile(
-                tileColor: colorScheme.onInverseSurface,
-                title: Row(
-                  crossAxisAlignment: .start,
-                  children: [
-                    SizedBox(
-                      width: 55,
-                      child: Text(
-                        '简介',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: TextField(
-                        minLines: 6,
-                        maxLines: 6,
-                        controller: _introController,
-                        style: const TextStyle(fontSize: 14),
-                        inputFormatters: [
-                          LengthLimitingTextInputFormatter(200),
-                        ],
-                        decoration: InputDecoration(
-                          isDense: true,
-                          hintText: '可填写简介',
-                          hintStyle: TextStyle(
-                            fontSize: 14,
-                            color: colorScheme.outline,
-                          ),
-                          border: const OutlineInputBorder(
-                            borderSide: BorderSide.none,
-                            gapPadding: 0,
-                          ),
-                          contentPadding: .zero,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Builder(
-                builder: (context) {
-                  void onTap([_]) {
-                    _isPublic = !_isPublic;
-                    context.refresh();
-                  }
+              _buildGroupCard(
+                Builder(
+                  builder: (context) {
+                    void onTap([_]) {
+                      _isPublic = !_isPublic;
+                      context.refresh();
+                    }
 
-                  return ListTile(
-                    onTap: onTap,
-                    tileColor: colorScheme.onInverseSurface,
-                    leading: Text(
-                      '公开',
-                      style: leadingStyle,
-                    ),
-                    trailing: Transform.scale(
-                      alignment: .centerRight,
-                      scale: 0.8,
-                      child: Switch(
-                        value: _isPublic,
-                        onChanged: onTap,
+                    return ListTile(
+                      onTap: onTap,
+                      leading: Text(
+                        '公开',
+                        style: leadingStyle,
                       ),
-                    ),
-                  );
-                },
+                      trailing: Transform.scale(
+                        alignment: .centerRight,
+                        scale: 0.85,
+                        child: Switch(
+                          value: _isPublic,
+                          onChanged: onTap,
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ),
             ],
           ),

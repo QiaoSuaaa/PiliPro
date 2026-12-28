@@ -45,33 +45,44 @@ class _SearchUserPanelState
     );
   }
 
+  /// 构建用户搜索结果的吸顶排序与类型筛选栏。
   @override
   Widget buildHeader() {
+    final labelStyle = TextStyle(
+      fontSize: 13,
+      color: colorScheme.onSurfaceVariant,
+    );
     return SliverFloatingHeaderWidget(
       backgroundColor: colorScheme.surface,
       child: Padding(
-        padding: const .fromLTRB(25, 0, 12, 4),
+        padding: const .fromLTRB(14, 4, 8, 6),
         child: Row(
           children: [
-            Obx(
-              () => Text(
-                '排序: ${controller.userOrderType!.value.label}',
-                maxLines: 1,
-                style: TextStyle(color: colorScheme.outline),
+            Expanded(
+              child: Obx(
+                () => Text(
+                  '排序: ${controller.userOrderType!.value.label}',
+                  maxLines: 1,
+                  overflow: .ellipsis,
+                  style: labelStyle,
+                ),
               ),
             ),
-            const Spacer(),
-            Obx(
-              () => Text(
-                '用户类型: ${controller.userType!.value.label}',
-                maxLines: 1,
-                style: TextStyle(color: colorScheme.outline),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Obx(
+                () => Text(
+                  '用户类型: ${controller.userType!.value.label}',
+                  maxLines: 1,
+                  overflow: .ellipsis,
+                  style: labelStyle,
+                ),
               ),
             ),
-            const Spacer(),
+            const SizedBox(width: 8),
             SizedBox(
-              width: 32,
-              height: 32,
+              width: 40,
+              height: 40,
               child: IconButton(
                 tooltip: '筛选',
                 style: const ButtonStyle(
@@ -79,8 +90,8 @@ class _SearchUserPanelState
                 ),
                 onPressed: () => controller.onShowFilterDialog(context),
                 icon: Icon(
-                  Icons.filter_list_outlined,
-                  size: 18,
+                  Icons.tune_outlined,
+                  size: 20,
                   color: colorScheme.primary,
                 ),
               ),
@@ -93,7 +104,7 @@ class _SearchUserPanelState
 
   late final gridDelegate = SliverGridDelegateWithMaxCrossAxisExtent(
     maxCrossAxisExtent: Grid.smallCardWidth * 2,
-    mainAxisExtent: 66,
+    mainAxisExtent: 74,
   );
 
   @override

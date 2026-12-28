@@ -220,22 +220,32 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
     );
   }
 
+  /// 构建番剧/课堂标题、追番操作及简介信息面板，兼容系统大字号。
   Widget _buildInfoPanel(bool isPortrait, PgcInfoModel item) {
+    final theme = Theme.of(context);
     if (introController.isPgc) {
       Widget subBtn() => Obx(
         () {
           final isFollowed = introController.isFollowed.value;
           final followStatus = introController.followStatus.value;
-          return FilledButton.tonal(
+          return FilledButton(
             style: FilledButton.styleFrom(
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              minimumSize: const Size(0, 36),
               padding: const EdgeInsets.symmetric(
-                horizontal: 20,
-                vertical: 10,
+                horizontal: 16,
+                vertical: 8,
               ),
-              visualDensity: VisualDensity.compact,
-              foregroundColor: isFollowed ? colorScheme.outline : null,
-              backgroundColor: isFollowed ? colorScheme.onInverseSurface : null,
+              shape: const RoundedRectangleBorder(
+                borderRadius: Style.dialogRadius,
+              ),
+              elevation: 0,
+              foregroundColor: isFollowed
+                  ? colorScheme.onSurfaceVariant
+                  : colorScheme.onPrimary,
+              backgroundColor: isFollowed
+                  ? colorScheme.surfaceContainerHigh
+                  : colorScheme.primary,
             ),
             onPressed: followStatus == -1
                 ? null
@@ -263,45 +273,56 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
               isFollowed
                   ? '已${introController.pgcType}'
                   : introController.pgcType,
+              style: const TextStyle(fontSize: 13, fontWeight: .w600),
             ),
           );
         },
       );
       Widget title() => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 20,
+        spacing: 12,
         children: [
           Expanded(
             child: Text(
               item.title!,
-              style: const TextStyle(fontSize: 16),
-              maxLines: 1,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: .w600,
+                height: 1.3,
+              ),
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
           ),
           subBtn(),
         ],
       );
+      final metaStyle = theme.textTheme.bodySmall?.copyWith(
+        color: colorScheme.onSurfaceVariant,
+      );
       List<Widget> desc() => [
         Text(
           item.newEp!.desc!,
-          style: TextStyle(fontSize: 12, color: colorScheme.outline),
+          maxLines: 1,
+          overflow: .ellipsis,
+          style: metaStyle,
         ),
         Text.rich(
+          maxLines: 1,
+          overflow: .ellipsis,
           TextSpan(
             children: [
               if (item.areas?.isNotEmpty == true)
-                TextSpan(text: '${item.areas!.first.name!}  '),
+                TextSpan(text: '${item.areas!.first.name!} · '),
               TextSpan(
                 text: item.publish!.pubTimeShow!,
               ),
             ],
           ),
-          style: TextStyle(fontSize: 12, color: colorScheme.outline),
+          style: metaStyle,
         ),
       ];
       Widget stat() => Wrap(
-        spacing: 6,
+        spacing: 8,
         runSpacing: 2,
         children: [
           StatWidget(type: .play, value: item.stat!.view),
@@ -315,20 +336,25 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
           introController.videoTags.value,
         ),
         behavior: HitTestBehavior.opaque,
-        child: SizedBox(
-          height: 153,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 153),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
               title(),
+              const SizedBox(height: 6),
               stat(),
-              const SizedBox(height: 5),
+              const SizedBox(height: 6),
               if (isPortrait) ...desc(),
-              const SizedBox(height: 5),
-              Expanded(
-                child: Text(
-                  '简介：${item.evaluate}',
-                  style: TextStyle(fontSize: 13, color: colorScheme.outline),
+              const SizedBox(height: 6),
+              Text(
+                '简介：${item.evaluate}',
+                maxLines: 3,
+                overflow: .ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  height: 1.4,
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -356,13 +382,12 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(name),
+                  Text(name, style: theme.textTheme.titleSmall),
                   if (role != null && role.isNotEmpty)
                     Text(
                       role,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: colorScheme.outline,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                 ],
@@ -394,7 +419,7 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
         ],
         Text(
           item.title!,
-          style: const TextStyle(fontSize: 16),
+          style: theme.textTheme.titleMedium?.copyWith(fontWeight: .w600),
         ),
         if (item.subtitle?.isNotEmpty == true) ...[
           const SizedBox(height: 5),

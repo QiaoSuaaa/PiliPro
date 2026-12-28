@@ -12,6 +12,7 @@ class LiveItem extends StatelessWidget {
 
   const LiveItem({super.key, required this.liveItem});
 
+  /// 构建直播搜索结果卡片。
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -24,7 +25,7 @@ class LiveItem extends StatelessWidget {
         onTap: () => PageUtils.toLiveRoom(liveItem.roomid),
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-        borderRadius: const .all(.circular(12)),
+        borderRadius: Style.cardRadius,
         child: Column(
           crossAxisAlignment: .start,
           children: [
@@ -35,7 +36,7 @@ class LiveItem extends StatelessWidget {
                   aspectRatio: Style.aspectRatio,
                   child: NetworkImgLayer.adaptive(
                     src: liveItem.cover,
-                    borderRadius: const .vertical(top: .circular(12)),
+                    borderRadius: Style.coverRadius,
                   ),
                 ),
                 Positioned(
@@ -56,46 +57,60 @@ class LiveItem extends StatelessWidget {
     );
   }
 
-  Widget liveContent(ThemeData theme) => Expanded(
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(9, 8, 9, 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text.rich(
-            TextSpan(
-              children: liveItem.title
-                  .map(
-                    (e) => TextSpan(
-                      text: e.text,
-                      style: TextStyle(
-                        color: e.isEm
-                            ? theme.colorScheme.primary
-                            : theme.colorScheme.onSurface,
-                      ),
-                    ),
-                  )
-                  .toList(),
+  /// 构建直播卡片底部的标题与主播名信息区。
+  Widget liveContent(ThemeData theme) {
+    final colors = theme.colorScheme;
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Text.rich(
+                maxLines: 2,
+                overflow: .ellipsis,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  height: 1.3,
+                  color: colors.onSurface,
+                ),
+                TextSpan(
+                  children: liveItem.title
+                      .map(
+                        (e) => TextSpan(
+                          text: e.text,
+                          style: e.isEm
+                              ? TextStyle(
+                                  color: colors.primary,
+                                  fontWeight: .w600,
+                                )
+                              : null,
+                        ),
+                      )
+                      .toList(),
+                ),
+              ),
             ),
-          ),
-          Text(
-            liveItem.uname!,
-            maxLines: 1,
-            style: TextStyle(
-              fontSize: theme.textTheme.labelMedium!.fontSize,
-              color: theme.colorScheme.outline,
+            const SizedBox(height: 4),
+            Text(
+              liveItem.uname ?? '',
+              maxLines: 1,
+              overflow: .ellipsis,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 
+  /// 构建直播封面底部的分区名称与围观人数遮罩栏。
   Widget liveStat(int? online, String? cateName) {
     return Container(
-      height: 45,
-      padding: const EdgeInsets.only(top: 22, left: 8, right: 8),
+      height: 44,
+      padding: const EdgeInsets.only(top: 20, left: 8, right: 8),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
@@ -110,12 +125,18 @@ class LiveItem extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            cateName!,
-            style: const TextStyle(fontSize: 11, color: Colors.white),
+          Flexible(
+            child: Text(
+              cateName ?? '',
+              maxLines: 1,
+              overflow: .ellipsis,
+              style: const TextStyle(fontSize: 11, color: Colors.white),
+            ),
           ),
+          const SizedBox(width: 6),
           Text(
             '${NumUtils.numFormat(online)}围观',
+            maxLines: 1,
             style: const TextStyle(fontSize: 11, color: Colors.white),
           ),
         ],

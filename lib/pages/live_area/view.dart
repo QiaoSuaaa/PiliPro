@@ -1,7 +1,9 @@
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/keep_alive_wrapper.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
+import 'package:PiliPlus/common/widgets/personal_tab_bar.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
@@ -74,6 +76,7 @@ class _LiveAreaPageState extends State<LiveAreaPage> {
     );
   }
 
+  /// 构建直播全部分区主体与分类标签栏。
   Widget _buildBody(LoadingState<List<AreaList>?> loadingState) {
     return switch (loadingState) {
       Loading() => const SizedBox.shrink(),
@@ -82,11 +85,17 @@ class _LiveAreaPageState extends State<LiveAreaPage> {
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  TabBar(
-                    isScrollable: true,
-                    tabAlignment: TabAlignment.start,
+                  PersonalTabBar(
                     controller: _controller.tabController,
                     tabs: response.map((e) => Tab(text: e.name)).toList(),
+                    onTap: (_) {},
+                  ),
+                  Divider(
+                    height: 0.5,
+                    thickness: 0.5,
+                    color: theme.colorScheme.outlineVariant.withValues(
+                      alpha: 0.45,
+                    ),
                   ),
                   Expanded(
                     child: tabBarView(
@@ -165,22 +174,27 @@ class _LiveAreaPageState extends State<LiveAreaPage> {
     };
   }
 
+  /// 构建顶部“我的常用标签”区域。
   Widget _buildFavWidget(LoadingState<List<AreaItem>?> loadingState) {
     if (loadingState case Success(:final response)) {
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text.rich(
               TextSpan(
                 children: [
-                  const TextSpan(text: '我的常用标签  '),
+                  TextSpan(
+                    text: '我的常用标签  ',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: .w600,
+                    ),
+                  ),
                   TextSpan(
                     text: '点击进入标签',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: theme.colorScheme.outline,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -220,13 +234,14 @@ class _LiveAreaPageState extends State<LiveAreaPage> {
     return const SizedBox.shrink();
   }
 
+  /// 构建单个直播分区网格项，支持圆角点击反馈与编辑状态。
   Widget _tagItem({
     required ThemeData theme,
     required AreaItem item,
     required VoidCallback onPressed,
   }) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return InkWell(
+      borderRadius: Style.mdRadius,
       onTap: () {
         if (_controller.isEditing.value) {
           if (item.id != 0) {
@@ -247,23 +262,28 @@ class _LiveAreaPageState extends State<LiveAreaPage> {
         alignment: Alignment.center,
         clipBehavior: Clip.none,
         children: [
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              NetworkImgLayer(
-                width: 45,
-                height: 45,
-                src: item.pic,
-                type: ImageType.emote,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                item.name!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12),
-              ),
-            ],
+          Padding(
+            padding: const .symmetric(horizontal: 4, vertical: 6),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                NetworkImgLayer(
+                  width: 45,
+                  height: 45,
+                  src: item.pic,
+                  type: ImageType.emote,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  item.name!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
+              ],
+            ),
           ),
           if (item.id != 0)
             Positioned(
@@ -303,6 +323,7 @@ class _LiveAreaPageState extends State<LiveAreaPage> {
     );
   }
 
+  /// 构建常用标签芯片项，采用柔和圆角底色与细描边。
   Widget _favTagItem({
     required ThemeData theme,
     required AreaItem item,
@@ -314,16 +335,16 @@ class _LiveAreaPageState extends State<LiveAreaPage> {
         DecoratedBox(
           decoration: BoxDecoration(
             border: Border.all(
-              color: theme.colorScheme.outline,
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.7),
             ),
-            color: theme.colorScheme.surface,
-            borderRadius: const BorderRadius.all(Radius.circular(4)),
+            color: theme.colorScheme.surfaceContainerHigh,
+            borderRadius: Style.mdRadius,
           ),
           child: SearchText(
             text: item.name!,
-            fontSize: 14,
+            fontSize: 13,
             bgColor: Colors.transparent,
-            padding: const .symmetric(horizontal: 12, vertical: 4),
+            padding: const .symmetric(horizontal: 12, vertical: 5),
             onTap: (value) {
               if (_controller.isEditing.value) {
                 onPressed();

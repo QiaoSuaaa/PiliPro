@@ -1,6 +1,7 @@
 import 'dart:async' show StreamSubscription;
 
 import 'package:PiliPlus/common/assets.dart';
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/models_new/pgc/pgc_info_model/episode.dart';
 import 'package:PiliPlus/models_new/pgc/pgc_info_model/new_ep.dart';
 import 'package:PiliPlus/models_new/video/video_detail/episode.dart'
@@ -119,33 +120,39 @@ class _EpisodePanelState extends State<EpisodePanel> {
     }
   }
 
+  /// 构建当前正在播放分集的提示文案。
   Widget _currEpisodeTitle() {
     final currEpisode = _episodes[_index];
     return Text(
       ' 正在播放：${currEpisode.longTitle ?? currEpisode.title}',
       overflow: .ellipsis,
-      style: TextStyle(fontSize: 12, color: colorScheme.outline),
+      style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
     );
   }
 
+  /// 构建番剧简介内的选集横向列表区域。
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Column(
       children: [
         Padding(
-          padding: const .only(top: 5, bottom: 3),
+          padding: const .only(top: 6, bottom: 4),
           child: Row(
             mainAxisAlignment: .spaceBetween,
             children: [
-              const Text('合集 '),
+              Text(
+                '合集 ',
+                style: theme.textTheme.titleSmall?.copyWith(fontWeight: .w600),
+              ),
               if (_isEpisode && _index != -1)
                 Expanded(child: _currEpisodeTitle()),
               const SizedBox(width: 10),
               SizedBox(
-                height: 34,
+                height: 36,
                 child: TextButton(
                   style: const ButtonStyle(
-                    padding: WidgetStatePropertyAll(.zero),
+                    padding: WidgetStatePropertyAll(.symmetric(horizontal: 6)),
                   ),
                   onPressed: () =>
                       widget.showEpisodes(type: .pgc, episodeType: .episode),
@@ -161,7 +168,7 @@ class _EpisodePanelState extends State<EpisodePanel> {
           ),
         ),
         SizedBox(
-          height: 60,
+          height: 62,
           child: ListView.builder(
             padding: .zero,
             itemExtent: kPageItemExtent,
@@ -176,6 +183,7 @@ class _EpisodePanelState extends State<EpisodePanel> {
     );
   }
 
+  /// 构建单集圆角卡片，高亮当前播放分集。
   Widget _buildItem(int index) {
     final item = _episodes[index];
     final isCurr = index == _index;
@@ -183,13 +191,20 @@ class _EpisodePanelState extends State<EpisodePanel> {
     final color = isCurr ? colorScheme.primary : colorScheme.onSurface;
     return Container(
       width: kPageItemExtent,
-      height: 60,
+      height: 62,
       margin: index != _episodes.length - 1 ? const .only(right: 10) : null,
       child: Material(
-        color: colorScheme.onInverseSurface,
-        borderRadius: const .all(.circular(6)),
+        color: isCurr
+            ? colorScheme.primary.withValues(alpha: 0.1)
+            : colorScheme.surfaceContainerHigh,
+        shape: RoundedRectangleBorder(
+          borderRadius: Style.mdRadius,
+          side: isCurr
+              ? BorderSide(color: colorScheme.primary.withValues(alpha: 0.35))
+              : BorderSide.none,
+        ),
         child: InkWell(
-          borderRadius: const .all(.circular(6)),
+          borderRadius: Style.mdRadius,
           onTap: () {
             if (isCurr) return;
             if (item.badge == '会员' && !_isVip) {
@@ -208,6 +223,7 @@ class _EpisodePanelState extends State<EpisodePanel> {
                     Expanded(
                       child: Text.rich(
                         maxLines: hasLongTitle ? 1 : 2,
+                        overflow: .ellipsis,
                         TextSpan(
                           children: [
                             if (isCurr)
@@ -228,6 +244,7 @@ class _EpisodePanelState extends State<EpisodePanel> {
                               text: item.title ?? '第${index + 1}话',
                               style: TextStyle(
                                 fontSize: 13,
+                                fontWeight: isCurr ? .w600 : null,
                                 color: color,
                               ),
                             ),
@@ -263,7 +280,12 @@ class _EpisodePanelState extends State<EpisodePanel> {
                     isPugv ? item.title! : item.longTitle!,
                     maxLines: 1,
                     overflow: .ellipsis,
-                    style: TextStyle(fontSize: 13, color: color),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isCurr
+                          ? colorScheme.primary
+                          : colorScheme.onSurfaceVariant,
+                    ),
                   ),
               ],
             ),

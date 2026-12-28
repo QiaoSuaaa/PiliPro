@@ -53,43 +53,54 @@ mixin SearchVideoPanelMixin<S extends SearchVideoPanel>
   @override
   SearchVideoController get controller;
 
+  /// 构建视频搜索结果的吸顶排序与筛选栏。
   @override
   Widget buildHeader() {
     return SliverFloatingHeaderWidget(
       backgroundColor: colorScheme.surface,
       child: Padding(
-        padding: const .fromLTRB(12, 0, 12, 4),
+        padding: const .fromLTRB(12, 4, 8, 6),
         child: Row(
           children: [
             Expanded(
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Wrap(
+                  spacing: 4,
                   children: [
                     for (final e in ArchiveFilterType.values)
-                      Obx(
-                        () => SearchText(
+                      Obx(() {
+                        final isSelected = controller.selectedType.value == e;
+                        return SearchText(
                           fontSize: 13,
                           text: e.desc,
-                          bgColor: Colors.transparent,
-                          textColor: controller.selectedType.value == e
+                          bgColor: isSelected
+                              ? colorScheme.primary.withValues(alpha: 0.12)
+                              : Colors.transparent,
+                          textColor: isSelected
                               ? colorScheme.primary
-                              : colorScheme.outline,
+                              : colorScheme.onSurfaceVariant,
                           onTap: (_) => controller
                             ..order = e == .totalrank ? '' : e.name
                             ..selectedType.value = e
                             ..onSortSearch(getBack: false),
-                        ),
-                      ),
+                        );
+                      }),
                   ],
                 ),
               ),
             ),
-            const VerticalDivider(indent: 7, endIndent: 8),
-            const SizedBox(width: 3),
             SizedBox(
-              width: 32,
-              height: 32,
+              height: 18,
+              child: VerticalDivider(
+                width: 12,
+                thickness: 1,
+                color: colorScheme.outlineVariant.withValues(alpha: 0.6),
+              ),
+            ),
+            SizedBox(
+              width: 40,
+              height: 40,
               child: IconButton(
                 tooltip: '筛选',
                 style: const ButtonStyle(
@@ -97,8 +108,8 @@ mixin SearchVideoPanelMixin<S extends SearchVideoPanel>
                 ),
                 onPressed: () => controller.onShowFilterDialog(context),
                 icon: Icon(
-                  Icons.filter_list_outlined,
-                  size: 18,
+                  Icons.tune_outlined,
+                  size: 20,
                   color: colorScheme.primary,
                 ),
               ),

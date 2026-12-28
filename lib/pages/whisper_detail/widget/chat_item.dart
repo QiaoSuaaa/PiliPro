@@ -52,6 +52,7 @@ class ChatItem extends StatelessWidget {
   //     EN_MSG_SOURCE_AUTOREPLY_BY_KEYWORDS    = 10; //
   //     EN_MSG_SOURCE_AUTOREPLY_BY_VOYAGE      = 11; //
   // };
+  /// 构建单条私信聊天气泡与顶部时间标签。
   @override
   Widget build(BuildContext context) {
     final msgType = item.msgType;
@@ -85,55 +86,62 @@ class ChatItem extends StatelessWidget {
       child = Row(
         mainAxisAlignment: isOwner ? .end : .start,
         children: [
-          Container(
-            constraints: const BoxConstraints(maxWidth: 300.0),
-            decoration: BoxDecoration(
-              color: isOwner
-                  ? theme.colorScheme.secondaryContainer
-                  : theme.colorScheme.onInverseSurface,
-              borderRadius: isOwner
-                  ? const .only(
-                      topLeft: .circular(16),
-                      topRight: .circular(16),
-                      bottomLeft: .circular(16),
-                      bottomRight: .circular(6),
-                    )
-                  : const .only(
-                      topLeft: .circular(16),
-                      topRight: .circular(16),
-                      bottomLeft: .circular(6),
-                      bottomRight: .circular(16),
+          Flexible(
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 300.0),
+              decoration: BoxDecoration(
+                color: isOwner
+                    ? theme.colorScheme.secondaryContainer
+                    : theme.colorScheme.surfaceContainerHigh,
+                borderRadius: isOwner
+                    ? const .only(
+                        topLeft: .circular(18),
+                        topRight: .circular(18),
+                        bottomLeft: .circular(18),
+                        bottomRight: .circular(6),
+                      )
+                    : const .only(
+                        topLeft: .circular(18),
+                        topRight: .circular(18),
+                        bottomLeft: .circular(6),
+                        bottomRight: .circular(18),
+                      ),
+              ),
+              padding: isPic
+                  ? const .only(top: 8, bottom: 6, left: 8, right: 8)
+                  : const .symmetric(horizontal: 14, vertical: 9),
+              child: Column(
+                crossAxisAlignment: isOwner ? .end : .start,
+                children: [
+                  child,
+                  if (isPic) const SizedBox(height: 6),
+                  if (item.msgStatus == 1)
+                    Padding(
+                      padding: const .only(top: 4),
+                      child: Text(
+                        '已撤回',
+                        style: theme.textTheme.labelSmall!.copyWith(
+                          color: theme.colorScheme.onErrorContainer,
+                        ),
+                      ),
                     ),
-            ),
-            padding: isPic
-                ? const .only(top: 8, bottom: 6, left: 8, right: 8)
-                : const .only(top: 8, bottom: 6, left: 12, right: 12),
-            child: Column(
-              crossAxisAlignment: isOwner ? .end : .start,
-              children: [
-                child,
-                isPic ? const SizedBox(height: 7) : const SizedBox(height: 2),
-                if (item.msgStatus == 1)
-                  Text(
-                    '  已撤回',
-                    style: theme.textTheme.labelSmall!.copyWith(
-                      color: theme.colorScheme.onErrorContainer,
+                  if (item.msgSource >= 8 && item.msgSource <= 11) ...[
+                    Divider(
+                      height: 12,
+                      thickness: 0.5,
+                      color: theme.colorScheme.outlineVariant.withValues(
+                        alpha: 0.5,
+                      ),
                     ),
-                  ),
-                if (item.msgSource >= 8 && item.msgSource <= 11) ...[
-                  Divider(
-                    height: 10,
-                    thickness: 1,
-                    color: theme.colorScheme.outline.withValues(alpha: 0.2),
-                  ),
-                  Text(
-                    '此条消息为自动回复',
-                    style: theme.textTheme.labelMedium!.copyWith(
-                      color: theme.colorScheme.outline,
+                    Text(
+                      '此条消息为自动回复',
+                      style: theme.textTheme.labelSmall!.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ],
@@ -143,11 +151,13 @@ class ChatItem extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 6, bottom: 18),
+          padding: const EdgeInsets.only(top: 8, bottom: 12),
           child: Text(
             DateFormatUtils.chatFormat(item.timestamp.toInt()),
             textAlign: TextAlign.center,
-            style: TextStyle(color: theme.colorScheme.outline),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
         GestureDetector(

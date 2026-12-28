@@ -1,5 +1,7 @@
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
+import 'package:PiliPlus/common/widgets/personal_tab_bar.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
@@ -69,6 +71,7 @@ class _LiveAreaDetailPageState extends State<LiveAreaDetailPage> {
     );
   }
 
+  /// 构建直播分区详情主体与子分区标签切换栏。
   Widget _buildBody(LoadingState<List<AreaItem>?> loadingState) {
     return switch (loadingState) {
       Loading() => const SizedBox.shrink(),
@@ -80,11 +83,7 @@ class _LiveAreaDetailPageState extends State<LiveAreaDetailPage> {
                   Row(
                     children: [
                       Expanded(
-                        child: TabBar(
-                          dividerHeight: 0,
-                          isScrollable: true,
-                          tabAlignment: TabAlignment.start,
-                          dividerColor: Colors.transparent,
+                        child: PersonalTabBar(
                           controller: _controller.tabController,
                           tabs: response
                               .map((e) => Tab(text: e.name ?? ''))
@@ -120,9 +119,16 @@ class _LiveAreaDetailPageState extends State<LiveAreaDetailPage> {
                         icon: const Icon(Icons.menu),
                         onPressed: () => _showTags(response),
                       ),
+                      const SizedBox(width: 4),
                     ],
                   ),
-                  const Divider(height: 1),
+                  Divider(
+                    height: 0.5,
+                    thickness: 0.5,
+                    color: theme.colorScheme.outlineVariant.withValues(
+                      alpha: 0.45,
+                    ),
+                  ),
                   Expanded(
                     child: tabBarView(
                       controller: _controller.tabController,
@@ -152,31 +158,38 @@ class _LiveAreaDetailPageState extends State<LiveAreaDetailPage> {
     };
   }
 
+  /// 构建分区网格菜单中的单个分区图标项，带圆角点击水波纹反馈。
   Widget _tagItem({
     required ThemeData theme,
     required AreaItem item,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return InkWell(
+      borderRadius: Style.mdRadius,
       onTap: onTap,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          NetworkImgLayer(
-            width: 45,
-            height: 45,
-            src: item.pic,
-            type: ImageType.emote,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            item.name!,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12),
-          ),
-        ],
+      child: Padding(
+        padding: const .symmetric(horizontal: 4, vertical: 6),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            NetworkImgLayer(
+              width: 45,
+              height: 45,
+              src: item.pic,
+              type: ImageType.emote,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              item.name!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -21,10 +21,16 @@ class SearchPgcItem extends StatelessWidget {
     cover: item.cover,
   );
 
+  /// 构建番剧/影视搜索结果卡片。
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    const TextStyle style = TextStyle(fontSize: 13);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final metaStyle = theme.textTheme.bodySmall?.copyWith(
+      color: colors.onSurfaceVariant,
+      height: 1.4,
+    );
+    final score = item.mediaScore?['score'];
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
@@ -34,7 +40,7 @@ class SearchPgcItem extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: Style.safeSpace,
-            vertical: 5,
+            vertical: 6,
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -56,47 +62,77 @@ class SearchPgcItem extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text.rich(
+                      maxLines: 2,
+                      overflow: .ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        height: 1.35,
+                        color: colors.onSurface,
+                      ),
                       TextSpan(
                         children: item.title
                             .map(
                               (e) => TextSpan(
                                 text: e.text,
-                                style: TextStyle(
-                                  color: e.isEm
-                                      ? theme.colorScheme.primary
-                                      : theme.colorScheme.onSurface,
-                                ),
+                                style: e.isEm
+                                    ? TextStyle(
+                                        color: colors.primary,
+                                        fontWeight: .w600,
+                                      )
+                                    : null,
                               ),
                             )
                             .toList(),
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    Text('评分:${item.mediaScore?['score']}', style: style),
+                    const SizedBox(height: 8),
+                    if (score != null) ...[
+                      Container(
+                        padding: const .symmetric(horizontal: 7, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: colors.primary.withValues(alpha: 0.1),
+                          borderRadius: Style.borderRadius6,
+                        ),
+                        child: Text(
+                          '评分 $score',
+                          maxLines: 1,
+                          overflow: .ellipsis,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: colors.primary,
+                            fontWeight: .w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
                     Text.rich(
-                      style: style,
+                      maxLines: 1,
+                      overflow: .ellipsis,
+                      style: metaStyle,
                       TextSpan(
                         children: [
                           if (item.areas?.isNotEmpty == true)
-                            TextSpan(text: '${item.areas!}  ·  '),
+                            TextSpan(text: '${item.areas!} · '),
                           TextSpan(
                             text: DateFormatUtils.dateFormat(item.pubtime),
                           ),
                         ],
                       ),
                     ),
+                    const SizedBox(height: 2),
                     Text.rich(
-                      style: style,
+                      maxLines: 1,
+                      overflow: .ellipsis,
+                      style: metaStyle,
                       TextSpan(
                         children: [
                           if (item.styles?.isNotEmpty == true)
-                            TextSpan(text: '${item.styles!}  ·  '),
+                            TextSpan(text: '${item.styles!} · '),
                           if (item.indexShow?.isNotEmpty == true)
                             TextSpan(text: item.indexShow!),
                         ],

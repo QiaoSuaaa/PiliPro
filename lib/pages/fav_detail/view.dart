@@ -323,11 +323,12 @@ class _FavDetailPageState extends State<FavDetailPage>
     ];
   }
 
+  /// 构建收藏夹详情页展开头部区域。
   Widget _flexibleSpace(ThemeData theme) {
-    final style = TextStyle(
-      height: 1,
-      fontSize: 12.5,
-      color: theme.colorScheme.outline,
+    final colors = theme.colorScheme;
+    final style = theme.textTheme.bodySmall?.copyWith(
+      height: 1.3,
+      color: colors.onSurfaceVariant,
     );
     return FlexibleSpaceBar(
       background: ViewSafeArea.only(
@@ -375,11 +376,11 @@ class _FavDetailPageState extends State<FavDetailPage>
                                 ? const Icon(Icons.favorite)
                                 : const Icon(Icons.favorite_border),
                             bgColor: isFav
-                                ? theme.colorScheme.secondaryContainer
-                                : theme.colorScheme.onInverseSurface,
+                                ? colors.secondaryContainer
+                                : colors.surfaceContainerHigh,
                             iconColor: isFav
-                                ? theme.colorScheme.onSecondaryContainer
-                                : theme.colorScheme.onSurfaceVariant,
+                                ? colors.onSecondaryContainer
+                                : colors.onSurfaceVariant,
                           );
                         }),
                       ),
@@ -390,41 +391,47 @@ class _FavDetailPageState extends State<FavDetailPage>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
+                          Flexible(
                             child: Text(
                               folderInfo.title,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: theme.textTheme.titleMedium!.fontSize,
-                                fontWeight: FontWeight.bold,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: .w600,
+                                height: 1.25,
                               ),
                             ),
                           ),
+                          const SizedBox(height: 4),
                           GestureDetector(
                             onTap: () => Get.toNamed(
                               '/member?mid=${folderInfo.upper!.mid}',
                             ),
                             child: Text(
                               folderInfo.upper!.name!,
-                              style: TextStyle(
-                                color: theme.colorScheme.primary,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colors.primary,
+                                fontWeight: .w500,
                               ),
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 3),
                           if (folderInfo.intro?.isNotEmpty == true) ...[
                             Text(
                               folderInfo.intro!,
                               style: style,
-                              maxLines: 2,
+                              maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 3),
                           ],
                           Text(
                             '共${folderInfo.mediaCount}条视频 · '
                             '${BiliUtils.isPublicFavText(folderInfo.attr)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: style,
                           ),
                         ],
@@ -439,6 +446,7 @@ class _FavDetailPageState extends State<FavDetailPage>
     );
   }
 
+  /// 构建收藏夹视频网格与底部加载状态提示。
   Widget _buildBody(
     bool enableMultiSelect,
     ThemeData theme,
@@ -458,9 +466,8 @@ class _FavDetailPageState extends State<FavDetailPage>
                       alignment: Alignment.center,
                       child: Text(
                         controller.isEnd ? '没有更多了' : '加载中...',
-                        style: TextStyle(
-                          color: theme.colorScheme.outline,
-                          fontSize: 13,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
                     );

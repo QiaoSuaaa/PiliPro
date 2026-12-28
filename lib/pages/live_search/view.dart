@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/style.dart';
+import 'package:PiliPlus/common/widgets/personal_tab_bar.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
@@ -20,17 +22,20 @@ class _LiveSearchPageState extends State<LiveSearchPage> {
     tag: Utils.generateRandomString(8),
   );
 
+  /// 构建直播搜索页的胶囊输入框与分类标签栏。
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return SimpleScaffold(
       appBar: AppBar(
         actions: [
           IconButton(
             tooltip: '搜索',
             onPressed: _controller.submit,
-            icon: const Icon(Icons.search, size: 22),
+            icon: const Icon(Icons.search_rounded, size: 22),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
         ],
         title: TextField(
           autofocus: true,
@@ -40,11 +45,18 @@ class _LiveSearchPageState extends State<LiveSearchPage> {
           textAlignVertical: TextAlignVertical.center,
           decoration: InputDecoration(
             hintText: '搜索房间或主播',
-            visualDensity: .standard,
-            border: InputBorder.none,
+            hintStyle: TextStyle(color: colors.onSurfaceVariant),
+            filled: true,
+            fillColor: colors.surfaceContainerHigh,
+            isDense: true,
+            contentPadding: const .symmetric(horizontal: 14, vertical: 8),
+            border: const OutlineInputBorder(
+              borderRadius: Style.dialogRadius,
+              borderSide: BorderSide.none,
+            ),
             suffixIcon: IconButton(
               tooltip: '清空',
-              icon: const Icon(Icons.clear, size: 22),
+              icon: const Icon(Icons.clear_rounded, size: 20),
               onPressed: _controller.onClear,
             ),
           ),
@@ -62,8 +74,9 @@ class _LiveSearchPageState extends State<LiveSearchPage> {
             opacity: _controller.hasData.value ? 1 : 0,
             child: Column(
               children: [
-                TabBar(
+                PersonalTabBar(
                   controller: _controller.tabController,
+                  scrollable: false,
                   tabs: [
                     Obx(
                       () => Tab(
@@ -87,6 +100,11 @@ class _LiveSearchPageState extends State<LiveSearchPage> {
                       }
                     }
                   },
+                ),
+                Divider(
+                  height: 0.5,
+                  thickness: 0.5,
+                  color: colors.outlineVariant.withValues(alpha: 0.45),
                 ),
                 Expanded(
                   child: tabBarView(

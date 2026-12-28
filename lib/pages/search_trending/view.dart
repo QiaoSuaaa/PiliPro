@@ -50,6 +50,7 @@ class _SearchTrendingPageState extends State<SearchTrendingPage> {
     colorScheme = ColorScheme.of(context);
   }
 
+  /// 构建热搜榜页面整体结构。
   @override
   Widget build(BuildContext context) {
     return SimpleScaffold(
@@ -77,7 +78,8 @@ class _SearchTrendingPageState extends State<SearchTrendingPage> {
             shape: scrollRatio == 1
                 ? Border(
                     bottom: BorderSide(
-                      color: colorScheme.outline.withValues(alpha: 0.1),
+                      color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+                      width: 0.5,
                     ),
                   )
                 : null,
@@ -121,45 +123,61 @@ class _SearchTrendingPageState extends State<SearchTrendingPage> {
     );
   }
 
+  /// 构建热搜榜列表主体与加载/错误状态。
   Widget _buildBody(LoadingState<List<SearchTrendingItemModel>?> loadingState) {
     switch (loadingState) {
       case Loading _:
         return linearLoading;
       case Success(:final response):
         if (response != null && response.isNotEmpty) {
+          final titleStyle = Theme.of(context).textTheme.titleSmall?.copyWith(
+            color: colorScheme.onSurface,
+            height: 1.3,
+          );
           final divider = Divider(
             height: 1,
-            indent: 48,
-            color: colorScheme.outline.withValues(alpha: 0.1),
+            indent: 52,
+            endIndent: 12,
+            color: colorScheme.outlineVariant.withValues(alpha: 0.45),
           );
           return SliverList.separated(
             itemCount: response.length,
             itemBuilder: (context, index) {
               final item = response[index];
+              final isTop = index < _controller.topCount;
               return ListTile(
-                dense: true,
+                contentPadding: const .symmetric(horizontal: 14, vertical: 2),
+                minVerticalPadding: 10,
+                horizontalTitleGap: 10,
                 onTap: () => Get.toNamed(
                   '/searchResult',
                   parameters: {'keyword': item.keyword},
                 ),
-                leading: index < _controller.topCount
-                    ? const Icon(
-                        size: 17,
-                        Icons.vertical_align_top_outlined,
-                        color: Color(0xFFd1403e),
-                      )
-                    : Text(
-                        '${index + 1 - _controller.topCount}',
-                        style: TextStyle(
-                          fontWeight: .bold,
-                          color: ColourUtils.index2Color(
-                            index - _controller.topCount,
-                            colorScheme.outline,
+                leading: SizedBox(
+                  width: 28,
+                  child: Center(
+                    child: isTop
+                        ? const Icon(
+                            size: 18,
+                            Icons.vertical_align_top_rounded,
+                            color: Color(0xFFd1403e),
+                          )
+                        : Text(
+                            '${index + 1 - _controller.topCount}',
+                            style: TextStyle(
+                              fontWeight: .w700,
+                              color: ColourUtils.index2Color(
+                                index - _controller.topCount,
+                                colorScheme.onSurfaceVariant,
+                              ),
+                              fontSize: 16,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
                           ),
-                          fontSize: 17,
-                          fontStyle: FontStyle.italic,
-                        ),
-                      ),
+                  ),
+                ),
                 title: Row(
                   children: [
                     Flexible(
@@ -167,12 +185,11 @@ class _SearchTrendingPageState extends State<SearchTrendingPage> {
                         item.showName,
                         maxLines: 1,
                         overflow: .ellipsis,
-                        strutStyle: const StrutStyle(height: 1, leading: 0),
-                        style: const TextStyle(height: 1, fontSize: 15),
+                        style: titleStyle,
                       ),
                     ),
                     if (item.icon?.isNotEmpty == true) ...[
-                      const SizedBox(width: 4),
+                      const SizedBox(width: 6),
                       CachedNetworkImage(
                         height: 16,
                         isCacheWidth: false,
@@ -180,7 +197,7 @@ class _SearchTrendingPageState extends State<SearchTrendingPage> {
                         imageUrl: ImageUtils.thumbnailUrl(item.icon!),
                       ),
                     ] else if (item.showLiveIcon == true) ...[
-                      const SizedBox(width: 4),
+                      const SizedBox(width: 6),
                       Image.asset(
                         Assets.livingRect,
                         width: 51,
