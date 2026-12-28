@@ -81,13 +81,14 @@ class _MediaPageState extends CommonPageState<MinePage>
     secondary = colorScheme.secondary;
   }
 
+  /// 构建个人中心页，优化顶部工具栏、用户信息与快捷入口之间的呼吸留白。
   @override
   Widget build(BuildContext context) {
     super.build(context);
     return Column(
       children: [
         Padding(
-          padding: const .symmetric(vertical: 10),
+          padding: const .fromLTRB(0, 6, 0, 8),
           child: _buildHeaderActions,
         ),
         Expanded(
@@ -101,6 +102,7 @@ class _MediaPageState extends CommonPageState<MinePage>
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
                     _buildUserInfo(),
+                    const SizedBox(height: 12),
                     _buildActions(),
                     for (final tab in controller.mineTabs)
                       switch (tab) {
@@ -360,17 +362,18 @@ class _MediaPageState extends CommonPageState<MinePage>
                           ],
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 6),
                       ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 225),
                         child: LinearProgressIndicator(
-                          minHeight: 2.25,
+                          minHeight: 3,
+                          borderRadius: const .all(.circular(2)),
+                          trackGap: 0,
                           value: hasLevel
                               ? levelInfo.currentExp! / levelInfo.nextExp!
                               : 0,
-                          backgroundColor: theme.colorScheme.outline.withValues(
-                            alpha: 0.4,
-                          ),
+                          backgroundColor: theme.colorScheme.outlineVariant
+                              .withValues(alpha: 0.45),
                           valueColor: AlwaysStoppedAnimation<Color>(secondary),
                           stopIndicatorColor: Colors.transparent,
                         ),
@@ -382,38 +385,42 @@ class _MediaPageState extends CommonPageState<MinePage>
               ],
             ),
           ),
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: .spaceEvenly,
-            children: [
-              _btn(
-                count: userStat.dynamicCount,
-                countStyle: style,
-                name: '动态',
-                labelStyle: labelStyle,
-                onTap: () => controller.push('memberDynamics'),
-              ),
-              _btn(
-                count: userStat.following,
-                countStyle: style,
-                name: '关注',
-                labelStyle: labelStyle,
-                onTap: () => controller.push('follow'),
-              ),
-              _btn(
-                count: userStat.follower,
-                countStyle: style,
-                name: '粉丝',
-                labelStyle: labelStyle,
-                onTap: () => controller.push('fan'),
-              ),
-            ],
+          const SizedBox(height: 14),
+          Padding(
+            padding: const .symmetric(horizontal: Style.safeSpace),
+            child: Row(
+              mainAxisAlignment: .spaceEvenly,
+              children: [
+                _btn(
+                  count: userStat.dynamicCount,
+                  countStyle: style,
+                  name: '动态',
+                  labelStyle: labelStyle,
+                  onTap: () => controller.push('memberDynamics'),
+                ),
+                _btn(
+                  count: userStat.following,
+                  countStyle: style,
+                  name: '关注',
+                  labelStyle: labelStyle,
+                  onTap: () => controller.push('follow'),
+                ),
+                _btn(
+                  count: userStat.follower,
+                  countStyle: style,
+                  name: '粉丝',
+                  labelStyle: labelStyle,
+                  onTap: () => controller.push('fan'),
+                ),
+              ],
+            ),
           ),
         ],
       );
     });
   }
 
+  /// 构建动态/关注/粉丝统计按钮，补充内边距以保证触控区与视觉呼吸感。
   Widget _btn({
     required int? count,
     required TextStyle countStyle,
@@ -424,14 +431,17 @@ class _MediaPageState extends CommonPageState<MinePage>
     return InkWell(
       onTap: onTap,
       borderRadius: Style.mdRadius,
-      child: Column(
-        spacing: 4,
-        mainAxisSize: .min,
-        mainAxisAlignment: .center,
-        children: [
-          Text(count?.toString() ?? '-', style: countStyle),
-          Text(name, style: labelStyle),
-        ],
+      child: Padding(
+        padding: const .symmetric(horizontal: 16, vertical: 8),
+        child: Column(
+          spacing: 4,
+          mainAxisSize: .min,
+          mainAxisAlignment: .center,
+          children: [
+            Text(count?.toString() ?? '-', style: countStyle),
+            Text(name, style: labelStyle),
+          ],
+        ),
       ),
     );
   }
