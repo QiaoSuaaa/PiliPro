@@ -1,9 +1,18 @@
-param(
+﻿param(
     [string]$Arg = ''
 )
 
 try {
     $versionName = $null
+
+    # 若工作流传入了合法的 tag（如 v2.2.3 或 2.2.3），优先使用其作为主版本号
+    $tagVersion = $null
+    if (-not [string]::IsNullOrWhiteSpace($env:BUILD_TAG)) {
+        $cleanedTag = $env:BUILD_TAG.Trim() -replace '^[vV]', ''
+        if ($cleanedTag -match '^(\d+(?:\.\d+)+)') {
+            $tagVersion = $matches[1]
+        }
+    }
 
     $versionCode = [int](git rev-list --count HEAD).Trim()
 
@@ -11,7 +20,7 @@ try {
 
     $updatedContent = foreach ($line in (Get-Content -Path 'pubspec.yaml' -Encoding UTF8)) {
         if ($line -match '^\s*version:\s*([\d\.]+)') {
-            $versionName = $matches[1]
+            $versionName = if ($null -ne $tagVersion) { $tagVersion } else { $matches[1] }
             if ($Arg -eq 'android') {
                 $versionName += '-' + $commitHash.Substring(0, 9)
             }

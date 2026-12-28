@@ -34,6 +34,8 @@ jobs:
           cache: true
 
       - name: Set and Extract version
+        env:
+          BUILD_TAG: ${{ inputs.tag || github.event.inputs.tag }}
         shell: pwsh
         run: lib/scripts/build.ps1
 
