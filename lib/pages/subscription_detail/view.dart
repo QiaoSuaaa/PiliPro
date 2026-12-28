@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
@@ -121,16 +122,19 @@ class _SubDetailPageState extends State<SubDetailPage>
     });
   }
 
+  /// 构建订阅合集折叠头部，统一圆角封面、细底边与高对比统计信息。
   Widget _buildAppBar(SubItemModel info) {
+    final colorScheme = theme.colorScheme;
     final style = TextStyle(
-      height: 1,
+      height: 1.2,
       fontSize: 12.5,
-      color: theme.colorScheme.outline,
+      color: colorScheme.onSurfaceVariant,
     );
     Widget cover = NetworkImgLayer(
       width: 176,
       height: 110,
       src: info.cover,
+      borderRadius: Style.mdRadius,
     );
     if (controller.heroTag != null) {
       cover = Hero(
@@ -148,11 +152,13 @@ class _SubDetailPageState extends State<SubDetailPage>
             info.title!,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleMedium,
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: .w600),
           ),
           Text(
             '共${info.mediaCount}条视频',
-            style: theme.textTheme.labelMedium,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),
@@ -161,7 +167,8 @@ class _SubDetailPageState extends State<SubDetailPage>
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
-                color: theme.dividerColor.withValues(alpha: 0.2),
+                width: 0.5,
+                color: colorScheme.outlineVariant.withValues(alpha: 0.45),
               ),
             ),
           ),
@@ -188,7 +195,7 @@ class _SubDetailPageState extends State<SubDetailPage>
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontSize: 15,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -197,14 +204,26 @@ class _SubDetailPageState extends State<SubDetailPage>
                             Get.toNamed('/member?mid=${info.upper!.mid}'),
                         child: Text(
                           info.upper!.name!,
-                          style: TextStyle(color: theme.colorScheme.primary),
+                          maxLines: 1,
+                          overflow: .ellipsis,
+                          style: TextStyle(
+                            color: colorScheme.primary,
+                            fontWeight: .w500,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text('共${info.mediaCount}条视频', style: style),
-                      const SizedBox(height: 4),
+                      Text(
+                        '共${info.mediaCount}条视频',
+                        maxLines: 1,
+                        overflow: .ellipsis,
+                        style: style,
+                      ),
+                      const SizedBox(height: 2),
                       Text(
                         '${NumUtils.numFormat(info.viewCount ?? info.cntInfo?.play)}次播放',
+                        maxLines: 1,
+                        overflow: .ellipsis,
                         style: style,
                       ),
                     ],

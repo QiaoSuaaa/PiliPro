@@ -129,9 +129,9 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
               _buildContent(),
               SelectionContainer.disabled(
                 child: SliverToBoxAdapter(
-                  child: Divider(
-                    thickness: 8,
-                    color: colorScheme.outline.withValues(alpha: 0.05),
+                  child: SizedBox(
+                    height: 8,
+                    child: ColoredBox(color: colorScheme.surfaceContainerLow),
                   ),
                 ),
               ),
@@ -315,7 +315,16 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
     );
   }
 
+  /// 构建专栏详情页顶栏，补充细底边。
   Widget _buildAppBar() => AppBar(
+    bottom: PreferredSize(
+      preferredSize: const Size.fromHeight(0.5),
+      child: Divider(
+        height: 0.5,
+        thickness: 0.5,
+        color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+      ),
+    ),
     title: Obx(() {
       if (controller.isLoaded.value && controller.showTitle.value) {
         return Text(controller.summary.title!);

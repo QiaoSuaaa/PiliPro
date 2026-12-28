@@ -65,12 +65,18 @@ class _AboutPageState extends State<AboutPage> {
     });
   }
 
+  /// 弹出路由直达输入框，采用统一圆角边框。
   void _showDialog() => showDialog(
     context: context,
     builder: (context) => AlertDialog(
       constraints: Style.dialogFixedConstraints,
       content: TextField(
         autofocus: true,
+        decoration: const InputDecoration(
+          isDense: true,
+          hintText: '输入链接或路由',
+          border: OutlineInputBorder(borderRadius: Style.mdRadius),
+        ),
         onSubmitted: (value) {
           Get.back();
           if (value.isNotEmpty) {
@@ -81,15 +87,29 @@ class _AboutPageState extends State<AboutPage> {
     ),
   );
 
+  /// 构建关于页，优化品牌标语防溢出与次要文字对比度。
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     const style = TextStyle(fontSize: 15);
-    final outline = theme.colorScheme.outline;
-    final subTitleStyle = TextStyle(fontSize: 13, color: outline);
+    final outline = colorScheme.onSurfaceVariant;
+    final subTitleStyle = theme.textTheme.bodySmall!.copyWith(color: outline);
     final showAppBar = widget.showAppBar;
     return SimpleScaffold(
-      appBar: showAppBar ? AppBar(title: const Text('关于')) : null,
+      appBar: showAppBar
+          ? AppBar(
+              title: const Text('关于'),
+              bottom: PreferredSize(
+                preferredSize: const Size.fromHeight(0.5),
+                child: Divider(
+                  height: 0.5,
+                  thickness: 0.5,
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+                ),
+              ),
+            )
+          : null,
       body: CustomScrollView(
         slivers: [
           ViewSliverSafeArea.bottom(
@@ -97,6 +117,7 @@ class _AboutPageState extends State<AboutPage> {
             right: widget.showAppBar,
             sliver: SliverList.list(
               children: [
+                const SizedBox(height: 12),
                 GestureDetector(
                   onTap: () {
                     if (++_pressCount == 5) {
@@ -106,10 +127,10 @@ class _AboutPageState extends State<AboutPage> {
                   },
                   onSecondaryTap: PlatformUtils.isDesktop ? _showDialog : null,
                   child: Image.asset(
-                    width: 150,
-                    height: 150,
+                    width: 140,
+                    height: 140,
                     excludeFromSemantics: true,
-                    cacheWidth: 150.cacheSize(context),
+                    cacheWidth: 140.cacheSize(context),
                     Assets.logo,
                   ),
                 ),
@@ -117,23 +138,38 @@ class _AboutPageState extends State<AboutPage> {
                   title: Text(
                     Constants.appName,
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.titleMedium!.copyWith(height: 2),
+                    style: theme.textTheme.titleLarge!.copyWith(
+                      fontWeight: .w600,
+                      height: 1.8,
+                    ),
                   ),
                   subtitle: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(
-                        '使用Flutter开发的B站第三方客户端',
-                        style: TextStyle(color: outline),
-                        semanticsLabel: '与你一起，发现不一样的世界',
+                      Flexible(
+                        child: Text(
+                          '使用Flutter开发的B站第三方客户端',
+                          textAlign: TextAlign.center,
+                          style: subTitleStyle,
+                          semanticsLabel: '与你一起，发现不一样的世界',
+                        ),
                       ),
-                      const Icon(
+                      const SizedBox(width: 4),
+                      Icon(
                         Icons.accessibility_new,
                         semanticLabel: "无障碍适配",
-                        size: 18,
+                        size: 16,
+                        color: outline,
                       ),
                     ],
                   ),
+                ),
+                Divider(
+                  height: 16,
+                  thickness: 0.5,
+                  indent: 16,
+                  endIndent: 16,
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.4),
                 ),
                 ListTile(
                   onTap: () => Update.checkUpdate(false),

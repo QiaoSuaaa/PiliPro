@@ -80,6 +80,7 @@ class _PopupListTileState<T> extends State<PopupListTile<T>> {
     }
   }
 
+  /// 构建下拉选择设置项，突出当前选中值并在标题同行模式防窄屏溢出。
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -89,10 +90,9 @@ class _PopupListTileState<T> extends State<PopupListTile<T>> {
     Widget? trailing;
     final desc = Text(
       descStr,
-      style: (widget.descStyle ?? theme.textTheme.labelMedium!).copyWith(
-        color: widget.enabled
-            ? theme.colorScheme.secondary
-            : theme.disabledColor,
+      style: (widget.descStyle ?? theme.textTheme.bodySmall!).copyWith(
+        color: widget.enabled ? theme.colorScheme.primary : theme.disabledColor,
+        fontWeight: widget.enabled ? .w500 : null,
       ),
     );
     switch (widget.descPosType) {
@@ -100,9 +100,12 @@ class _PopupListTileState<T> extends State<PopupListTile<T>> {
         subtitle = desc;
       case DescPosType.title:
         title = Row(
-          spacing: 12,
+          spacing: 10,
           mainAxisSize: .min,
-          children: [title, desc],
+          children: [
+            Flexible(child: title),
+            Flexible(child: desc),
+          ],
         );
       case DescPosType.trailing:
         trailing = desc;

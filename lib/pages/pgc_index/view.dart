@@ -52,12 +52,23 @@ class _PgcIndexPageState extends State<PgcIndexPage>
   @override
   bool get wantKeepAlive => widget.indexType != null;
 
+  /// 构建番剧索引页，独立页面模式补充顶栏细底边。
   @override
   Widget build(BuildContext context) {
     super.build(context);
     return widget.indexType == null
         ? SimpleScaffold(
-            appBar: AppBar(title: const Text('索引')),
+            appBar: AppBar(
+              title: const Text('索引'),
+              bottom: PreferredSize(
+                preferredSize: const Size.fromHeight(0.5),
+                child: Divider(
+                  height: 0.5,
+                  thickness: 0.5,
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+                ),
+              ),
+            ),
             body: Obx(() => _buildBody(_ctr.conditionState.value)),
           )
         : Obx(() => _buildBody(_ctr.conditionState.value));
@@ -110,6 +121,7 @@ class _PgcIndexPageState extends State<PgcIndexPage>
     };
   }
 
+  /// 构建单个筛选项胶囊，优化左右留白与选中对比度。
   Widget _buildSortWidget(
     int index,
     PgcIndexConditionData data,
@@ -143,13 +155,14 @@ class _PgcIndexPageState extends State<PgcIndexPage>
           ? colorScheme.onSecondaryContainer
           : colorScheme.onSurfaceVariant,
       text: text,
-      padding: const .all(6),
+      padding: const .symmetric(horizontal: 10, vertical: 6),
       onTap: (_) => _ctr
         ..indexParams[key] = value
         ..onReload(),
     );
   }
 
+  /// 构建可折叠的多行筛选条件区，放大展开/收起按钮触控范围。
   Widget _buildSortsWidget(
     int count,
     PgcIndexConditionData data,
@@ -181,7 +194,7 @@ class _PgcIndexPageState extends State<PgcIndexPage>
                   padding: isFirst
                       ? const .symmetric(horizontal: 12)
                       : const .fromLTRB(12, 10, 12, 0),
-                  separatorBuilder: (_, _) => const SizedBox(width: 12),
+                  separatorBuilder: (_, _) => const SizedBox(width: 8),
                   itemBuilder: (context, childIndex) => _buildSortWidget(
                     index,
                     data,
@@ -197,25 +210,33 @@ class _PgcIndexPageState extends State<PgcIndexPage>
         },
       ),
       if (count > 5) ...[
-        const SizedBox(height: 8),
-        GestureDetector(
-          behavior: .opaque,
-          onTap: _ctr.isExpand.toggle,
-          child: Center(
-            child: Row(
-              mainAxisSize: .min,
-              children: [
-                Text(
-                  _ctr.isExpand.value ? '收起' : '展开',
-                  style: TextStyle(color: colorScheme.outline),
-                ),
-                Icon(
-                  _ctr.isExpand.value
-                      ? Icons.keyboard_arrow_up
-                      : Icons.keyboard_arrow_down,
-                  color: colorScheme.outline,
-                ),
-              ],
+        const SizedBox(height: 6),
+        Center(
+          child: InkWell(
+            borderRadius: Style.dialogRadius,
+            onTap: _ctr.isExpand.toggle,
+            child: Padding(
+              padding: const .symmetric(horizontal: 14, vertical: 6),
+              child: Row(
+                mainAxisSize: .min,
+                spacing: 2,
+                children: [
+                  Text(
+                    _ctr.isExpand.value ? '收起' : '展开',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  Icon(
+                    size: 18,
+                    _ctr.isExpand.value
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

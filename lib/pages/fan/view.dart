@@ -51,6 +51,7 @@ class _FansPageState extends FollowTypePageState<FansPage> {
     );
   }
 
+  /// 构建粉丝页顶栏，补充细底边。
   @override
   PreferredSizeWidget? get appBar => widget.showName
       ? AppBar(
@@ -61,6 +62,16 @@ class _FansPageState extends FollowTypePageState<FansPage> {
                   if (name != null) return Text('$name的粉丝');
                   return const SizedBox.shrink();
                 }),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(0.5),
+            child: Divider(
+              height: 0.5,
+              thickness: 0.5,
+              color: Theme.of(
+                context,
+              ).colorScheme.outlineVariant.withValues(alpha: 0.45),
+            ),
+          ),
         )
       : null;
 

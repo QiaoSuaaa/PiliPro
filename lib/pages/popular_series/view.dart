@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
@@ -42,6 +43,7 @@ class _PopularSeriesPageState extends State<PopularSeriesPage>
     colorScheme = ColorScheme.of(context);
   }
 
+  /// 构建每周必看页，补充顶栏细底边。
   @override
   Widget build(BuildContext context) {
     return SimpleScaffold(
@@ -53,6 +55,14 @@ class _PopularSeriesPageState extends State<PopularSeriesPage>
           }
           return const Text('每周必看');
         }),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(0.5),
+          child: Divider(
+            height: 0.5,
+            thickness: 0.5,
+            color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ),
       ),
       body: refreshIndicator(
         onRefresh: _controller.onRefresh,
@@ -142,40 +152,53 @@ class _PopularSeriesPageState extends State<PopularSeriesPage>
     }
   }
 
+  /// 构建期数选择悬浮栏，采用胶囊按钮样式并防止窄屏大字号溢出。
   Widget _buildSeriesList(PopularSeriesConfig config) {
-    Widget child = GestureDetector(
-      behavior: .opaque,
-      onTap: _showSeriesList,
-      child: Text.rich(
-        style: TextStyle(
-          height: 1,
-          fontSize: 14,
-          color: colorScheme.onSurfaceVariant,
-        ),
-        strutStyle: const StrutStyle(height: 1, leading: 0, fontSize: 14),
-        TextSpan(
-          children: [
-            TextSpan(text: config.label!),
-            WidgetSpan(
-              alignment: .middle,
-              child: Icon(
+    Widget child = Material(
+      color: colorScheme.surfaceContainerHigh,
+      borderRadius: Style.dialogRadius,
+      clipBehavior: .antiAlias,
+      child: InkWell(
+        onTap: _showSeriesList,
+        child: Padding(
+          padding: const .symmetric(horizontal: 12, vertical: 6),
+          child: Row(
+            mainAxisSize: .min,
+            spacing: 2,
+            children: [
+              Text(
+                config.label!,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: .w500,
+                  color: colorScheme.onSurface,
+                ),
+              ),
+              Icon(
                 size: 18,
-                Icons.keyboard_arrow_down,
+                Icons.keyboard_arrow_down_rounded,
                 color: colorScheme.onSurfaceVariant,
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
     if (_controller.reminder case final reminder?) {
       child = Row(
-        spacing: 16,
+        spacing: 12,
         children: [
           child,
-          Text(
-            reminder,
-            style: TextStyle(color: colorScheme.outline),
+          Expanded(
+            child: Text(
+              reminder,
+              maxLines: 1,
+              overflow: .ellipsis,
+              style: TextStyle(
+                fontSize: 12,
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
           ),
         ],
       );
@@ -183,7 +206,7 @@ class _PopularSeriesPageState extends State<PopularSeriesPage>
     return SliverFloatingHeaderWidget(
       backgroundColor: colorScheme.surface,
       child: Padding(
-        padding: const .only(left: 14, bottom: 7),
+        padding: const .fromLTRB(12, 6, 12, 8),
         child: child,
       ),
     );

@@ -260,82 +260,114 @@ class _RepostPanelState extends CommonRichTextPubPageState<RepostPanel>
     // inputFormatters: [LengthLimitingTextInputFormatter(1000)],
   );
 
+  /// 构建转发/分享动态顶栏，统一细底边与主发布按钮样式。
   Widget _buildAppBar() => !_expanded
-      ? Row(
-          children: [
-            const SizedBox(width: 16),
-            Text(
-              widget.rid != null ? '分享至动态' : '转发动态',
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            const Spacer(),
-            TextButton(
-              onPressed: onPublishThrottle,
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 10,
-                ),
-                visualDensity: VisualDensity.compact,
+      ? DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                width: 0.5,
+                color: theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
               ),
-              child: Text(widget.rid != null ? '立即发布' : '立即转发'),
             ),
-            const SizedBox(width: 16),
-          ],
-        )
-      : Container(
-          height: 66,
-          padding: const EdgeInsets.all(16),
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: SizedBox(
-                  width: 34,
-                  height: 34,
-                  child: IconButton(
-                    tooltip: '返回',
-                    style: ButtonStyle(
-                      padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-                      backgroundColor: WidgetStatePropertyAll(
-                        theme.colorScheme.secondaryContainer,
-                      ),
-                    ),
-                    onPressed: Get.back,
-                    icon: Icon(
-                      Icons.arrow_back_outlined,
-                      size: 18,
-                      color: theme.colorScheme.onSecondaryContainer,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    widget.rid != null ? '分享至动态' : '转发动态',
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: .w600,
                     ),
                   ),
                 ),
-              ),
-              Center(
-                child: Text(
-                  widget.rid != null ? '分享至动态' : '转发动态',
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: FilledButton.tonal(
+                FilledButton(
                   onPressed: onPublishThrottle,
                   style: FilledButton.styleFrom(
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 10,
+                      horizontal: 16,
+                      vertical: 8,
                     ),
                     visualDensity: VisualDensity.compact,
                   ),
-                  child: Text(widget.rid != null ? '发布' : '转发'),
+                  child: Text(widget.rid != null ? '立即发布' : '立即转发'),
                 ),
+              ],
+            ),
+          ),
+        )
+      : DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                width: 0.5,
+                color: theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
               ),
-            ],
+            ),
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 60),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: Stack(
+                alignment: Alignment.center,
+                clipBehavior: Clip.none,
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: SizedBox(
+                      width: 34,
+                      height: 34,
+                      child: IconButton(
+                        tooltip: '返回',
+                        style: ButtonStyle(
+                          padding: const WidgetStatePropertyAll(
+                            EdgeInsets.zero,
+                          ),
+                          backgroundColor: WidgetStatePropertyAll(
+                            theme.colorScheme.surfaceContainerHigh,
+                          ),
+                        ),
+                        onPressed: Get.back,
+                        icon: Icon(
+                          Icons.arrow_back_rounded,
+                          size: 18,
+                          color: theme.colorScheme.onSurface,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Center(
+                    child: Text(
+                      widget.rid != null ? '分享至动态' : '转发动态',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: .w600,
+                      ),
+                    ),
+                  ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: FilledButton(
+                      onPressed: onPublishThrottle,
+                      style: FilledButton.styleFrom(
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 8,
+                        ),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      child: Text(widget.rid != null ? '发布' : '转发'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         );
 

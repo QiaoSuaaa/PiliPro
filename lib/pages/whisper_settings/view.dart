@@ -38,12 +38,21 @@ class _WhisperSettingsPageState extends State<WhisperSettingsPage> {
     );
   }
 
+  /// 构建私信设置页，补充顶栏细底边。
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     return SimpleScaffold(
       appBar: AppBar(
         title: Obx(() => Text(_controller.title.value)),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(0.5),
+          child: Divider(
+            height: 0.5,
+            thickness: 0.5,
+            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ),
       ),
       body: Obx(() => _buildBody(theme, _controller.loadingState.value)),
     );
@@ -150,6 +159,7 @@ class _WhisperSettingsPageState extends State<WhisperSettingsPage> {
     }
   }
 
+  /// 构建私信设置列表主体，采用柔和缩进细分隔线。
   Widget _buildBody(
     ThemeData theme,
     LoadingState<PbMap<int, Setting>> loadingState,
@@ -159,8 +169,11 @@ class _WhisperSettingsPageState extends State<WhisperSettingsPage> {
         return const SizedBox.shrink();
       case Success<PbMap<int, Setting>>(:final response):
         final divider = Divider(
-          height: 1,
-          color: theme.colorScheme.outline.withValues(alpha: 0.1),
+          height: 0.5,
+          thickness: 0.5,
+          indent: 16,
+          endIndent: 16,
+          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.35),
         );
         return Builder(
           builder: (context) {

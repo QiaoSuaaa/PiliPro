@@ -52,16 +52,18 @@ class _FavTopicPageState extends State<FavTopicPage>
   }
 
   late final gridDelegate = SliverGridDelegateWithMaxCrossAxisExtent(
-    mainAxisSpacing: 12,
-    crossAxisSpacing: 12,
+    mainAxisSpacing: 10,
+    crossAxisSpacing: 10,
     maxCrossAxisExtent: Grid.smallCardWidth,
-    mainAxisExtent: MediaQuery.textScalerOf(context).scale(30),
+    mainAxisExtent: MediaQuery.textScalerOf(context).scale(22) + 18,
   );
 
+  /// 构建收藏话题网格卡片，统一圆角容器并适配大字号高度。
   Widget _buildBody(
     ThemeData theme,
     LoadingState<List<FavTopicItem>?> loadingState,
   ) {
+    final colorScheme = theme.colorScheme;
     return switch (loadingState) {
       Loading() => const SliverToBoxAdapter(
         child: SizedBox(
@@ -86,8 +88,9 @@ class _FavTopicPageState extends State<FavTopicPage>
                   );
 
                   return Material(
-                    color: theme.colorScheme.onInverseSurface,
-                    borderRadius: const BorderRadius.all(Radius.circular(6)),
+                    color: colorScheme.surfaceContainerHigh,
+                    borderRadius: Style.mdRadius,
+                    clipBehavior: .antiAlias,
                     child: InkWell(
                       onTap: () => Get.toNamed(
                         '/dynTopic',
@@ -100,22 +103,22 @@ class _FavTopicPageState extends State<FavTopicPage>
                       onSecondaryTap: PlatformUtils.isMobile
                           ? null
                           : onLongPress,
-                      borderRadius: const BorderRadius.all(
-                        Radius.circular(6),
-                      ),
-                      child: Container(
+                      borderRadius: Style.mdRadius,
+                      child: Align(
                         alignment: Alignment.centerLeft,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 11,
-                          vertical: 5,
-                        ),
-                        child: Text(
-                          '# ${item.name}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: theme.colorScheme.onSurfaceVariant,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          child: Text(
+                            '# ${item.name}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: colorScheme.onSurface,
+                            ),
                           ),
                         ),
                       ),

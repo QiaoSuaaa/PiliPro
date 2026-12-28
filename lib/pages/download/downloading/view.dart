@@ -47,6 +47,16 @@ class _DownloadingPageState extends State<DownloadingPage>
             ctr: this,
             child: AppBar(
               title: const Text('正在缓存'),
+              bottom: PreferredSize(
+                preferredSize: const Size.fromHeight(0.5),
+                child: Divider(
+                  height: 0.5,
+                  thickness: 0.5,
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.outlineVariant.withValues(alpha: 0.45),
+                ),
+              ),
               actions: [
                 IconButton(
                   tooltip: '多选',

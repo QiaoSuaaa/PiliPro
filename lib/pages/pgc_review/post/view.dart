@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/icon/custom_icons.dart';
 import 'package:PiliPlus/common/widgets/view_insets_safe_area.dart';
 import 'package:PiliPlus/http/pgc.dart';
@@ -52,62 +53,71 @@ class _PgcReviewPostPanelState extends State<PgcReviewPostPanel> {
     _score.value = index + 1;
   }
 
+  /// 构建番剧短评发布/编辑面板，采用圆角输入框、细分割线与主提交按钮。
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          height: 45,
-          child: AppBar(
-            backgroundColor: Colors.transparent,
-            automaticallyImplyLeading: false,
-            titleSpacing: 16,
-            toolbarHeight: 45,
-            title: Text(widget.name),
-            actions: [
-              IconButton(
-                icon: const Icon(Icons.clear, size: 20),
-                onPressed: Get.back,
-              ),
-              const SizedBox(width: 2),
-            ],
-            shape: Border(
-              bottom: BorderSide(
-                color: theme.colorScheme.outline.withValues(alpha: 0.1),
-              ),
+        AppBar(
+          backgroundColor: Colors.transparent,
+          automaticallyImplyLeading: false,
+          titleSpacing: 16,
+          toolbarHeight: 50,
+          title: Text(
+            widget.name,
+            maxLines: 1,
+            overflow: .ellipsis,
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: .w600),
+          ),
+          actions: [
+            IconButton(
+              tooltip: '关闭',
+              icon: const Icon(Icons.close_rounded, size: 20),
+              onPressed: Get.back,
+            ),
+            const SizedBox(width: 4),
+          ],
+          shape: Border(
+            bottom: BorderSide(
+              width: 0.5,
+              color: colorScheme.outlineVariant.withValues(alpha: 0.45),
             ),
           ),
         ),
         Center(
           child: Padding(
             padding: const EdgeInsets.only(top: 10, bottom: 8),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onHorizontalDragUpdate: (details) =>
-                  _onScore(details.localPosition.dx),
-              onTapDown: (details) => _onScore(details.localPosition.dx),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: List.generate(
-                  5,
-                  (index) {
-                    return Obx(
-                      () => index <= _score.value - 1
-                          ? const Icon(
-                              CustomIcons.star_favorite_solid,
-                              size: 50,
-                              color: Color(0xFFFFAD35),
-                            )
-                          : const Icon(
-                              CustomIcons.star_favorite_line,
-                              size: 50,
-                              color: Colors.grey,
-                            ),
-                    );
-                  },
+            child: FittedBox(
+              fit: .scaleDown,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onHorizontalDragUpdate: (details) =>
+                    _onScore(details.localPosition.dx),
+                onTapDown: (details) => _onScore(details.localPosition.dx),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: List.generate(
+                    5,
+                    (index) {
+                      return Obx(
+                        () => index <= _score.value - 1
+                            ? const Icon(
+                                CustomIcons.star_favorite_solid,
+                                size: 46,
+                                color: Color(0xFFFFAD35),
+                              )
+                            : Icon(
+                                CustomIcons.star_favorite_line,
+                                size: 46,
+                                color: colorScheme.outlineVariant,
+                              ),
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
@@ -126,10 +136,10 @@ class _PgcReviewPostPanelState extends State<PgcReviewPostPanel> {
                   5 => '佳作',
                   _ => '轻触评分',
                 },
-                style: TextStyle(
-                  fontSize: 16,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: score == 0 ? null : .w600,
                   color: score == 0
-                      ? theme.colorScheme.outline
+                      ? colorScheme.onSurfaceVariant
                       : const Color(0xFFFFAD35),
                 ),
               );
@@ -138,14 +148,17 @@ class _PgcReviewPostPanelState extends State<PgcReviewPostPanel> {
         ),
         Flexible(
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(14),
             child: TextField(
               maxLength: 100,
               minLines: 5,
               maxLines: 5,
               controller: _controller,
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                hintText: '写下你的评价...',
+                filled: true,
+                fillColor: colorScheme.surfaceContainerLow,
+                border: const OutlineInputBorder(borderRadius: Style.mdRadius),
               ),
               textInputAction: TextInputAction.done,
             ),
@@ -153,7 +166,7 @@ class _PgcReviewPostPanelState extends State<PgcReviewPostPanel> {
         ),
         if (!_isMod)
           Padding(
-            padding: const EdgeInsets.only(left: 12, right: 12, bottom: 12),
+            padding: const EdgeInsets.only(left: 14, right: 14, bottom: 12),
             child: GestureDetector(
               behavior: .opaque,
               onTap: _shareFeed.toggle,
@@ -161,13 +174,13 @@ class _PgcReviewPostPanelState extends State<PgcReviewPostPanel> {
                 () {
                   final shareFeed = _shareFeed.value;
                   Color color = shareFeed
-                      ? theme.colorScheme.primary
-                      : theme.colorScheme.outline;
+                      ? colorScheme.primary
+                      : colorScheme.onSurfaceVariant;
                   return Row(
                     mainAxisSize: .min,
                     children: [
                       Icon(
-                        size: 22,
+                        size: 20,
                         shareFeed
                             ? Icons.check_box_outlined
                             : Icons.check_box_outline_blank_outlined,
@@ -183,28 +196,27 @@ class _PgcReviewPostPanelState extends State<PgcReviewPostPanel> {
         ViewInsetsSafeArea(
           child: Container(
             padding: EdgeInsets.only(
-              left: 12,
-              right: 12,
-              top: 6,
-              bottom: MediaQuery.paddingOf(context).bottom + 6,
+              left: 14,
+              right: 14,
+              top: 8,
+              bottom: MediaQuery.paddingOf(context).bottom + 8,
             ),
             width: double.infinity,
             decoration: BoxDecoration(
-              color: theme.colorScheme.onInverseSurface,
+              color: colorScheme.surfaceContainerLow,
               border: Border(
                 top: BorderSide(
                   width: 0.5,
-                  color: theme.colorScheme.outline.withValues(alpha: 0.1),
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.45),
                 ),
               ),
             ),
             child: Obx(
-              () => FilledButton.tonal(
+              () => FilledButton(
                 style: FilledButton.styleFrom(
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  padding: EdgeInsets.zero,
+                  minimumSize: const Size.fromHeight(44),
                   shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(6)),
+                    borderRadius: Style.mdRadius,
                   ),
                 ),
                 onPressed: _enablePost.value ? _onPost : null,

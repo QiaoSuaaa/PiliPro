@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
@@ -89,13 +90,17 @@ class _ArticleListPageState extends State<ArticleListPage> with GridMixin {
     };
   }
 
+  /// 构建专栏文集头部，统一圆角封面、高对比统计文字与窄屏防溢出。
   Widget _buildHeader(ArticleListInfo? item) {
     if (item == null) {
       return const SliverToBoxAdapter();
     }
-    late final style = TextStyle(fontSize: 13, color: colorScheme.outline);
+    late final style = TextStyle(
+      fontSize: 12.5,
+      color: colorScheme.onSurfaceVariant,
+    );
     late final divider = TextSpan(
-      text: '  |  ',
+      text: '  ·  ',
       style: TextStyle(color: colorScheme.outlineVariant),
     );
     return SliverAppBar.medium(
@@ -111,7 +116,7 @@ class _ArticleListPageState extends State<ArticleListPage> with GridMixin {
           minBottom: 7,
           minTop: kToolbarHeight,
           child: Row(
-            spacing: 10,
+            spacing: 12,
             crossAxisAlignment: .start,
             children: [
               if (item.imageUrl?.isNotEmpty == true)
@@ -119,7 +124,7 @@ class _ArticleListPageState extends State<ArticleListPage> with GridMixin {
                   width: 91,
                   height: 120,
                   src: item.imageUrl,
-                  borderRadius: const .all(.circular(6)),
+                  borderRadius: Style.mdRadius,
                 ),
               Expanded(
                 child: Column(
@@ -131,18 +136,18 @@ class _ArticleListPageState extends State<ArticleListPage> with GridMixin {
                       overflow: .ellipsis,
                       style: const TextStyle(
                         fontSize: 16,
-                        fontWeight: .bold,
+                        fontWeight: .w600,
                       ),
                     ),
                     if (_controller.author != null) ...[
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 8),
                       GestureDetector(
                         behavior: .opaque,
                         onTap: () => Get.toNamed(
                           '/member?mid=${_controller.author!.mid}',
                         ),
                         child: Row(
-                          spacing: 8,
+                          spacing: 6,
                           mainAxisSize: .min,
                           children: [
                             NetworkImgLayer(
@@ -151,13 +156,21 @@ class _ArticleListPageState extends State<ArticleListPage> with GridMixin {
                               type: .avatar,
                               src: _controller.author!.face,
                             ),
-                            Flexible(child: Text(_controller.author!.name!)),
+                            Flexible(
+                              child: Text(
+                                _controller.author!.name!,
+                                maxLines: 1,
+                                overflow: .ellipsis,
+                              ),
+                            ),
                           ],
                         ),
                       ),
                     ],
                     const Spacer(),
                     Text.rich(
+                      maxLines: 1,
+                      overflow: .ellipsis,
                       TextSpan(
                         children: [
                           TextSpan(
@@ -176,7 +189,10 @@ class _ArticleListPageState extends State<ArticleListPage> with GridMixin {
                         style: style,
                       ),
                     ),
+                    const SizedBox(height: 2),
                     Text.rich(
+                      maxLines: 1,
+                      overflow: .ellipsis,
                       TextSpan(
                         children: [
                           TextSpan(

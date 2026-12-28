@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/emote_tooltip_builder.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
@@ -131,14 +132,29 @@ class _LiveEmotePanelState extends State<LiveEmotePanel>
                     ),
                   ),
                   Divider(
-                    height: 1,
-                    color: theme.dividerColor.withValues(alpha: 0.1),
+                    height: 0.5,
+                    thickness: 0.5,
+                    color: theme.colorScheme.outlineVariant.withValues(
+                      alpha: 0.45,
+                    ),
                   ),
                   TabBar(
                     controller: _emotePanelController.tabController,
-                    padding: const EdgeInsets.only(right: 60),
+                    padding: const EdgeInsets.only(left: 6, right: 60),
                     dividerColor: Colors.transparent,
                     dividerHeight: 0,
+                    indicatorSize: .tab,
+                    indicatorPadding: const .symmetric(
+                      horizontal: 4,
+                      vertical: 4,
+                    ),
+                    indicator: BoxDecoration(
+                      color: theme.colorScheme.secondaryContainer.withValues(
+                        alpha: 0.75,
+                      ),
+                      borderRadius: Style.mdRadius,
+                    ),
+                    splashBorderRadius: Style.mdRadius,
                     isScrollable: true,
                     tabs: response
                         .map(

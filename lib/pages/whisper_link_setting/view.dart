@@ -35,21 +35,32 @@ class _WhisperLinkSettingPageState extends State<WhisperLinkSettingPage> {
     );
   }
 
+  /// 构建单聊会话设置页，统一顶栏细底边、柔和分组间隔与缩进细分隔线。
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final divider = Divider(
-      height: 12,
-      thickness: 12,
-      color: theme.colorScheme.outline.withValues(alpha: 0.1),
+    final colorScheme = theme.colorScheme;
+    final divider = SizedBox(
+      height: 10,
+      child: ColoredBox(color: colorScheme.surfaceContainerLow),
     );
     final divider2 = Divider(
-      height: 1,
+      height: 0.5,
+      thickness: 0.5,
       indent: 16,
-      color: theme.colorScheme.outline.withValues(alpha: 0.1),
+      endIndent: 16,
+      color: colorScheme.outlineVariant.withValues(alpha: 0.35),
     );
     return SimpleScaffold(
-      appBar: AppBar(title: const Text('聊天设置')),
+      appBar: AppBar(
+        title: const Text('聊天设置'),
+        shape: Border(
+          bottom: BorderSide(
+            width: 0.5,
+            color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ),
+      ),
       body: CustomScrollView(
         slivers: [
           ViewSliverSafeArea.bottom(
@@ -88,7 +99,7 @@ class _WhisperLinkSettingPageState extends State<WhisperLinkSettingPage> {
                   title: const Text('举报', style: TextStyle(fontSize: 14)),
                   trailing: Icon(
                     Icons.keyboard_arrow_right,
-                    color: theme.colorScheme.outline,
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
                 divider,
@@ -100,6 +111,7 @@ class _WhisperLinkSettingPageState extends State<WhisperLinkSettingPage> {
     );
   }
 
+  /// 构建加入黑名单开关条目。
   Widget _buildBlockItem(bool isBlocked) {
     return ListTile(
       dense: true,
@@ -107,7 +119,7 @@ class _WhisperLinkSettingPageState extends State<WhisperLinkSettingPage> {
       title: const Text('加入黑名单', style: TextStyle(fontSize: 14)),
       trailing: Transform.scale(
         alignment: Alignment.centerRight,
-        scale: 0.8,
+        scale: 0.85,
         child: Switch(
           value: isBlocked,
           onChanged: (value) => _controller.setBlock(isBlocked),
@@ -116,6 +128,7 @@ class _WhisperLinkSettingPageState extends State<WhisperLinkSettingPage> {
     );
   }
 
+  /// 构建会话对方用户信息展示行。
   Widget _buildUserInfo(
     ThemeData theme,
     Widget divider,
@@ -160,13 +173,13 @@ class _WhisperLinkSettingPageState extends State<WhisperLinkSettingPage> {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 13,
-                            color: theme.colorScheme.outline,
+                            color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
                         trailing: Icon(
                           size: 22,
                           Icons.keyboard_arrow_right,
-                          color: theme.colorScheme.outline,
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
                       );
                     },
@@ -179,6 +192,7 @@ class _WhisperLinkSettingPageState extends State<WhisperLinkSettingPage> {
     };
   }
 
+  /// 构建推送、置顶与免打扰设置区块。
   Widget _buildSessionSs(
     ThemeData theme,
     Widget divider,
@@ -191,7 +205,7 @@ class _WhisperLinkSettingPageState extends State<WhisperLinkSettingPage> {
         builder: (context) {
           late final subTitleS = TextStyle(
             fontSize: 13,
-            color: theme.colorScheme.outline,
+            color: theme.colorScheme.onSurfaceVariant,
           );
           return Column(
             mainAxisSize: MainAxisSize.min,
@@ -208,7 +222,7 @@ class _WhisperLinkSettingPageState extends State<WhisperLinkSettingPage> {
                   ),
                   trailing: Transform.scale(
                     alignment: Alignment.centerRight,
-                    scale: 0.8,
+                    scale: 0.85,
                     child: Switch(
                       value: response.pushSetting == 0,
                       onChanged: (value) =>
@@ -224,7 +238,7 @@ class _WhisperLinkSettingPageState extends State<WhisperLinkSettingPage> {
                   title: const Text('置顶聊天', style: TextStyle(fontSize: 14)),
                   trailing: Transform.scale(
                     alignment: Alignment.centerRight,
-                    scale: 0.8,
+                    scale: 0.85,
                     child: Switch(
                       value: _controller.isPinned.value,
                       onChanged: (value) => _controller.setPin(),
@@ -243,6 +257,7 @@ class _WhisperLinkSettingPageState extends State<WhisperLinkSettingPage> {
     };
   }
 
+  /// 构建消息免打扰开关条目。
   Widget _buildMuteItem(LoadingState<List<UidSetting>?> loadingState) {
     return switch (loadingState) {
       Loading() => const SizedBox.shrink(),
@@ -254,7 +269,7 @@ class _WhisperLinkSettingPageState extends State<WhisperLinkSettingPage> {
                 title: const Text('消息免打扰', style: TextStyle(fontSize: 14)),
                 trailing: Transform.scale(
                   alignment: Alignment.centerRight,
-                  scale: 0.8,
+                  scale: 0.85,
                   child: Switch(
                     value: response.first.setting == 1,
                     onChanged: (value) =>

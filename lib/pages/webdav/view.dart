@@ -38,45 +38,65 @@ class _WebDavSettingPageState extends State<WebDavSettingPage> {
     super.dispose();
   }
 
+  /// 构建 WebDAV 配置页，采用统一圆角填充输入框与高触控目标操作按钮。
   @override
   Widget build(BuildContext context) {
     final showAppBar = widget.showAppBar;
+    final colorScheme = Theme.of(context).colorScheme;
+    InputDecoration inputDecoration(String label, {Widget? suffixIcon}) =>
+        InputDecoration(
+          labelText: label,
+          filled: true,
+          fillColor: colorScheme.surfaceContainerLow,
+          border: const OutlineInputBorder(borderRadius: Style.mdRadius),
+          suffixIcon: suffixIcon,
+        );
+    final btnStyle = FilledButton.styleFrom(
+      minimumSize: const Size.fromHeight(44),
+      shape: const RoundedRectangleBorder(borderRadius: Style.mdRadius),
+    );
     return SimpleScaffold(
-      appBar: showAppBar ? AppBar(title: const Text('WebDAV 设置')) : null,
+      appBar: showAppBar
+          ? AppBar(
+              title: const Text('WebDAV 设置'),
+              bottom: PreferredSize(
+                preferredSize: const Size.fromHeight(0.5),
+                child: Divider(
+                  height: 0.5,
+                  thickness: 0.5,
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+                ),
+              ),
+            )
+          : null,
       body: ViewInsetsSafeArea(
         child: CustomScrollView(
           slivers: [
             ViewSliverSafeArea.bottom(
-              minTop: 20,
-              minLeft: 20,
-              minRight: 20,
+              minTop: 16,
+              minLeft: 16,
+              minRight: 16,
               left: showAppBar,
               right: showAppBar,
               sliver: SliverList.list(
                 children: [
                   TextField(
                     controller: _uriCtr,
-                    decoration: const InputDecoration(
-                      labelText: '地址',
-                      border: OutlineInputBorder(),
-                    ),
+                    decoration: inputDecoration('地址'),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
                   TextField(
                     controller: _usernameCtr,
-                    decoration: const InputDecoration(
-                      labelText: '用户',
-                      border: OutlineInputBorder(),
-                    ),
+                    decoration: inputDecoration('用户'),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
                   TextField(
                     controller: _passwordCtr,
                     autofillHints: const [AutofillHints.password],
-                    decoration: InputDecoration(
-                      labelText: '密码',
-                      border: const OutlineInputBorder(),
+                    decoration: inputDecoration(
+                      '密码',
                       suffixIcon: IconButton(
+                        tooltip: _obscureText ? '显示密码' : '隐藏密码',
                         onPressed: () =>
                             setState(() => _obscureText = !_obscureText),
                         icon: _obscureText
@@ -86,36 +106,25 @@ class _WebDavSettingPageState extends State<WebDavSettingPage> {
                     ),
                     obscureText: _obscureText,
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
                   TextField(
                     controller: _directoryCtr,
-                    decoration: const InputDecoration(
-                      labelText: '路径',
-                      border: OutlineInputBorder(),
-                    ),
+                    decoration: inputDecoration('路径'),
                   ),
                   const SizedBox(height: 20),
                   Row(
+                    spacing: 12,
                     children: [
                       Expanded(
                         child: FilledButton.tonal(
-                          style: FilledButton.styleFrom(
-                            shape: const RoundedRectangleBorder(
-                              borderRadius: Style.mdRadius,
-                            ),
-                          ),
+                          style: btnStyle,
                           onPressed: WebDav().backup,
                           child: const Text('备份设置'),
                         ),
                       ),
-                      const SizedBox(width: 20),
                       Expanded(
                         child: FilledButton.tonal(
-                          style: FilledButton.styleFrom(
-                            shape: const RoundedRectangleBorder(
-                              borderRadius: Style.mdRadius,
-                            ),
-                          ),
+                          style: btnStyle,
                           onPressed: WebDav().restore,
                           child: const Text('恢复设置'),
                         ),
@@ -134,7 +143,8 @@ class _WebDavSettingPageState extends State<WebDavSettingPage> {
         minBottom: kFloatingActionButtonMargin,
         child: ViewInsetsSafeArea(
           child: FloatingActionButton(
-            child: const Icon(Icons.save),
+            tooltip: '保存',
+            child: const Icon(Icons.save_rounded),
             onPressed: () async {
               await GStorage.setting.putAll({
                 SettingBoxKey.webdavUri: _uriCtr.text,

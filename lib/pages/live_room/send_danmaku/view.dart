@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/flutter/text_field/text_field.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
@@ -46,6 +47,7 @@ class _ReplyPageState extends CommonRichTextPubPageState<LiveSendDmPanel>
     super.dispose();
   }
 
+  /// 构建直播弹幕输入浮层，采用统一大圆角底板与柔和分割线。
   @override
   Widget build(BuildContext context) {
     return ViewSafeArea.horizontal(
@@ -54,7 +56,7 @@ class _ReplyPageState extends CommonRichTextPubPageState<LiveSendDmPanel>
         child: Container(
           constraints: const BoxConstraints(maxWidth: 640),
           decoration: BoxDecoration(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+            borderRadius: Style.bottomSheetRadius,
             color: theme.colorScheme.surface,
           ),
           child: Column(
@@ -69,12 +71,14 @@ class _ReplyPageState extends CommonRichTextPubPageState<LiveSendDmPanel>
     );
   }
 
+  /// 构建直播表情扩展面板，统一顶部细分割线。
   @override
   Widget? get customPanel => DecoratedBox(
     decoration: BoxDecoration(
       border: Border(
         top: BorderSide(
-          color: theme.colorScheme.outline.withValues(alpha: 0.1),
+          width: 0.5,
+          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
         ),
       ),
     ),
@@ -91,10 +95,12 @@ class _ReplyPageState extends CommonRichTextPubPageState<LiveSendDmPanel>
     ),
   );
 
+  /// 构建直播弹幕输入栏，采用圆角胶囊填充输入框。
   Widget buildInputView() {
     return Padding(
-      padding: const .only(left: 8, top: 2, right: 8),
+      padding: const .symmetric(horizontal: 10, vertical: 8),
       child: Row(
+        spacing: 6,
         children: [
           Obx(
             () {
@@ -111,39 +117,52 @@ class _ReplyPageState extends CommonRichTextPubPageState<LiveSendDmPanel>
             },
           ),
           ?medalBtn,
-          const SizedBox(width: 12),
           Expanded(
-            child: RichTextField(
-              key: key,
-              textInputAction: .send,
-              controller: editController,
-              autofocus: false,
-              onChanged: onChanged,
-              onSubmitted: onSubmitted,
-              focusNode: focusNode,
-              decoration: const InputDecoration(
-                hintText: "输入弹幕内容",
-                border: InputBorder.none,
-                hintStyle: TextStyle(fontSize: 14),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHigh,
+                borderRadius: Style.dialogRadius,
               ),
-              style: theme.textTheme.bodyLarge,
-              // inputFormatters: [LengthLimitingTextInputFormatter(20)],
+              child: Padding(
+                padding: const .symmetric(horizontal: 12),
+                child: RichTextField(
+                  key: key,
+                  textInputAction: .send,
+                  controller: editController,
+                  autofocus: false,
+                  onChanged: onChanged,
+                  onSubmitted: onSubmitted,
+                  focusNode: focusNode,
+                  decoration: InputDecoration(
+                    isDense: true,
+                    contentPadding: const .symmetric(vertical: 8),
+                    hintText: "输入弹幕内容",
+                    border: InputBorder.none,
+                    hintStyle: TextStyle(
+                      fontSize: 14,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  style: theme.textTheme.bodyMedium,
+                  // inputFormatters: [LengthLimitingTextInputFormatter(20)],
+                ),
+              ),
             ),
           ),
           Obx(
             () => enablePublish.value
                 ? iconButton(
-                    iconSize: 22,
+                    tooltip: '清空',
+                    iconSize: 20,
                     iconColor: theme.colorScheme.onSurfaceVariant,
                     onPressed: () {
                       editController.clear();
                       enablePublish.value = false;
                     },
-                    icon: const Icon(Icons.clear),
+                    icon: const Icon(Icons.close_rounded),
                   )
                 : const SizedBox.shrink(),
           ),
-          const SizedBox(width: 12),
           Obx(
             () => iconButton(
               tooltip: '发送',
@@ -152,7 +171,7 @@ class _ReplyPageState extends CommonRichTextPubPageState<LiveSendDmPanel>
                   ? theme.colorScheme.primary
                   : theme.colorScheme.outline,
               onPressed: enablePublish.value ? onPublishThrottle : null,
-              icon: const Icon(Icons.send),
+              icon: const Icon(Icons.send_rounded),
             ),
           ),
         ],

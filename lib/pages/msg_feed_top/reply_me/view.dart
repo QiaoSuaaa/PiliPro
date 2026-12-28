@@ -1,5 +1,6 @@
 import 'package:PiliPlus/common/skeleton/msg_feed_top.dart';
 import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
@@ -30,14 +31,25 @@ class ReplyMePage extends StatefulWidget {
 class _ReplyMePageState extends State<ReplyMePage> {
   final _replyMeController = Get.put(ReplyMeController());
 
+  /// 构建“回复我的”通知页，补充顶栏细底边。
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return SimpleScaffold(
       appBar: AppBar(
         title: const Text('回复我的'),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(0.5),
+          child: Divider(
+            height: 0.5,
+            thickness: 0.5,
+            color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ),
         actions: [
           IconButton(
+            tooltip: '消息设置',
             onPressed: () => Get.to(
               const WhisperSettingsPage(
                 imSettingType: IMSettingType.SETTING_TYPE_OLD_REPLY_ME,
@@ -45,11 +57,11 @@ class _ReplyMePageState extends State<ReplyMePage> {
             ),
             icon: Icon(
               size: 20,
-              Icons.settings,
-              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
+              Icons.settings_outlined,
+              color: colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
         ],
       ),
       body: refreshIndicator(
@@ -68,10 +80,12 @@ class _ReplyMePageState extends State<ReplyMePage> {
     );
   }
 
+  /// 构建回复通知列表，使用柔和引用块、缩进细分隔线与高对比时间文字。
   Widget _buildBody(
     ThemeData theme,
     LoadingState<List<MsgReplyItem>?> loadingState,
   ) {
+    final colorScheme = theme.colorScheme;
     switch (loadingState) {
       case Loading():
         return const SliverPrototypeExtentList(
@@ -85,9 +99,14 @@ class _ReplyMePageState extends State<ReplyMePage> {
         if (response != null && response.isNotEmpty) {
           final divider = Divider(
             indent: 72,
-            endIndent: 20,
-            height: 6,
-            color: Colors.grey.withValues(alpha: 0.1),
+            endIndent: 16,
+            height: 0.5,
+            thickness: 0.5,
+            color: colorScheme.outlineVariant.withValues(alpha: 0.35),
+          );
+          final quoteStyle = theme.textTheme.bodySmall!.copyWith(
+            color: colorScheme.onSurfaceVariant,
+            height: 1.4,
           );
           return SliverList.separated(
             itemCount: response.length,
@@ -103,6 +122,13 @@ class _ReplyMePageState extends State<ReplyMePage> {
                 title: const Text('确定删除该通知?'),
                 onConfirm: () => _replyMeController.onRemove(item.id, index),
               );
+
+              final hasTarget =
+                  item.item?.targetReplyContent != null &&
+                  item.item?.targetReplyContent != '';
+              final hasRoot =
+                  item.item?.rootReplyContent != null &&
+                  item.item?.rootReplyContent != '';
 
               return ListTile(
                 safeArea: true,
@@ -124,8 +150,8 @@ class _ReplyMePageState extends State<ReplyMePage> {
                 leading: GestureDetector(
                   onTap: () => Get.toNamed('/member?mid=${item.user?.mid}'),
                   child: NetworkImgLayer(
-                    width: 45,
-                    height: 45,
+                    width: 44,
+                    height: 44,
                     type: ImageType.avatar,
                     src: item.user?.avatar,
                   ),
@@ -136,20 +162,19 @@ class _ReplyMePageState extends State<ReplyMePage> {
                       TextSpan(
                         text: "${item.user?.nickname}",
                         style: theme.textTheme.titleSmall!.copyWith(
-                          color: theme.colorScheme.primary,
+                          color: colorScheme.primary,
+                          fontWeight: .w600,
                         ),
                       ),
                       if (item.isMulti == 1)
                         TextSpan(
                           text: " 等人",
-                          style: theme.textTheme.titleSmall!.copyWith(
-                            fontSize: 12,
-                          ),
+                          style: theme.textTheme.bodySmall,
                         ),
                       TextSpan(
                         text: " 对我的${item.item?.business}发布了${item.counts}条评论",
                         style: theme.textTheme.titleSmall!.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                          color: colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -163,34 +188,46 @@ class _ReplyMePageState extends State<ReplyMePage> {
                       item.item?.sourceContent ?? "",
                       style: theme.textTheme.bodyMedium,
                     ),
-                    const SizedBox(height: 4),
-                    if (item.item?.targetReplyContent != null &&
-                        item.item?.targetReplyContent != "")
-                      Text(
-                        "| ${item.item?.targetReplyContent}",
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.labelMedium!.copyWith(
-                          color: theme.colorScheme.outline,
-                          height: 1.5,
+                    if (hasTarget || hasRoot) ...[
+                      const SizedBox(height: 6),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: colorScheme.surfaceContainerLow,
+                          borderRadius: Style.borderRadius6,
+                        ),
+                        child: Padding(
+                          padding: const .symmetric(
+                            horizontal: 8,
+                            vertical: 5,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: .start,
+                            spacing: 2,
+                            children: [
+                              if (hasTarget)
+                                Text(
+                                  item.item!.targetReplyContent!,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: quoteStyle,
+                                ),
+                              if (hasRoot)
+                                Text(
+                                  item.item!.rootReplyContent!,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: quoteStyle,
+                                ),
+                            ],
+                          ),
                         ),
                       ),
-                    if (item.item?.rootReplyContent != null &&
-                        item.item?.rootReplyContent != "")
-                      Text(
-                        " | ${item.item?.rootReplyContent}",
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.labelMedium!.copyWith(
-                          color: theme.colorScheme.outline,
-                          height: 1.5,
-                        ),
-                      ),
+                    ],
+                    const SizedBox(height: 6),
                     Text(
                       DateFormatUtils.dateFormat(item.replyTime),
-                      style: theme.textTheme.bodyMedium!.copyWith(
-                        fontSize: 13,
-                        color: theme.colorScheme.outline,
+                      style: theme.textTheme.bodySmall!.copyWith(
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],

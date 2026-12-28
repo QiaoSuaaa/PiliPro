@@ -124,48 +124,58 @@ class _GroupPanelState extends State<GroupPanel> {
     };
   }
 
+  /// 构建关注分组设置抽屉，统一细分隔线与主保存按钮样式。
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Column(
       crossAxisAlignment: .end,
       children: [
         AppBar(
           backgroundColor: Colors.transparent,
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(0.5),
+            child: Divider(
+              height: 0.5,
+              thickness: 0.5,
+              color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+            ),
+          ),
           leading: IconButton(
             tooltip: '关闭',
             onPressed: Get.back,
-            icon: const Icon(Icons.close_outlined),
+            icon: const Icon(Icons.close_rounded),
           ),
           title: const Text('设置关注分组'),
           actions: [
             TextButton.icon(
               onPressed: () =>
                   RequestUtils.createFavTag(context, _onCreateFavTag),
-              icon: Icon(Icons.add, color: theme.colorScheme.primary),
+              icon: Icon(Icons.add_rounded, color: colorScheme.primary),
               label: const Text('新建分组'),
               style: const ButtonStyle(
                 visualDensity: .compact,
                 padding: WidgetStatePropertyAll(
-                  .symmetric(horizontal: 18, vertical: 14),
+                  .symmetric(horizontal: 14, vertical: 10),
                 ),
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 8),
           ],
         ),
         Expanded(child: _buildBody),
         Divider(
-          height: 1,
-          color: theme.disabledColor.withValues(alpha: 0.08),
+          height: 0.5,
+          thickness: 0.5,
+          color: colorScheme.outlineVariant.withValues(alpha: 0.45),
         ),
         ViewSafeArea.bottom(
-          minTop: 12,
-          minRight: 20,
-          minBottom: 12,
-          child: FilledButton.tonal(
+          minTop: 10,
+          minRight: 16,
+          minBottom: 10,
+          child: FilledButton(
             onPressed: onSave,
-            style: const ButtonStyle(visualDensity: .compact),
             child: Obx(() => Text(showDefaultBtn.value ? '保存至默认分组' : '保存')),
           ),
         ),

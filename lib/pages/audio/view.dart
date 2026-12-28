@@ -362,18 +362,22 @@ class _AudioPageState extends State<AudioPage> {
               ),
               Expanded(child: child),
               Divider(
-                height: 1,
-                color: colorScheme.outline.withValues(alpha: 0.1),
+                height: 0.5,
+                thickness: 0.5,
+                color: colorScheme.outlineVariant.withValues(alpha: 0.45),
               ),
               ViewSafeArea.bottom(
                 child: InkWell(
                   onTap: Get.back,
-                  child: SizedBox(
-                    height: 45,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
                     child: Center(
                       child: Text(
                         '关闭',
-                        style: TextStyle(color: colorScheme.outline),
+                        style: TextStyle(
+                          fontWeight: .w500,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ),
                   ),
@@ -386,6 +390,7 @@ class _AudioPageState extends State<AudioPage> {
     ).whenComplete(scrollController.dispose);
   }
 
+  /// 展示在线音频播放列表抽屉，采用自适应最小高度关闭栏。
   void _showOnlinePlaylist() {
     final playlist = _onlineController.playlist;
     if (playlist == null || playlist.isEmpty) return;
@@ -614,18 +619,22 @@ class _AudioPageState extends State<AudioPage> {
               ),
               Expanded(child: child),
               Divider(
-                height: 1,
-                color: colorScheme.outline.withValues(alpha: 0.1),
+                height: 0.5,
+                thickness: 0.5,
+                color: colorScheme.outlineVariant.withValues(alpha: 0.45),
               ),
               ViewSafeArea.bottom(
                 child: InkWell(
                   onTap: Get.back,
-                  child: SizedBox(
-                    height: 45,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
                     child: Center(
                       child: Text(
                         '关闭',
-                        style: TextStyle(color: colorScheme.outline),
+                        style: TextStyle(
+                          fontWeight: .w500,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ),
                   ),
@@ -638,6 +647,7 @@ class _AudioPageState extends State<AudioPage> {
     ).whenComplete(scrollController.dispose);
   }
 
+  /// 展示音频播放设置抽屉。
   void _showPlaySettings() {
     showModalBottomSheet(
       context: context,

@@ -250,46 +250,65 @@ class _PostPanelState extends State<PostPanel>
 
   double currentPos() => plPlayerController.positionInMilliseconds / 1000;
 
+  /// 构建提交空降片段抽屉页，采用自适应最小高度顶栏与柔和细底边。
   @override
   Widget buildPage() {
+    final colorScheme = theme.colorScheme;
     return SimpleScaffold(
-      appBar: SizedBox(
-        height: 45,
-        child: Row(
-          children: [
-            const SizedBox(width: 16),
-            const Expanded(child: Text('提交片段', style: TextStyle(fontSize: 16))),
-            iconButton(
-              size: 32,
-              context: context,
-              tooltip: '添加片段',
-              onPressed: () {
-                setState(() {
-                  list.insert(
-                    0,
-                    PostSegmentModel(
-                      segment: Pair(
-                        first: 0,
-                        second: currentPos(),
+      appBar: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              width: 0.5,
+              color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+            ),
+          ),
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(
+            children: [
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(
+                  '提交片段',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: .w600,
+                  ),
+                ),
+              ),
+              iconButton(
+                size: 32,
+                context: context,
+                tooltip: '添加片段',
+                onPressed: () {
+                  setState(() {
+                    list.insert(
+                      0,
+                      PostSegmentModel(
+                        segment: Pair(
+                          first: 0,
+                          second: currentPos(),
+                        ),
+                        category: SegmentType.sponsor,
+                        actionType: ActionType.skip,
                       ),
-                      category: SegmentType.sponsor,
-                      actionType: ActionType.skip,
-                    ),
-                  );
-                });
-              },
-              icon: const Icon(Icons.add),
-            ),
-            const SizedBox(width: 10),
-            iconButton(
-              size: 32,
-              context: context,
-              tooltip: '关闭',
-              onPressed: Get.back,
-              icon: const Icon(Icons.close),
-            ),
-            const SizedBox(width: 16),
-          ],
+                    );
+                  });
+                },
+                icon: const Icon(Icons.add_rounded),
+              ),
+              const SizedBox(width: 8),
+              iconButton(
+                size: 32,
+                context: context,
+                tooltip: '关闭',
+                onPressed: Get.back,
+                icon: const Icon(Icons.close_rounded),
+              ),
+              const SizedBox(width: 12),
+            ],
+          ),
         ),
       ),
       body: enableSlide ? slideList() : buildList(),
@@ -309,7 +328,7 @@ class _PostPanelState extends State<PostPanel>
                         onPressed: Get.back,
                         child: Text(
                           '取消',
-                          style: TextStyle(color: theme.colorScheme.outline),
+                          style: TextStyle(color: colorScheme.onSurfaceVariant),
                         ),
                       ),
                       TextButton(

@@ -70,42 +70,67 @@ class _ViewPointsPageState extends State<ViewPointsPage>
     super.dispose();
   }
 
+  /// 构建分段信息抽屉页，采用自适应最小高度顶栏并防止窄屏大字号溢出。
   @override
   Widget buildPage() {
     return SimpleScaffold(
-      appBar: Container(
-        height: 45,
+      appBar: DecoratedBox(
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: colorScheme.outline.withValues(alpha: 0.1),
+              width: 0.5,
+              color: colorScheme.outlineVariant.withValues(alpha: 0.45),
             ),
           ),
         ),
-        child: Row(
-          children: [
-            const SizedBox(width: 16),
-            const Expanded(child: Text('分段信息', style: TextStyle(fontSize: 16))),
-            const Text('分段进度条 ', style: TextStyle(fontSize: 16)),
-            Obx(
-              () => Transform.scale(
-                alignment: .centerLeft,
-                scale: 0.8,
-                child: Switch(
-                  value: videoDetailController.showVP.value,
-                  onChanged: videoDetailController.showVP.call,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const .symmetric(horizontal: 14, vertical: 4),
+            child: Row(
+              spacing: 6,
+              children: [
+                Expanded(
+                  child: Text(
+                    '分段信息',
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: .w600,
+                    ),
+                  ),
                 ),
-              ),
+                Flexible(
+                  child: Text(
+                    '分段进度条',
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                Obx(
+                  () => Transform.scale(
+                    alignment: .centerLeft,
+                    scale: 0.82,
+                    child: Switch(
+                      value: videoDetailController.showVP.value,
+                      onChanged: videoDetailController.showVP.call,
+                    ),
+                  ),
+                ),
+                iconButton(
+                  context: context,
+                  size: 32,
+                  iconSize: 20,
+                  icon: const Icon(Icons.close_rounded),
+                  tooltip: '关闭',
+                  onPressed: Get.back,
+                ),
+              ],
             ),
-            iconButton(
-              context: context,
-              size: 30,
-              icon: const Icon(Icons.clear),
-              tooltip: '关闭',
-              onPressed: Get.back,
-            ),
-            const SizedBox(width: 16),
-          ],
+          ),
         ),
       ),
       body: enableSlide ? slideList() : buildList(),
@@ -136,6 +161,7 @@ class _ViewPointsPageState extends State<ViewPointsPage>
     );
   }
 
+  /// 构建单条分段看点项，统一圆角封面与高对比时间文本。
   Widget _buildItem(ViewPointSegment segment, bool isCurr) {
     return Material(
       type: .transparency,
@@ -155,11 +181,12 @@ class _ViewPointsPageState extends State<ViewPointsPage>
                 src: segment.url,
                 width: 160,
                 height: 100,
+                borderRadius: Style.mdRadius,
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
-                  spacing: 10,
+                  spacing: 8,
                   mainAxisSize: .min,
                   crossAxisAlignment: .start,
                   children: [
@@ -169,7 +196,7 @@ class _ViewPointsPageState extends State<ViewPointsPage>
                       overflow: .ellipsis,
                       style: isCurr
                           ? TextStyle(
-                              fontWeight: .bold,
+                              fontWeight: .w600,
                               color: colorScheme.primary,
                             )
                           : null,
@@ -177,7 +204,11 @@ class _ViewPointsPageState extends State<ViewPointsPage>
                     Text(
                       '${segment.from != null ? DurationUtils.formatDuration(segment.from) : ''} - '
                       '${segment.to != null ? DurationUtils.formatDuration(segment.to) : ''}',
-                      style: TextStyle(color: colorScheme.outline),
+                      maxLines: 1,
+                      overflow: .ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),

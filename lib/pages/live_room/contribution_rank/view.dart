@@ -2,6 +2,7 @@ import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
+import 'package:PiliPlus/common/widgets/personal_tab_bar.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/common/widgets/view_sliver_safe_area.dart';
 import 'package:PiliPlus/http/loading_state.dart';
@@ -49,29 +50,32 @@ class _ContributionRankPanelState extends State<ContributionRankPanel>
     super.dispose();
   }
 
+  /// 构建直播贡献榜面板，接入统一胶囊标签栏与细分割线。
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        SizedBox(
-          height: 45,
-          child: TabBar(
-            controller: _tabController,
-            tabs: LiveContributionRankType.values
-                .map((e) => Tab(text: e.title))
-                .toList(),
-            dividerColor: Theme.of(
-              context,
-            ).colorScheme.outline.withValues(alpha: 0.3),
-            onTap: (index) {
-              if (!_tabController.indexIsChanging) {
-                Get.find<ContributionRankController>(
-                  tag:
-                      '${widget.roomId}${LiveContributionRankType.values[index].name}',
-                ).scrollController.animToTop();
-              }
-            },
-          ),
+        PersonalTabBar(
+          controller: _tabController,
+          scrollable: false,
+          tabs: LiveContributionRankType.values
+              .map((e) => Tab(text: e.title))
+              .toList(),
+          onTap: (index) {
+            if (!_tabController.indexIsChanging) {
+              Get.find<ContributionRankController>(
+                tag:
+                    '${widget.roomId}${LiveContributionRankType.values[index].name}',
+              ).scrollController.animToTop();
+            }
+          },
+        ),
+        Divider(
+          height: 0.5,
+          thickness: 0.5,
+          color: Theme.of(
+            context,
+          ).colorScheme.outlineVariant.withValues(alpha: 0.45),
         ),
         Expanded(
           child: tabBarView(
@@ -190,13 +194,21 @@ class _Item extends StatelessWidget {
   final bool showScore;
   final LiveContributionRankItem item;
 
+  /// 构建单条贡献榜用户项，防止昵称溢出并提高贡献值对比度。
   @override
   Widget build(BuildContext context) {
-    late final colorScheme = ColorScheme.of(context);
-    Widget child = Text(item.name!);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    Widget child = Text(
+      item.name!,
+      maxLines: 1,
+      overflow: .ellipsis,
+      style: theme.textTheme.bodyMedium?.copyWith(fontWeight: .w500),
+    );
     if (item.uinfoMedal case final uinfoMedal?) {
       try {
         child = Column(
+          mainAxisSize: .min,
           spacing: 4,
           crossAxisAlignment: .start,
           children: [
@@ -216,7 +228,7 @@ class _Item extends StatelessWidget {
     return InkWell(
       onTap: () => Get.toNamed('/member?mid=${item.uid}'),
       child: Padding(
-        padding: const .only(left: 10, top: 9, bottom: 8, right: 16),
+        padding: const .only(left: 10, top: 8, bottom: 8, right: 16),
         child: Row(
           spacing: 10,
           children: [
@@ -229,7 +241,10 @@ class _Item extends StatelessWidget {
                   textScaler: .noScaling,
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: ColourUtils.index2Color(index, colorScheme.outline),
+                    color: ColourUtils.index2Color(
+                      index,
+                      colorScheme.onSurfaceVariant,
+                    ),
                     fontSize: 16,
                     fontStyle: FontStyle.italic,
                   ),
@@ -246,7 +261,9 @@ class _Item extends StatelessWidget {
             if (showScore)
               Text(
                 item.score.toString(),
-                style: TextStyle(color: colorScheme.outline),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
           ],
         ),

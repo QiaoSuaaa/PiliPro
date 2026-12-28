@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/emote_tooltip_builder.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
@@ -135,17 +136,20 @@ class _EmotePanelState extends State<EmotePanel>
                     ),
                   ),
                   Divider(
-                    height: 1,
-                    color: theme.dividerColor.withValues(alpha: 0.1),
+                    height: 0.5,
+                    thickness: 0.5,
+                    color: theme.colorScheme.outlineVariant.withValues(
+                      alpha: 0.45,
+                    ),
                   ),
                   Row(
                     children: [
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         child: iconButton(
+                          tooltip: '表情设置',
                           iconSize: 20,
-                          iconColor: theme.colorScheme.onSurfaceVariant
-                              .withValues(alpha: 0.8),
+                          iconColor: theme.colorScheme.onSurfaceVariant,
                           onPressed: () => Get.toNamed(
                             '/webview',
                             parameters: {
@@ -153,7 +157,7 @@ class _EmotePanelState extends State<EmotePanel>
                                   'https://www.bilibili.com/h5/mall/emoji-package/home?navhide=1&${ThemeUtils.themeUrl(theme.isDark)}',
                             },
                           ),
-                          icon: const Icon(Icons.settings),
+                          icon: const Icon(Icons.settings_outlined),
                         ),
                       ),
                       Expanded(
@@ -162,6 +166,17 @@ class _EmotePanelState extends State<EmotePanel>
                           padding: const EdgeInsets.only(right: 60),
                           dividerColor: Colors.transparent,
                           dividerHeight: 0,
+                          indicatorSize: .tab,
+                          indicatorPadding: const .symmetric(
+                            horizontal: 4,
+                            vertical: 4,
+                          ),
+                          indicator: BoxDecoration(
+                            color: theme.colorScheme.secondaryContainer
+                                .withValues(alpha: 0.75),
+                            borderRadius: Style.mdRadius,
+                          ),
+                          splashBorderRadius: Style.mdRadius,
                           isScrollable: true,
                           tabs: response
                               .map(

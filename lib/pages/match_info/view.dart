@@ -31,11 +31,20 @@ class _MatchInfoPageState extends CommonDynPageState<MatchInfoPage> {
   @override
   dynamic get arguments => null;
 
+  /// 构建比赛详情页并统一顶栏细底边。
   @override
   Widget build(BuildContext context) {
     return fabAnimWrapper(
       child: SimpleScaffold(
-        appBar: AppBar(title: const Text('比赛详情')),
+        appBar: AppBar(
+          title: const Text('比赛详情'),
+          shape: Border(
+            bottom: BorderSide(
+              width: 0.5,
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
+            ),
+          ),
+        ),
         body: ViewSafeArea.horizontal(
           child: refreshIndicator(
             onRefresh: controller.onRefresh,
@@ -73,6 +82,7 @@ class _MatchInfoPageState extends CommonDynPageState<MatchInfoPage> {
     return const SliverToBoxAdapter();
   }
 
+  /// 打开比赛评论二级详情页并统一顶栏细底边。
   @override
   void replyReply(BuildContext context, ReplyInfo replyItem, int? id) {
     Get.to(
@@ -81,7 +91,8 @@ class _MatchInfoPageState extends CommonDynPageState<MatchInfoPage> {
           title: const Text('评论详情'),
           shape: Border(
             bottom: BorderSide(
-              color: theme.colorScheme.outline.withValues(alpha: 0.1),
+              width: 0.5,
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
             ),
           ),
         ),

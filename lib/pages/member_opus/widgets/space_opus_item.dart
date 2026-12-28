@@ -14,14 +14,16 @@ class SpaceOpusItem extends StatelessWidget {
 
   final SpaceOpusItemModel item;
 
+  /// 构建空间图文瀑布流卡片，统一 14dp 卡片圆角与顶部封面圆角。
   @override
   Widget build(BuildContext context) {
     final hasPic = item.cover?.url?.isNotEmpty == true;
     return Card(
-      shape: const RoundedRectangleBorder(borderRadius: .all(.circular(6))),
+      clipBehavior: .antiAlias,
+      shape: const RoundedRectangleBorder(borderRadius: Style.cardRadius),
       child: InkWell(
         onTap: () => PageUtils.pushDynFromId(id: item.opusId!),
-        borderRadius: const .all(.circular(6)),
+        borderRadius: Style.cardRadius,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -33,7 +35,7 @@ class SpaceOpusItem extends StatelessWidget {
                     child: NetworkImgLayer.adaptive(
                       quality: 60,
                       src: item.cover!.url,
-                      borderRadius: const .vertical(top: .circular(6)),
+                      borderRadius: Style.coverRadius,
                       alignment: item.cover!.ratio >= Style.imgMaxRatio
                           ? .topCenter
                           : .center,
@@ -43,10 +45,7 @@ class SpaceOpusItem extends StatelessWidget {
                     left: 0,
                     bottom: 0,
                     right: 0,
-                    child: Container(
-                      height: 45,
-                      alignment: Alignment.bottomLeft,
-                      padding: const EdgeInsets.only(left: 8, bottom: 4),
+                    child: DecoratedBox(
                       decoration: const BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
@@ -54,10 +53,17 @@ class SpaceOpusItem extends StatelessWidget {
                           colors: [Colors.transparent, Colors.black54],
                         ),
                       ),
-                      child: StatWidget(
-                        type: StatType.like,
-                        value: item.stat?.like,
-                        color: Colors.white,
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: 8,
+                          top: 18,
+                          bottom: 6,
+                        ),
+                        child: StatWidget(
+                          type: StatType.like,
+                          value: item.stat?.like,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ),
@@ -66,7 +72,7 @@ class SpaceOpusItem extends StatelessWidget {
             if (item.content?.isNotEmpty == true)
               Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
+                  horizontal: 10,
                   vertical: 10,
                 ),
                 child: Text(
@@ -77,7 +83,7 @@ class SpaceOpusItem extends StatelessWidget {
               ),
             if (!hasPic)
               Padding(
-                padding: const EdgeInsets.only(left: 8, bottom: 8, right: 8),
+                padding: const EdgeInsets.only(left: 10, bottom: 10, right: 10),
                 child: StatWidget(
                   type: StatType.like,
                   value: item.stat?.like,

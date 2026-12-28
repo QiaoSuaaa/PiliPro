@@ -77,22 +77,24 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
     if (mounted) setState(() {});
   }
 
+  /// 构建开关设置项，优化副标题对比度、开关比例与分割线颜色。
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final titleStyle =
         widget.titleStyle ??
         theme.textTheme.titleMedium!.copyWith(
           color: widget.onTap != null && !val
-              ? theme.colorScheme.outline
+              ? colorScheme.onSurfaceVariant
               : null,
         );
-    final subTitleStyle = theme.textTheme.labelMedium!.copyWith(
-      color: theme.colorScheme.outline,
+    final subTitleStyle = theme.textTheme.bodySmall!.copyWith(
+      color: colorScheme.onSurfaceVariant,
     );
 
     final switchBtn = Transform.scale(
-      scale: 0.8,
+      scale: 0.85,
       alignment: .centerRight,
       child: Switch(
         value: val,
@@ -117,14 +119,14 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
         children: [
           Expanded(child: child(null)),
           SizedBox(
-            height: 25,
+            height: 24,
             child: VerticalDivider(
               width: 1,
-              color: theme.colorScheme.outline.withValues(alpha: .3),
+              color: colorScheme.outlineVariant.withValues(alpha: 0.6),
             ),
           ),
           Padding(
-            padding: const .only(left: 4, right: 24),
+            padding: const .only(left: 6, right: 20),
             child: switchBtn,
           ),
         ],

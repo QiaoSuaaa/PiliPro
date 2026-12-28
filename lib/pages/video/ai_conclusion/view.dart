@@ -45,10 +45,14 @@ class AiConclusionPanel extends CommonSlidePage {
             ),
             if (hasOutline)
               SliverToBoxAdapter(
-                child: Divider(
-                  height: 20,
-                  color: theme.dividerColor.withValues(alpha: 0.1),
-                  thickness: 6,
+                child: Padding(
+                  padding: const .symmetric(vertical: 12),
+                  child: SizedBox(
+                    height: 8,
+                    child: ColoredBox(
+                      color: theme.colorScheme.surfaceContainerLow,
+                    ),
+                  ),
                 ),
               ),
           ],
@@ -131,6 +135,7 @@ class AiConclusionPanel extends CommonSlidePage {
 
 class _AiDetailState extends State<AiConclusionPanel>
     with SingleTickerProviderStateMixin, CommonSlideMixin {
+  /// 构建 AI 总结抽屉面板，采用柔和顶部手柄与清晰内容层次。
   @override
   Widget buildPage() {
     return Material(
@@ -138,17 +143,17 @@ class _AiDetailState extends State<AiConclusionPanel>
       child: Column(
         children: [
           GestureDetector(
+            behavior: .opaque,
             onTap: Get.back,
             child: SizedBox(
-              height: 35,
+              height: 32,
               child: Center(
-                child: Container(
-                  width: 32,
-                  height: 3,
+                child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.primary,
+                    color: theme.colorScheme.outlineVariant,
                     borderRadius: const BorderRadius.all(Radius.circular(3)),
                   ),
+                  child: const SizedBox(width: 36, height: 4),
                 ),
               ),
             ),

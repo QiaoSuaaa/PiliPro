@@ -30,6 +30,7 @@ class NormalItem extends StatefulWidget {
 }
 
 class _NormalItemState extends State<NormalItem> {
+  /// 构建常规设置项，使用更清晰的副标题字级与对比色。
   @override
   Widget build(BuildContext context) {
     late final theme = Theme.of(context);
@@ -37,8 +38,8 @@ class _NormalItemState extends State<NormalItem> {
     if ((widget.subtitle ?? widget.getSubtitle?.call()) case final text?) {
       subtitle = Text(
         text,
-        style: theme.textTheme.labelMedium!.copyWith(
-          color: theme.colorScheme.outline,
+        style: theme.textTheme.bodySmall!.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
         ),
       );
     }

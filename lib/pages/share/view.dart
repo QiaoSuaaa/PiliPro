@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/safe_area.dart';
@@ -83,12 +84,15 @@ class _SharePanelState extends State<SharePanel> {
     }
   }
 
+  /// 构建站内私信分享面板，适配大字号用户栏高度并统一圆角输入框与发送主按钮。
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final userRowHeight = 54 + MediaQuery.textScalerOf(context).scale(20);
     return BottomSafeArea(
-      minLeft: 12,
+      minLeft: 14,
       minTop: 12,
-      minRight: 12,
+      minRight: 14,
       minBottom: 12,
       child: ViewInsetsSafeArea(
         child: Column(
@@ -98,19 +102,24 @@ class _SharePanelState extends State<SharePanel> {
             Row(
               mainAxisAlignment: .spaceBetween,
               children: [
-                const Text('分享给'),
+                Text(
+                  '分享给',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: .w600,
+                  ),
+                ),
                 iconButton(
                   size: 32,
                   iconSize: 18,
                   tooltip: '关闭',
-                  icon: const Icon(Icons.clear),
+                  icon: const Icon(Icons.close_rounded),
                   onPressed: Get.back,
                 ),
               ],
             ),
-            const SizedBox(height: 5),
+            const SizedBox(height: 6),
             SizedBox(
-              height: 73, // 50 + 14 * 1.5 + 2,
+              height: userRowHeight,
               child: Row(
                 children: [
                   Expanded(
@@ -244,28 +253,31 @@ class _SharePanelState extends State<SharePanel> {
                     decoration: InputDecoration(
                       hintText: '说说你的想法吧...',
                       visualDensity: .standard,
-                      hintStyle: const TextStyle(fontSize: 14),
+                      hintStyle: TextStyle(
+                        fontSize: 14,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                       border: const OutlineInputBorder(
                         borderSide: BorderSide.none,
-                        borderRadius: .all(.circular(20)),
+                        borderRadius: Style.dialogRadius,
                       ),
                       filled: true,
                       isDense: true,
                       contentPadding: const .symmetric(
-                        horizontal: 12,
-                        vertical: 6,
+                        horizontal: 14,
+                        vertical: 8,
                       ),
-                      fillColor: colorScheme.onInverseSurface,
+                      fillColor: colorScheme.surfaceContainerHigh,
                     ),
                     inputFormatters: [LengthLimitingTextInputFormatter(100)],
                   ),
                 ),
-                const SizedBox(width: 12),
-                FilledButton.tonal(
+                const SizedBox(width: 10),
+                FilledButton(
                   onPressed: _onSend,
                   style: const ButtonStyle(
                     tapTargetSize: .shrinkWrap,
-                    visualDensity: .new(horizontal: -2, vertical: -1),
+                    visualDensity: .comfortable,
                   ),
                   child: const Text('发送'),
                 ),

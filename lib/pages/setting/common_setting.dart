@@ -39,20 +39,41 @@ class _CommonSettingState extends State<CommonSetting> {
     }
   }
 
+  /// 构建通用设置列表页，统一顶部细底边与列表细分隔线样式。
   @override
   Widget build(BuildContext context) {
     final showAppBar = widget.showAppBar;
+    final colorScheme = Theme.of(context).colorScheme;
     return SimpleScaffold(
-      appBar: showAppBar ? AppBar(title: Text(widget.settingType.title)) : null,
+      appBar: showAppBar
+          ? AppBar(
+              title: Text(widget.settingType.title),
+              bottom: PreferredSize(
+                preferredSize: const Size.fromHeight(0.5),
+                child: Divider(
+                  height: 0.5,
+                  thickness: 0.5,
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+                ),
+              ),
+            )
+          : null,
       body: CustomScrollView(
         key: ValueKey(widget.settingType),
         slivers: [
           ViewSliverSafeArea.bottom(
             left: showAppBar,
             right: showAppBar,
-            sliver: SliverList.builder(
+            sliver: SliverList.separated(
               itemCount: settings.length,
               itemBuilder: (context, index) => settings[index].widget,
+              separatorBuilder: (context, index) => Divider(
+                height: 0.5,
+                thickness: 0.5,
+                indent: 16,
+                endIndent: 16,
+                color: colorScheme.outlineVariant.withValues(alpha: 0.35),
+              ),
             ),
           ),
         ],

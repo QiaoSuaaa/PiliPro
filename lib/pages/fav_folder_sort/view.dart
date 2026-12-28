@@ -36,11 +36,22 @@ class _FavFolderSortPageState extends State<FavFolderSortPage>
         const .only(bottom: 100);
   }
 
+  /// 构建收藏夹列表排序页，补充顶栏细底边。
   @override
   Widget build(BuildContext context) {
     return SimpleScaffold(
       appBar: AppBar(
         title: const Text('收藏夹排序'),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(0.5),
+          child: Divider(
+            height: 0.5,
+            thickness: 0.5,
+            color: Theme.of(
+              context,
+            ).colorScheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () async {

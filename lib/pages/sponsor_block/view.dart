@@ -450,33 +450,47 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
     );
   }
 
+  /// 构建空降助手设置页，统一顶栏细底边、柔和分组间隔与高对比副标题。
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
 
     const titleStyle = TextStyle(fontSize: 15);
 
-    final subTitleStyle = TextStyle(
-      fontSize: 13,
-      color: theme.colorScheme.outline,
+    final subTitleStyle = theme.textTheme.bodySmall!.copyWith(
+      color: colorScheme.onSurfaceVariant,
     );
 
     final divider = Divider(
-      height: 1,
-      color: theme.colorScheme.outline.withValues(alpha: 0.1),
+      height: 0.5,
+      thickness: 0.5,
+      indent: 16,
+      endIndent: 16,
+      color: colorScheme.outlineVariant.withValues(alpha: 0.35),
     );
 
     final sliverDivider = SliverToBoxAdapter(child: divider);
 
     final dividerL = SliverToBoxAdapter(
-      child: Divider(
-        thickness: 16,
-        color: theme.colorScheme.outline.withValues(alpha: 0.1),
+      child: SizedBox(
+        height: 10,
+        child: ColoredBox(color: colorScheme.surfaceContainerLow),
       ),
     );
 
     return SimpleScaffold(
-      appBar: AppBar(title: const Text('空降助手')),
+      appBar: AppBar(
+        title: const Text('空降助手'),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(0.5),
+          child: Divider(
+            height: 0.5,
+            thickness: 0.5,
+            color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ),
+      ),
       body: CustomScrollView(
         slivers: [
           dividerL,
@@ -517,11 +531,13 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
     );
   }
 
+  /// 构建单条片段类型配置项，避免窄屏大字号标题行溢出并优化状态色。
   Widget _buildItem(
     ThemeData theme,
     int index,
     Pair<SegmentType, SkipType> item,
   ) {
+    final colorScheme = theme.colorScheme;
     return Builder(
       builder: (context) {
         Color color = _blockColor[index];
@@ -532,27 +548,30 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
           onTap: () => onSelectColor(context, index, color, item),
           title: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            spacing: 8,
             children: [
-              Text.rich(
-                TextSpan(
-                  children: [
-                    WidgetSpan(
-                      alignment: PlaceholderAlignment.middle,
-                      child: Container(
-                        height: 10,
-                        width: 10,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: color,
+              Flexible(
+                child: Text.rich(
+                  overflow: .ellipsis,
+                  TextSpan(
+                    children: [
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.middle,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: color,
+                          ),
+                          child: const SizedBox(height: 10, width: 10),
                         ),
+                        style: const TextStyle(fontSize: 14, height: 1),
                       ),
-                      style: const TextStyle(fontSize: 14, height: 1),
-                    ),
-                    TextSpan(
-                      text: ' ${item.first.title}',
-                      style: const TextStyle(fontSize: 14, height: 1),
-                    ),
-                  ],
+                      TextSpan(
+                        text: ' ${item.first.title}',
+                        style: const TextStyle(fontSize: 14, height: 1),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               Builder(
@@ -586,11 +605,12 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
                         style: TextStyle(
                           height: 1,
                           fontSize: 14,
+                          fontWeight: isDisable ? null : .w500,
                           color: isDisable
-                              ? theme.colorScheme.outline.withValues(
+                              ? colorScheme.onSurfaceVariant.withValues(
                                   alpha: 0.7,
                                 )
-                              : theme.colorScheme.secondary,
+                              : colorScheme.primary,
                         ),
                         strutStyle: const StrutStyle(
                           height: 1,
@@ -606,10 +626,10 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
                                 size: 14,
                                 MdiIcons.unfoldMoreHorizontal,
                                 color: isDisable
-                                    ? theme.colorScheme.outline.withValues(
+                                    ? colorScheme.onSurfaceVariant.withValues(
                                         alpha: 0.7,
                                       )
-                                    : theme.colorScheme.secondary,
+                                    : colorScheme.primary,
                               ),
                             ),
                           ],
@@ -623,9 +643,8 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
           ),
           subtitle: Text(
             item.first.description,
-            style: TextStyle(
-              fontSize: 12,
-              color: isDisable ? null : theme.colorScheme.outline,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: isDisable ? null : colorScheme.onSurfaceVariant,
             ),
           ),
         );

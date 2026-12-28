@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/view_insets_safe_area.dart';
@@ -64,12 +65,21 @@ class _SettingsSearchPageState
     super.dispose();
   }
 
+  /// 构建设置搜索页，采用统一圆角胶囊搜索框与顶栏细底边。
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return SimpleScaffold(
       appBar: AppBar(
+        shape: Border(
+          bottom: BorderSide(
+            color: colors.outlineVariant.withValues(alpha: 0.45),
+            width: 0.5,
+          ),
+        ),
         actions: [
           IconButton(
+            tooltip: '清除或返回',
             onPressed: () {
               if (_textEditingController.text.isNotEmpty) {
                 _textEditingController.clear();
@@ -78,20 +88,27 @@ class _SettingsSearchPageState
                 Get.back();
               }
             },
-            icon: const Icon(Icons.clear),
+            icon: const Icon(Icons.clear_rounded, size: 22),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
         ],
         title: TextField(
           autofocus: true,
           controller: _textEditingController,
           textAlignVertical: TextAlignVertical.center,
           onChanged: ctr!.add,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             isDense: true,
-            hintText: '搜索',
+            hintText: '搜索设置',
+            hintStyle: TextStyle(color: colors.onSurfaceVariant),
+            filled: true,
+            fillColor: colors.surfaceContainerHigh,
+            contentPadding: const .symmetric(horizontal: 14, vertical: 8),
             visualDensity: .standard,
-            border: InputBorder.none,
+            border: const OutlineInputBorder(
+              borderRadius: Style.dialogRadius,
+              borderSide: BorderSide.none,
+            ),
           ),
         ),
       ),

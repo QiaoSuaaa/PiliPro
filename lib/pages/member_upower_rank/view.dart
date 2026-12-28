@@ -4,6 +4,7 @@ import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/keep_alive_wrapper.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
+import 'package:PiliPlus/common/widgets/personal_tab_bar.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
@@ -90,6 +91,14 @@ class _UpowerRankPageState extends State<UpowerRankPage>
       return SimpleScaffold(
         appBar: AppBar(
           title: Text('$_name的充电排行榜${_count == null ? '' : '($_count)'}'),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(0.5),
+            child: Divider(
+              height: 0.5,
+              thickness: 0.5,
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
+            ),
+          ),
           actions: [
             TextButton(
               onPressed: () => Get.toNamed(
@@ -116,9 +125,8 @@ class _UpowerRankPageState extends State<UpowerRankPage>
                         builder: (context) {
                           return Column(
                             children: [
-                              TabBar(
-                                isScrollable: true,
-                                tabAlignment: TabAlignment.start,
+                              PersonalTabBar(
+                                controller: null,
                                 tabs: tabs
                                     .map(
                                       (e) => Tab(
@@ -143,6 +151,12 @@ class _UpowerRankPageState extends State<UpowerRankPage>
                                     } catch (_) {}
                                   }
                                 },
+                              ),
+                              Divider(
+                                height: 0.5,
+                                thickness: 0.5,
+                                color: theme.colorScheme.outlineVariant
+                                    .withValues(alpha: 0.45),
                               ),
                               Expanded(
                                 child: tabBarView(
@@ -173,17 +187,26 @@ class _UpowerRankPageState extends State<UpowerRankPage>
     }
   }
 
+  /// 构建充电排行榜列表，防止长昵称溢出并补充细分隔线。
   Widget _buildBody(
     ThemeData theme,
     LoadingState<List<UpowerRankInfo>?> loadingState,
   ) {
     late final width = MediaQuery.textScalerOf(context).scale(32);
+    final colorScheme = theme.colorScheme;
     return switch (loadingState) {
       Loading() => const SliverFillRemaining(child: m3eLoading),
       Success<List<UpowerRankInfo>?>(:final response) =>
         response != null && response.isNotEmpty
-            ? SliverList.builder(
+            ? SliverList.separated(
                 itemCount: response.length,
+                separatorBuilder: (context, index) => Divider(
+                  height: 0.5,
+                  thickness: 0.5,
+                  indent: 16,
+                  endIndent: 16,
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.35),
+                ),
                 itemBuilder: (context, index) {
                   if (index == response.length - 1) {
                     _controller.onLoadMore();
@@ -206,7 +229,7 @@ class _UpowerRankPageState extends State<UpowerRankPage>
                                 0 => const Color(0xFFfdad13),
                                 1 => const Color(0xFF8aace1),
                                 2 => const Color(0xFFdfa777),
-                                _ => theme.colorScheme.outline,
+                                _ => colorScheme.onSurfaceVariant,
                               },
                             ),
                           ),
@@ -221,9 +244,15 @@ class _UpowerRankPageState extends State<UpowerRankPage>
                             src: item.avatar,
                             type: ImageType.avatar,
                           ),
-                          Text(
-                            item.nickname!,
-                            style: const TextStyle(fontSize: 14),
+                          Flexible(
+                            child: Text(
+                              item.nickname!,
+                              maxLines: 1,
+                              overflow: .ellipsis,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontWeight: .w500,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -234,12 +263,15 @@ class _UpowerRankPageState extends State<UpowerRankPage>
                               text: item.day!.toString(),
                               style: const TextStyle(
                                 fontSize: 14,
-                                fontWeight: FontWeight.bold,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
-                            const TextSpan(
+                            TextSpan(
                               text: ' 天',
-                              style: TextStyle(fontSize: 13),
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: colorScheme.onSurfaceVariant,
+                              ),
                             ),
                           ],
                         ),

@@ -1,5 +1,6 @@
 import 'package:PiliPlus/common/skeleton/msg_feed_top.dart';
 import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
@@ -30,14 +31,25 @@ class AtMePage extends StatefulWidget {
 class _AtMePageState extends State<AtMePage> {
   final AtMeController _atMeController = Get.put(AtMeController());
 
+  /// 构建“@我的”通知页，补充顶栏细底边。
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return SimpleScaffold(
       appBar: AppBar(
         title: const Text('@我的'),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(0.5),
+          child: Divider(
+            height: 0.5,
+            thickness: 0.5,
+            color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ),
         actions: [
           IconButton(
+            tooltip: '消息设置',
             onPressed: () => Get.to(
               const WhisperSettingsPage(
                 imSettingType: IMSettingType.SETTING_TYPE_OLD_AT_ME,
@@ -45,11 +57,11 @@ class _AtMePageState extends State<AtMePage> {
             ),
             icon: Icon(
               size: 20,
-              Icons.settings,
-              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
+              Icons.settings_outlined,
+              color: colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
         ],
       ),
       body: refreshIndicator(
@@ -68,10 +80,12 @@ class _AtMePageState extends State<AtMePage> {
     );
   }
 
+  /// 构建 @我的 通知列表，统一缩进细分隔线、圆角封面与高对比副标题。
   Widget _buildBody(
     ThemeData theme,
     LoadingState<List<MsgAtItem>?> loadingState,
   ) {
+    final colorScheme = theme.colorScheme;
     switch (loadingState) {
       case Loading():
         return const SliverPrototypeExtentList(
@@ -85,9 +99,10 @@ class _AtMePageState extends State<AtMePage> {
         if (response != null && response.isNotEmpty) {
           final divider = Divider(
             indent: 72,
-            endIndent: 20,
-            height: 6,
-            color: Colors.grey.withValues(alpha: 0.1),
+            endIndent: 16,
+            height: 0.5,
+            thickness: 0.5,
+            color: colorScheme.outlineVariant.withValues(alpha: 0.35),
           );
           return SliverList.separated(
             itemCount: response.length,
@@ -117,8 +132,8 @@ class _AtMePageState extends State<AtMePage> {
                 leading: GestureDetector(
                   onTap: () => Get.toNamed('/member?mid=${item.user?.mid}'),
                   child: NetworkImgLayer(
-                    width: 45,
-                    height: 45,
+                    width: 44,
+                    height: 44,
                     type: ImageType.avatar,
                     src: item.user?.avatar,
                   ),
@@ -129,13 +144,14 @@ class _AtMePageState extends State<AtMePage> {
                       TextSpan(
                         text: "${item.user?.nickname}",
                         style: theme.textTheme.titleSmall!.copyWith(
-                          color: theme.colorScheme.primary,
+                          color: colorScheme.primary,
+                          fontWeight: .w600,
                         ),
                       ),
                       TextSpan(
                         text: " 在${item.item?.business}中@了我",
                         style: theme.textTheme.titleSmall!.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                          color: colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -151,28 +167,25 @@ class _AtMePageState extends State<AtMePage> {
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyMedium!.copyWith(
-                          color: theme.colorScheme.outline,
+                          color: colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
                     const SizedBox(height: 4),
                     Text(
                       DateFormatUtils.dateFormat(item.atTime),
-                      style: theme.textTheme.bodyMedium!.copyWith(
-                        fontSize: 13,
-                        color: theme.colorScheme.outline,
+                      style: theme.textTheme.bodySmall!.copyWith(
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
                 ),
                 trailing: item.item?.image?.isNotEmpty == true
                     ? NetworkImgLayer(
-                        width: 45,
-                        height: 45,
+                        width: 44,
+                        height: 44,
                         src: item.item?.image,
-                        borderRadius: const BorderRadius.all(
-                          Radius.circular(8),
-                        ),
+                        borderRadius: Style.mdRadius,
                       )
                     : null,
               );

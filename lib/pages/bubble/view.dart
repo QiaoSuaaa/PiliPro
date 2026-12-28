@@ -3,6 +3,7 @@ import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/keep_alive_wrapper.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
+import 'package:PiliPlus/common/widgets/personal_tab_bar.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
@@ -126,6 +127,7 @@ class _BubblePageState extends State<BubblePage>
         ),
       );
     }
+    final colorScheme = Theme.of(context).colorScheme;
     return SimpleScaffold(
       appBar: AppBar(
         title: Obx(() {
@@ -135,6 +137,14 @@ class _BubblePageState extends State<BubblePage>
           }
           return Text('$tribeName小站');
         }),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(0.5),
+          child: Divider(
+            height: 0.5,
+            thickness: 0.5,
+            color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ),
       ),
       body: ViewSafeArea.horizontal(
         child: Obx(() {
@@ -145,9 +155,7 @@ class _BubblePageState extends State<BubblePage>
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TabBar(
-                isScrollable: true,
-                tabAlignment: .start,
+              PersonalTabBar(
                 controller: _controller.tabController,
                 onTap: (index) {
                   if (!_controller.tabController!.indexIsChanging) {
@@ -155,6 +163,11 @@ class _BubblePageState extends State<BubblePage>
                   }
                 },
                 tabs: tabs.map((item) => Tab(text: item.name!)).toList(),
+              ),
+              Divider(
+                height: 0.5,
+                thickness: 0.5,
+                color: colorScheme.outlineVariant.withValues(alpha: 0.45),
               ),
               Expanded(
                 child: tabBarView(
@@ -209,7 +222,12 @@ class _BubblePageState extends State<BubblePage>
                       ? null
                       : Text(
                           item.meta!.timeText!,
-                          style: const TextStyle(fontSize: 13),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
+                          ),
                         ),
                 ),
               );

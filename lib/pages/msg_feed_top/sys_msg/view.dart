@@ -32,11 +32,22 @@ class _SysMsgPageState extends State<SysMsgPage> {
     r'#\{([^}]*)\}\{([^}]*)\}|https?:\/\/[^\s/\$.?#].[^\s]*|www\.[^\s/\$.?#].[^\s]*|【(.*?)】|（(\d+)）',
   );
 
+  /// 构建系统通知页，补充顶栏细底边。
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return SimpleScaffold(
-      appBar: AppBar(title: const Text('系统通知')),
+      appBar: AppBar(
+        title: const Text('系统通知'),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(0.5),
+          child: Divider(
+            height: 0.5,
+            thickness: 0.5,
+            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ),
+      ),
       body: refreshIndicator(
         onRefresh: _sysMsgController.onRefresh,
         child: CustomScrollView(
@@ -53,10 +64,12 @@ class _SysMsgPageState extends State<SysMsgPage> {
     );
   }
 
+  /// 构建系统通知列表，统一细分隔线、加粗标题与高对比时间。
   Widget _buildBody(
     ThemeData theme,
     LoadingState<List<MsgSysItem>?> loadingState,
   ) {
+    final colorScheme = theme.colorScheme;
     switch (loadingState) {
       case Loading():
         return const SliverSafeArea(
@@ -73,10 +86,11 @@ class _SysMsgPageState extends State<SysMsgPage> {
       case Success(:final response):
         if (response != null && response.isNotEmpty) {
           final divider = Divider(
-            indent: 72,
-            endIndent: 20,
-            height: 6,
-            color: Colors.grey.withValues(alpha: 0.1),
+            indent: 16,
+            endIndent: 16,
+            height: 0.5,
+            thickness: 0.5,
+            color: colorScheme.outlineVariant.withValues(alpha: 0.35),
           );
           return SliverList.separated(
             itemCount: response.length,
@@ -96,31 +110,30 @@ class _SysMsgPageState extends State<SysMsgPage> {
                 onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
                 title: Text(
                   "${item.title}",
-                  style: theme.textTheme.titleMedium,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: .w600,
+                  ),
                 ),
                 subtitle: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 6),
                     Text.rich(
                       _buildContent(theme, item.content ?? ''),
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: theme.colorScheme.onSurface.withValues(
-                          alpha: 0.85,
-                        ),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        height: 1.5,
+                        color: colorScheme.onSurface.withValues(alpha: 0.88),
                       ),
                     ),
-                    const SizedBox(height: 5),
+                    const SizedBox(height: 6),
                     Align(
                       alignment: Alignment.centerRight,
                       child: Text(
                         "${item.timeAt}",
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium!.copyWith(
-                          fontSize: 13,
-                          color: theme.colorScheme.outline,
+                        style: theme.textTheme.bodySmall!.copyWith(
+                          color: colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ),

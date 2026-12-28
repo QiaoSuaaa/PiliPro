@@ -25,10 +25,23 @@ class _PopularPreciousPageState extends State<PopularPreciousPage>
     with GridMixin, PlayAllBtnMixin {
   final _controller = Get.put(PopularPreciousController());
 
+  /// 构建入站必刷页，补充顶栏细底边。
   @override
   Widget build(BuildContext context) {
     return SimpleScaffold(
-      appBar: AppBar(title: const Text('入站必刷')),
+      appBar: AppBar(
+        title: const Text('入站必刷'),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(0.5),
+          child: Divider(
+            height: 0.5,
+            thickness: 0.5,
+            color: Theme.of(
+              context,
+            ).colorScheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ),
+      ),
       body: refreshIndicator(
         onRefresh: _controller.onRefresh,
         child: CustomScrollView(

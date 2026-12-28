@@ -7,13 +7,13 @@ class PersonalTabBar extends StatelessWidget {
     super.key,
     required this.controller,
     required this.tabs,
-    required this.onTap,
+    this.onTap,
     this.scrollable = true,
   });
 
   final TabController? controller;
   final List<Widget> tabs;
-  final ValueChanged<int> onTap;
+  final ValueChanged<int>? onTap;
   final bool scrollable;
 
   /// 短标签均分宽度，长列表和放大文字允许横向滚动。

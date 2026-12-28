@@ -1,6 +1,8 @@
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/keep_alive_wrapper.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
+import 'package:PiliPlus/common/widgets/personal_tab_bar.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
@@ -26,17 +28,20 @@ class _LiveDmBlockPageState extends State<LiveDmBlockPage> {
     tag: Utils.generateRandomString(8),
   );
 
+  /// 构建直播弹幕屏蔽页，采用统一胶囊标签栏与细分割线。
   @override
   Widget build(BuildContext context) {
-    Widget tabBar = TabBar(
+    final colorScheme = Theme.of(context).colorScheme;
+    final Widget tabBar = PersonalTabBar(
       controller: _controller.tabController,
+      scrollable: false,
       tabs: const [
         Tab(text: '关键词'),
         Tab(text: '用户'),
       ],
     );
 
-    Widget view = tabBarView(
+    final Widget view = tabBarView(
       hitTestBehavior: .translucent,
       controller: _controller.tabController,
       children: [
@@ -55,6 +60,11 @@ class _LiveDmBlockPageState extends State<LiveDmBlockPage> {
         child: Column(
           children: [
             tabBar,
+            Divider(
+              height: 0.5,
+              thickness: 0.5,
+              color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+            ),
             Expanded(child: view),
           ],
         ),
@@ -100,6 +110,7 @@ class _LiveDmBlockPageState extends State<LiveDmBlockPage> {
     );
   }
 
+  /// 弹出添加直播屏蔽词/用户对话框，统一圆角输入框样式。
   void _addShieldKeyword() {
     bool isKeyword = _controller.tabController.index == 0;
     String value = '';
@@ -110,7 +121,11 @@ class _LiveDmBlockPageState extends State<LiveDmBlockPage> {
         autofocus: true,
         initialValue: value,
         onChanged: (val) => value = val,
-        decoration: isKeyword ? null : const InputDecoration(hintText: 'UID'),
+        decoration: InputDecoration(
+          isDense: true,
+          hintText: isKeyword ? '输入屏蔽关键词' : 'UID',
+          border: const OutlineInputBorder(borderRadius: Style.mdRadius),
+        ),
         keyboardType: isKeyword ? null : TextInputType.number,
         inputFormatters: isKeyword
             ? null

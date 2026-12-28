@@ -43,11 +43,22 @@ class _FollowTagSortPageState extends State<FollowTagSortPage>
     }
   }
 
+  /// 构建关注分组排序页，补充顶栏细底边。
   @override
   Widget build(BuildContext context) {
     return SimpleScaffold(
       appBar: AppBar(
         title: const Text('关注分组排序'),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(0.5),
+          child: Divider(
+            height: 0.5,
+            thickness: 0.5,
+            color: Theme.of(
+              context,
+            ).colorScheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ),
         actions: _customTags.isNotEmpty
             ? [
                 TextButton(
@@ -100,23 +111,27 @@ class _FollowTagSortPageState extends State<FollowTagSortPage>
     );
   }
 
+  /// 构建单条分组排序项，为可排序项补充拖拽手柄提示。
   Widget _buildItem(
     MemberTagItemModel item, {
     bool enabled = true,
   }) {
     return ListTile(
-      textColor: enabled ? null : scheme.outline,
+      textColor: enabled ? null : scheme.onSurfaceVariant,
       key: ValueKey(item.tagid),
       leading: enabled
           ? const Icon(Icons.group_outlined)
           : Icon(
-              size: 23,
+              size: 22,
               Icons.lock_outline,
-              color: scheme.outline,
+              color: scheme.onSurfaceVariant,
             ),
       minLeadingWidth: 0,
       title: Text('${item.name} (${item.count})'),
       subtitle: item.tip?.isNotEmpty == true ? Text(item.tip!) : null,
+      trailing: enabled
+          ? Icon(Icons.drag_handle_rounded, color: scheme.onSurfaceVariant)
+          : null,
     );
   }
 }

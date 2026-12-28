@@ -74,10 +74,12 @@ class _FavPanelState extends State<FavPanel> {
                   final isFull =
                       BiliUtils.isFavFolderFull(item.attr, item.mediaCount) &&
                       !isChecked;
-                  TextStyle? textStyle;
-                  if (isFull) {
-                    textStyle = TextStyle(color: colorScheme.outline);
-                  }
+                  final textStyle = TextStyle(
+                    fontSize: 12.5,
+                    color: isFull
+                        ? colorScheme.outline
+                        : colorScheme.onSurfaceVariant,
+                  );
 
                   return ListTile(
                     onTap: isFull ? null : onTap,
@@ -134,16 +136,25 @@ class _FavPanelState extends State<FavPanel> {
     }
   }
 
+  /// 构建添加到收藏夹面板，统一细分隔线与主次操作按钮层次。
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
         AppBar(
           backgroundColor: Colors.transparent,
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(0.5),
+            child: Divider(
+              height: 0.5,
+              thickness: 0.5,
+              color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+            ),
+          ),
           leading: IconButton(
             tooltip: '关闭',
             onPressed: Get.back,
-            icon: const Icon(Icons.close_outlined),
+            icon: const Icon(Icons.close_rounded),
           ),
           title: const Text('添加到收藏夹'),
           actions: [
@@ -159,47 +170,46 @@ class _FavPanelState extends State<FavPanel> {
                   setState(() {});
                 }
               }),
-              icon: Icon(Icons.add, color: colorScheme.primary),
+              icon: Icon(Icons.add_rounded, color: colorScheme.primary),
               label: const Text('新建收藏夹'),
               style: const ButtonStyle(
                 visualDensity: .compact,
                 padding: WidgetStatePropertyAll(
-                  .symmetric(horizontal: 18, vertical: 14),
+                  .symmetric(horizontal: 14, vertical: 10),
                 ),
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 8),
           ],
         ),
         Expanded(child: _buildBody),
         Divider(
-          height: 1,
-          color: colorScheme.outline.withValues(alpha: 0.1),
+          height: 0.5,
+          thickness: 0.5,
+          color: colorScheme.outlineVariant.withValues(alpha: 0.45),
         ),
         ViewSafeArea.bottom(
-          minLeft: 20,
-          minRight: 20,
-          minTop: 12,
-          minBottom: 12,
+          minLeft: 16,
+          minRight: 16,
+          minTop: 10,
+          minBottom: 10,
           child: Row(
-            spacing: 25,
+            spacing: 12,
             mainAxisAlignment: .end,
             children: [
               FilledButton.tonal(
                 onPressed: Get.back,
                 style: FilledButton.styleFrom(
-                  visualDensity: .compact,
-                  foregroundColor: colorScheme.outline,
-                  backgroundColor: colorScheme.onInverseSurface,
+                  foregroundColor: colorScheme.onSurfaceVariant,
+                  backgroundColor: colorScheme.surfaceContainerHigh,
                 ),
                 child: const Text('取消'),
               ),
-              FilledButton.tonal(
+              FilledButton(
                 onPressed: () {
                   feedBack();
                   widget.ctr.actionFavVideo();
                 },
-                style: const ButtonStyle(visualDensity: .compact),
                 child: const Text('完成'),
               ),
             ],

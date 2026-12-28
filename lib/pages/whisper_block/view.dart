@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/assets.dart';
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
@@ -26,15 +27,25 @@ class WhisperBlockPage extends StatefulWidget {
 class _WhisperBlockPageState extends State<WhisperBlockPage> {
   final _controller = Get.put(WhisperBlockController());
 
+  /// 构建私信屏蔽词管理页与顶栏细底边。
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     return SimpleScaffold(
-      appBar: AppBar(title: const Text('消息屏蔽词')),
+      appBar: AppBar(
+        title: const Text('消息屏蔽词'),
+        shape: Border(
+          bottom: BorderSide(
+            width: 0.5,
+            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ),
+      ),
       body: Obx(() => _buildBody(theme, _controller.loadingState.value)),
     );
   }
 
+  /// 构建屏蔽词列表、空状态及底部主操作按钮。
   Widget _buildBody(
     ThemeData theme,
     LoadingState<List<KeywordBlockingItem>?> loadingState,
@@ -47,15 +58,18 @@ class _WhisperBlockPageState extends State<WhisperBlockPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
                     child: Row(
+                      spacing: 8,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          '点击屏蔽词即可删除',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: theme.colorScheme.outline,
+                        Flexible(
+                          child: Text(
+                            '点击屏蔽词即可删除',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
                           ),
                         ),
                         if (_controller.listLimit != null)
@@ -64,7 +78,7 @@ class _WhisperBlockPageState extends State<WhisperBlockPage> {
                               '${_controller.count.value}/${_controller.listLimit}',
                               style: TextStyle(
                                 fontSize: 13,
-                                color: theme.colorScheme.outline,
+                                color: theme.colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ),
@@ -99,7 +113,7 @@ class _WhisperBlockPageState extends State<WhisperBlockPage> {
                     minLeft: 25,
                     minRight: 25,
                     minBottom: 10,
-                    child: FilledButton.tonal(
+                    child: FilledButton(
                       onPressed: _onAdd,
                       child: const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -123,8 +137,14 @@ class _WhisperBlockPageState extends State<WhisperBlockPage> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const Text('添加后，将不再接受包含屏蔽词的消息'),
-                    FilledButton.tonal(
+                    Text(
+                      '添加后，将不再接受包含屏蔽词的消息',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    FilledButton(
                       onPressed: _onAdd,
                       style: FilledButton.styleFrom(
                         visualDensity: VisualDensity.compact,
@@ -147,6 +167,7 @@ class _WhisperBlockPageState extends State<WhisperBlockPage> {
     };
   }
 
+  /// 弹出底部添加消息屏蔽词面板，使用胶囊输入框与填充主按钮。
   void _onAdd() {
     String keyword = '';
     showModalBottomSheet(
@@ -168,11 +189,13 @@ class _WhisperBlockPageState extends State<WhisperBlockPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      '添加消息屏蔽词',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
+                    const Flexible(
+                      child: Text(
+                        '添加消息屏蔽词',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                     GestureDetector(
@@ -193,23 +216,26 @@ class _WhisperBlockPageState extends State<WhisperBlockPage> {
                     isDense: true,
                     hintText: '请输入',
                     visualDensity: .standard,
-                    hintStyle: const TextStyle(fontSize: 14),
+                    hintStyle: TextStyle(
+                      fontSize: 14,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                     contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
+                      horizontal: 14,
+                      vertical: 10,
                     ),
                     border: const OutlineInputBorder(
                       borderSide: BorderSide.none,
-                      borderRadius: BorderRadius.all(Radius.circular(25)),
+                      borderRadius: Style.dialogRadius,
                     ),
                     filled: true,
-                    fillColor: theme.colorScheme.onInverseSurface,
+                    fillColor: theme.colorScheme.surfaceContainerHigh,
                   ),
                   onChanged: (value) => keyword = value,
                   inputFormatters: [LengthLimitingTextInputFormatter(20)],
                 ),
                 const SizedBox(height: 12),
-                FilledButton.tonal(
+                FilledButton(
                   onPressed: () {
                     if (keyword.isNotEmpty) {
                       _controller.onAdd(keyword);

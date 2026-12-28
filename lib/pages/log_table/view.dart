@@ -18,10 +18,20 @@ class LogPage<T> extends StatefulWidget {
 class _LogPageState<T> extends State<LogPage<T>> {
   final _controller = Get.put<LogController<dynamic, T>>(Get.arguments);
 
+  /// 构建日志表格页并统一顶栏细底边。
   @override
   Widget build(BuildContext context) {
+    final colorScheme = ColorScheme.of(context);
     return SimpleScaffold(
-      appBar: AppBar(title: Text(_controller.title)),
+      appBar: AppBar(
+        title: Text(_controller.title),
+        shape: Border(
+          bottom: BorderSide(
+            width: 0.5,
+            color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ),
+      ),
       body: CustomScrollView(
         slivers: [
           ViewSliverSafeArea.horizontal(
@@ -35,6 +45,7 @@ class _LogPageState<T> extends State<LogPage<T>> {
     );
   }
 
+  /// 构建表头与日志数据行，采用柔和边框与层次表头底色。
   Widget _buildBody(LoadingState<List<T>?> loadingState) {
     return switch (loadingState) {
       Loading() => linearLoading,
@@ -43,16 +54,27 @@ class _LogPageState<T> extends State<LogPage<T>> {
             ? Builder(
                 builder: (context) {
                   final colorScheme = ColorScheme.of(context);
-                  final outline = colorScheme.outline.withValues(alpha: 0.1);
-                  final divider = Divider(height: 1, color: outline);
+                  final outline = colorScheme.outlineVariant.withValues(
+                    alpha: 0.4,
+                  );
+                  final divider = Divider(
+                    height: 0.5,
+                    thickness: 0.5,
+                    color: outline,
+                  );
                   final sliverDivider = SliverToBoxAdapter(child: divider);
-                  final dividerV = VerticalDivider(width: 1, color: outline);
+                  final dividerV = VerticalDivider(
+                    width: 0.5,
+                    thickness: 0.5,
+                    color: outline,
+                  );
                   return SliverMainAxisGroup(
                     slivers: [
+                      const SliverToBoxAdapter(child: SizedBox(height: 10)),
                       sliverDivider,
                       SliverToBoxAdapter(
                         child: ColoredBox(
-                          color: colorScheme.onInverseSurface,
+                          color: colorScheme.surfaceContainerHigh,
                           child: _item(
                             _controller.header,
                             dividerV,
@@ -80,19 +102,18 @@ class _LogPageState<T> extends State<LogPage<T>> {
     };
   }
 
+  /// 构建单行日志单元格并补充水平呼吸留白。
   Widget _item(T item, Widget divider, {bool isHeader = false}) {
     Widget text(int flex, String text) => Expanded(
       flex: flex,
       child: Padding(
-        padding: isHeader
-            ? const EdgeInsets.symmetric(vertical: 6)
-            : const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
         child: Center(
           child: Text(
             text,
             textAlign: TextAlign.center,
             style: isHeader
-                ? const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)
+                ? const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)
                 : const TextStyle(fontSize: 13),
           ),
         ),

@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/widgets/keep_alive_wrapper.dart';
+import 'package:PiliPlus/common/widgets/personal_tab_bar.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart'
     show tabBarScrollPhysics;
 import 'package:PiliPlus/common/widgets/selection_text.dart';
@@ -49,6 +50,7 @@ class _IntroDetailState extends State<PgcIntroPanel>
     super.dispose();
   }
 
+  /// 构建番剧详情与点评抽屉，采用统一胶囊标签栏与细分割线。
   @override
   Widget buildPage() {
     return Material(
@@ -58,12 +60,8 @@ class _IntroDetailState extends State<PgcIntroPanel>
           Row(
             children: [
               Expanded(
-                child: TabBar(
+                child: PersonalTabBar(
                   controller: _tabController,
-                  dividerHeight: 0,
-                  isScrollable: true,
-                  tabAlignment: TabAlignment.start,
-                  dividerColor: Colors.transparent,
                   tabs: const [
                     Tab(text: '详情'),
                     Tab(text: '点评'),
@@ -79,11 +77,16 @@ class _IntroDetailState extends State<PgcIntroPanel>
               ),
               IconButton(
                 tooltip: '关闭',
-                icon: const Icon(Icons.close, size: 20),
+                icon: const Icon(Icons.close_rounded, size: 20),
                 onPressed: Get.back,
               ),
-              const SizedBox(width: 2),
+              const SizedBox(width: 4),
             ],
+          ),
+          Divider(
+            height: 0.5,
+            thickness: 0.5,
+            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
           ),
           Expanded(
             child: enableSlide ? slideList() : buildList(),
@@ -109,12 +112,13 @@ class _IntroDetailState extends State<PgcIntroPanel>
     );
   }
 
+  /// 构建番剧详情信息页，改用 Wrap 排布元信息防止窄屏大字号溢出。
   Widget _buildInfo() {
-    final TextStyle smallTitle = TextStyle(
-      fontSize: 12,
-      color: theme.colorScheme.onSurface,
+    final TextStyle smallTitle = theme.textTheme.bodySmall!.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
     );
-    final TextStyle textStyle = TextStyle(
+    final TextStyle textStyle = theme.textTheme.bodyMedium!.copyWith(
+      height: 1.55,
       color: theme.colorScheme.onSurfaceVariant,
     );
     return CustomScrollView(
@@ -129,11 +133,12 @@ class _IntroDetailState extends State<PgcIntroPanel>
             children: [
               SelectionText(
                 widget.item.title!,
-                style: const TextStyle(fontSize: 16),
+                style: theme.textTheme.titleMedium?.copyWith(fontWeight: .w600),
               ),
-              const SizedBox(height: 4),
-              Row(
-                spacing: 6,
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 10,
+                runSpacing: 4,
                 children: [
                   StatWidget(
                     type: StatType.play,
@@ -145,9 +150,10 @@ class _IntroDetailState extends State<PgcIntroPanel>
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
-              Row(
-                spacing: 6,
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
                 children: [
                   if (widget.item.areas?.isNotEmpty ?? false)
                     Text(

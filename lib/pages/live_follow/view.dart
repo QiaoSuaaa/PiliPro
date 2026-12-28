@@ -23,6 +23,7 @@ class LiveFollowPage extends StatefulWidget {
 class _LiveFollowPageState extends State<LiveFollowPage> {
   final _controller = Get.put(LiveFollowController());
 
+  /// 构建关注直播列表页，补充顶栏细底边。
   @override
   Widget build(BuildContext context) {
     return SimpleScaffold(
@@ -32,6 +33,16 @@ class _LiveFollowPageState extends State<LiveFollowPage> {
             final count = _controller.count.value;
             return Text(count != null ? '$count人正在直播' : '关注直播');
           },
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(0.5),
+          child: Divider(
+            height: 0.5,
+            thickness: 0.5,
+            color: Theme.of(
+              context,
+            ).colorScheme.outlineVariant.withValues(alpha: 0.45),
+          ),
         ),
       ),
       body: refreshIndicator(

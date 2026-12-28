@@ -38,11 +38,19 @@ class _WhisperSecPageState extends State<WhisperSecPage> {
     );
   }
 
+  /// 构建二级私信会话列表页与顶栏细底边。
   @override
   Widget build(BuildContext context) {
+    final colorScheme = ColorScheme.of(context);
     return SimpleScaffold(
       appBar: AppBar(
         title: Text(widget.name),
+        shape: Border(
+          bottom: BorderSide(
+            width: 0.5,
+            color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ),
         actions: [
           Obx(() {
             final threeDotItems = _controller.threeDotItems.value;
@@ -79,7 +87,9 @@ class _WhisperSecPageState extends State<WhisperSecPage> {
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             ViewSliverSafeArea.bottom(
-              sliver: Obx(() => _buildBody(_controller.loadingState.value)),
+              sliver: Obx(
+                () => _buildBody(colorScheme, _controller.loadingState.value),
+              ),
             ),
           ],
         ),
@@ -87,7 +97,11 @@ class _WhisperSecPageState extends State<WhisperSecPage> {
     );
   }
 
-  Widget _buildBody(LoadingState<List<Session>?> loadingState) {
+  /// 构建二级会话列表与柔和缩进细分隔线。
+  Widget _buildBody(
+    ColorScheme colorScheme,
+    LoadingState<List<Session>?> loadingState,
+  ) {
     switch (loadingState) {
       case Loading():
         return const SliverPrototypeExtentList(
@@ -101,9 +115,10 @@ class _WhisperSecPageState extends State<WhisperSecPage> {
         if (response != null && response.isNotEmpty) {
           final divider = Divider(
             indent: 72,
-            endIndent: 20,
-            height: 0,
-            color: Colors.grey.withValues(alpha: 0.1),
+            endIndent: 16,
+            height: 0.5,
+            thickness: 0.5,
+            color: colorScheme.outlineVariant.withValues(alpha: 0.35),
           );
           return SliverList.separated(
             itemCount: response.length,

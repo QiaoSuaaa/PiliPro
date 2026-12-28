@@ -17,11 +17,22 @@ class SpaceSettingPage extends StatefulWidget {
 class _SpaceSettingPageState extends State<SpaceSettingPage> {
   final _controller = Get.put(SpaceSettingController());
 
+  /// 构建空间隐私设置页，补充顶栏细底边。
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return SimpleScaffold(
-      appBar: AppBar(title: const Text('空间设置')),
+      appBar: AppBar(
+        title: const Text('空间设置'),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(0.5),
+          child: Divider(
+            height: 0.5,
+            thickness: 0.5,
+            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ),
+      ),
       body: Obx(() => _buildBody(theme, _controller.loadingState.value)),
     );
   }
@@ -32,7 +43,9 @@ class _SpaceSettingPageState extends State<SpaceSettingPage> {
     super.dispose();
   }
 
+  /// 构建空间设置分组列表，统一细分隔线与柔和组间距。
   Widget _buildBody(ThemeData theme, LoadingState<Privacy?> loadingState) {
+    final colorScheme = theme.colorScheme;
     return switch (loadingState) {
       Loading() => const SizedBox.shrink(),
       Success<Privacy?>(:final response) =>
@@ -41,14 +54,18 @@ class _SpaceSettingPageState extends State<SpaceSettingPage> {
             : Builder(
                 builder: (context) {
                   final divider = Divider(
-                    height: 1,
-                    color: theme.colorScheme.outline.withValues(alpha: 0.1),
+                    height: 0.5,
+                    thickness: 0.5,
+                    indent: 16,
+                    endIndent: 16,
+                    color: colorScheme.outlineVariant.withValues(alpha: 0.35),
                   );
                   final dividerL = SliverToBoxAdapter(
-                    child: Divider(
-                      height: 12,
-                      thickness: 12,
-                      color: theme.colorScheme.outline.withValues(alpha: 0.1),
+                    child: SizedBox(
+                      height: 10,
+                      child: ColoredBox(
+                        color: colorScheme.surfaceContainerLow,
+                      ),
                     ),
                   );
                   return CustomScrollView(
@@ -90,6 +107,7 @@ class _SpaceSettingPageState extends State<SpaceSettingPage> {
     };
   }
 
+  /// 构建单条空间隐私开关项，统一开关缩放比例。
   Widget _item(SpaceSettingModel item) {
     return Builder(
       builder: (context) {
@@ -112,11 +130,11 @@ class _SpaceSettingPageState extends State<SpaceSettingPage> {
           onTap: onChanged,
           title: Text(
             item.name,
-            style: const TextStyle(fontSize: 14),
+            style: Theme.of(context).textTheme.bodyMedium,
           ),
           trailing: Transform.scale(
             alignment: Alignment.centerRight,
-            scale: 0.8,
+            scale: 0.85,
             child: Switch(
               value: item.boolVal,
               onChanged: onChanged,

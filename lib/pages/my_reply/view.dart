@@ -52,11 +52,19 @@ class _MyReplyState extends State<MyReply> with DynMixin {
       ..sort((a, b) => b.ctime.compareTo(a.ctime)); // rpid not aligned;
   }
 
+  /// 构建本地评论记录页与顶栏细底边。
   @override
   Widget build(BuildContext context) {
+    final colorScheme = ColorScheme.of(context);
     return SimpleScaffold(
       appBar: AppBar(
         title: const Text('我的评论'),
+        shape: Border(
+          bottom: BorderSide(
+            width: 0.5,
+            color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ),
         actions: [
           if (kDebugMode) ...[
             IconButton(

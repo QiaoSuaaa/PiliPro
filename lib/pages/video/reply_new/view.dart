@@ -157,62 +157,69 @@ class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
         ),
       ),
       Divider(
-        height: 1,
-        color: theme.dividerColor.withValues(alpha: 0.1),
+        height: 0.5,
+        thickness: 0.5,
+        color: theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
       ),
-      Container(
-        height: 52,
-        padding: const EdgeInsets.only(left: 12, right: 12),
-        child: Row(
-          children: [
-            emojiBtn,
-            if (widget.root == 0) ...[
-              const SizedBox(width: 8),
-              ToolbarIconButton(
-                tooltip: '图片',
-                selected: false,
-                icon: widget.canUploadPic
-                    ? const Icon(Icons.image, size: 22)
-                    : const Icon(Icons.image_not_supported, size: 22),
-                onPressed: widget.canUploadPic
-                    ? onPickImageThrottle
-                    : () => SmartDialog.showToast('当前评论区不支持发送图片'),
+      ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 52),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          child: Row(
+            spacing: 8,
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: .horizontal,
+                  child: Row(
+                    spacing: 6,
+                    children: [
+                      emojiBtn,
+                      if (widget.root == 0)
+                        ToolbarIconButton(
+                          tooltip: '图片',
+                          selected: false,
+                          icon: widget.canUploadPic
+                              ? const Icon(Icons.image, size: 22)
+                              : const Icon(Icons.image_not_supported, size: 22),
+                          onPressed: widget.canUploadPic
+                              ? onPickImageThrottle
+                              : () => SmartDialog.showToast('当前评论区不支持发送图片'),
+                        ),
+                      atBtn,
+                      latexBtn,
+                      moreBtn,
+                      Obx(
+                        () => ToolbarIconButton(
+                          tooltip: '转到动态',
+                          onPressed: _syncToDynamic.toggle,
+                          icon: const Icon(
+                            CustomIcons.repeat_rounded_rotate_90,
+                            size: 22,
+                          ),
+                          selected: _syncToDynamic.value,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Obx(
+                () => FilledButton(
+                  onPressed: enablePublish.value ? onPublishThrottle : null,
+                  style: FilledButton.styleFrom(
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 8,
+                    ),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  child: const Text('发送'),
+                ),
               ),
             ],
-            const SizedBox(width: 8),
-            atBtn,
-            const SizedBox(width: 8),
-            latexBtn,
-            const SizedBox(width: 8),
-            moreBtn,
-            const SizedBox(width: 8),
-            Obx(
-              () => ToolbarIconButton(
-                tooltip: '转到动态',
-                onPressed: _syncToDynamic.toggle,
-                icon: const Icon(
-                  CustomIcons.repeat_rounded_rotate_90,
-                  size: 22,
-                ),
-                selected: _syncToDynamic.value,
-              ),
-            ),
-            const Spacer(),
-            Obx(
-              () => FilledButton.tonal(
-                onPressed: enablePublish.value ? onPublishThrottle : null,
-                style: FilledButton.styleFrom(
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 10,
-                  ),
-                  visualDensity: VisualDensity.compact,
-                ),
-                child: const Text('发送'),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     ];

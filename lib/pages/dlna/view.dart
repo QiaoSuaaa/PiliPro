@@ -89,12 +89,19 @@ class _DLNAPageState extends State<DLNAPage> {
     super.dispose();
   }
 
+  /// 构建投屏设备选择页与顶栏细底边。
   @override
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
     return SimpleScaffold(
       appBar: AppBar(
         title: const Text('投屏'),
+        shape: Border(
+          bottom: BorderSide(
+            width: 0.5,
+            color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ),
         actions: [
           IconButton(
             tooltip: '搜索',
@@ -113,6 +120,7 @@ class _DLNAPageState extends State<DLNAPage> {
     );
   }
 
+  /// 构建投屏设备列表与状态反馈视图。
   Widget _buildBody(ColorScheme colorScheme) {
     if (!_isSearching && _deviceList.isEmpty) {
       if (_permissionStatus case final status? when !status.isGranted) {
@@ -132,8 +140,16 @@ class _DLNAPageState extends State<DLNAPage> {
     }
     if (_deviceList.isNotEmpty) {
       final keys = _deviceList.keys.toList();
-      return SliverList.builder(
+      final divider = Divider(
+        height: 0.5,
+        thickness: 0.5,
+        indent: 16,
+        endIndent: 16,
+        color: colorScheme.outlineVariant.withValues(alpha: 0.35),
+      );
+      return SliverList.separated(
         itemCount: keys.length,
+        separatorBuilder: (_, _) => divider,
         itemBuilder: (context, index) {
           final key = keys[index];
           final device = _deviceList[key]!;
@@ -141,9 +157,23 @@ class _DLNAPageState extends State<DLNAPage> {
           return ListTile(
             title: Text(
               device.info.friendlyName,
-              style: isCurr ? TextStyle(color: colorScheme.primary) : null,
+              style: isCurr
+                  ? TextStyle(
+                      color: colorScheme.primary,
+                      fontWeight: FontWeight.w600,
+                    )
+                  : null,
             ),
-            subtitle: Text(key),
+            subtitle: Text(
+              key,
+              style: TextStyle(
+                fontSize: 13,
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+            trailing: isCurr
+                ? Icon(Icons.check_rounded, color: colorScheme.primary)
+                : null,
             onTap: () async {
               if (isCurr) return;
               normalizeLegacyDlnaControlUrls(device);

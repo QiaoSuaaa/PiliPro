@@ -16,6 +16,7 @@ class ImSettingsItem extends StatelessWidget {
   final Future<bool> Function() onSet;
   final VoidCallback onRedirect;
 
+  /// 构建私信设置单项（开关、跳转摘要或单选组），优化次要字色与开关比例。
   @override
   Widget build(BuildContext context) {
     void rebuild() {
@@ -24,10 +25,11 @@ class ImSettingsItem extends StatelessWidget {
       }
     }
 
-    const titleStyle = TextStyle(fontSize: 14);
-    final colorScheme = ColorScheme.of(context);
-    final outline = colorScheme.outline;
-    final subtitleStyle = TextStyle(fontSize: 13, color: outline);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final titleStyle = theme.textTheme.bodyMedium;
+    final subColor = colorScheme.onSurfaceVariant;
+    final subtitleStyle = theme.textTheme.bodySmall?.copyWith(color: subColor);
 
     if (item.hasSwitch_1()) {
       Future<void> onChanged() async {
@@ -51,7 +53,7 @@ class ImSettingsItem extends StatelessWidget {
             : null,
         trailing: Transform.scale(
           alignment: Alignment.centerRight,
-          scale: 0.8,
+          scale: 0.85,
           child: Switch(
             value: item.switch_1.switchOn,
             onChanged: (value) => onChanged(),
@@ -94,21 +96,12 @@ class ImSettingsItem extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (selected != null)
-              Text(
-                selected.text,
-                style: TextStyle(fontSize: 13, color: outline),
-              )
+              Text(selected.text, style: subtitleStyle)
             else if (sw1tch != null)
-              Text(
-                sw1tch.title,
-                style: TextStyle(fontSize: 13, color: outline),
-              )
+              Text(sw1tch.title, style: subtitleStyle)
             else if (item.redirect.hasSelectedSummary())
-              Text(
-                item.redirect.selectedSummary,
-                style: TextStyle(fontSize: 13, color: outline),
-              ),
-            Icon(color: outline, Icons.keyboard_arrow_right),
+              Text(item.redirect.selectedSummary, style: subtitleStyle),
+            Icon(color: subColor, Icons.keyboard_arrow_right),
           ],
         ),
       );
@@ -117,9 +110,11 @@ class ImSettingsItem extends StatelessWidget {
     if (item.hasSelect()) {
       String? selected;
       late final divider = Divider(
-        height: 1,
+        height: 0.5,
+        thickness: 0.5,
         indent: 16,
-        color: outline.withValues(alpha: 0.1),
+        endIndent: 16,
+        color: colorScheme.outlineVariant.withValues(alpha: 0.35),
       );
       return Column(
         mainAxisSize: MainAxisSize.min,

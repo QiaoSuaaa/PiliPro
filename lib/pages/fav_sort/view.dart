@@ -55,11 +55,22 @@ class _FavSortPageState extends State<FavSortPage> with ReorderMixin {
     });
   }
 
+  /// 构建收藏夹内容排序页，补充顶栏细底边。
   @override
   Widget build(BuildContext context) {
     return SimpleScaffold(
       appBar: AppBar(
         title: Text('排序: ${_favDetailController.folderInfo.value.title}'),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(0.5),
+          child: Divider(
+            height: 0.5,
+            thickness: 0.5,
+            color: Theme.of(
+              context,
+            ).colorScheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () {

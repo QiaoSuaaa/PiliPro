@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/appbar/appbar.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
@@ -54,16 +55,24 @@ abstract class CommonSearchPageState<S extends StatefulWidget, R, T>
     );
   }
 
+  /// 构建带圆角胶囊输入框的通用站内搜索顶栏。
   PreferredSizeWidget _buildBar(bool multiSelect) {
+    final colors = Theme.of(context).colorScheme;
     final AppBar bar = AppBar(
+      shape: Border(
+        bottom: BorderSide(
+          color: colors.outlineVariant.withValues(alpha: 0.45),
+          width: 0.5,
+        ),
+      ),
       actions: [
         IconButton(
           tooltip: '搜索',
           onPressed: controller.onRefresh,
-          icon: const Icon(Icons.search_outlined, size: 22),
+          icon: const Icon(Icons.search_rounded, size: 22),
         ),
         ...?extraActions,
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
       ],
       title: TextField(
         autofocus: true,
@@ -73,11 +82,18 @@ abstract class CommonSearchPageState<S extends StatefulWidget, R, T>
         textAlignVertical: TextAlignVertical.center,
         decoration: InputDecoration(
           hintText: '搜索',
-          visualDensity: .standard,
-          border: InputBorder.none,
+          hintStyle: TextStyle(color: colors.onSurfaceVariant),
+          filled: true,
+          fillColor: colors.surfaceContainerHigh,
+          isDense: true,
+          contentPadding: const .symmetric(horizontal: 14, vertical: 8),
+          border: const OutlineInputBorder(
+            borderRadius: Style.dialogRadius,
+            borderSide: BorderSide.none,
+          ),
           suffixIcon: IconButton(
             tooltip: '清空',
-            icon: const Icon(Icons.clear, size: 22),
+            icon: const Icon(Icons.clear_rounded, size: 20),
             onPressed: () => controller
               ..loadingState.value = LoadingState.loading()
               ..onClear()

@@ -46,6 +46,7 @@ class _FansMedalPageState extends State<FansMedalPage> with MedalSettingMixin {
     colorScheme = .of(context);
   }
 
+  /// 构建粉丝勋章管理页与顶栏细底边。
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -54,13 +55,19 @@ class _FansMedalPageState extends State<FansMedalPage> with MedalSettingMixin {
           final count = _controller.count.value;
           return Text('粉丝勋章${count != null ? '($count)' : ''}');
         }),
+        shape: Border(
+          bottom: BorderSide(
+            width: 0.5,
+            color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ),
         actions: [
           IconButton(
             tooltip: '展示设置',
             onPressed: showMedalSettingDialog,
-            icon: const Icon(Icons.settings),
+            icon: const Icon(Icons.settings_outlined),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 8),
         ],
       ),
       body: refreshIndicator(
@@ -249,11 +256,12 @@ class _FansMedalPageState extends State<FansMedalPage> with MedalSettingMixin {
     return child;
   }
 
+  /// 构建粉丝勋章列表表头。
   Widget _header() {
     return DefaultTextStyle(
       style: TextStyle(fontSize: 13, color: colorScheme.onSurfaceVariant),
       child: const Padding(
-        padding: .fromLTRB(12, 0, 12, 10),
+        padding: .fromLTRB(12, 10, 12, 10),
         child: Row(
           children: [
             Expanded(
@@ -270,6 +278,7 @@ class _FansMedalPageState extends State<FansMedalPage> with MedalSettingMixin {
     );
   }
 
+  /// 弹出粉丝勋章删除确认须知弹窗，支持窄屏和大字号自动换行。
   void _onDel(FansMedalItem item, MedalWidget medalWidget) {
     bool checked = false;
     showDialog(
@@ -280,7 +289,9 @@ class _FansMedalPageState extends State<FansMedalPage> with MedalSettingMixin {
           fontSize: 13,
           color: colorScheme.onSurfaceVariant,
         );
-        final color = checked ? colorScheme.primary : colorScheme.outline;
+        final color = checked
+            ? colorScheme.primary
+            : colorScheme.onSurfaceVariant;
         return AlertDialog(
           title: const Text('删除粉丝勋章须知'),
           content: Column(
@@ -288,17 +299,31 @@ class _FansMedalPageState extends State<FansMedalPage> with MedalSettingMixin {
             mainAxisSize: .min,
             crossAxisAlignment: .start,
             children: [
-              Row(
+              Wrap(
+                spacing: 12,
+                runSpacing: 6,
+                crossAxisAlignment: .center,
                 children: [
-                  Text('粉丝勋章:  ', style: descStyle),
-                  medalWidget,
-                  const SizedBox(width: 12),
-                  Text('主播:  ', style: descStyle),
-                  Text(
-                    item.anchorInfo.nickName,
-                    style: const TextStyle(
-                      fontWeight: .bold,
-                    ),
+                  Row(
+                    mainAxisSize: .min,
+                    children: [
+                      Text('粉丝勋章:  ', style: descStyle),
+                      medalWidget,
+                    ],
+                  ),
+                  Row(
+                    mainAxisSize: .min,
+                    children: [
+                      Text('主播:  ', style: descStyle),
+                      Flexible(
+                        child: Text(
+                          item.anchorInfo.nickName,
+                          style: const TextStyle(
+                            fontWeight: .bold,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -330,7 +355,10 @@ class _FansMedalPageState extends State<FansMedalPage> with MedalSettingMixin {
           actions: [
             TextButton(
               onPressed: Get.back,
-              child: Text('取消', style: TextStyle(color: colorScheme.outline)),
+              child: Text(
+                '取消',
+                style: TextStyle(color: colorScheme.onSurfaceVariant),
+              ),
             ),
             TextButton(
               onPressed: checked

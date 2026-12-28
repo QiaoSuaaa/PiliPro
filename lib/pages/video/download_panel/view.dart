@@ -99,15 +99,17 @@ class _DownloadPanelState extends State<DownloadPanel> {
     super.dispose();
   }
 
+  /// 构建缓存下载面板主体，统一柔和细分割线样式。
   @override
   Widget build(BuildContext context) {
-    final dividerColor = colorScheme.outline.withValues(alpha: 0.2);
+    final dividerColor = colorScheme.outlineVariant.withValues(alpha: 0.45);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         _buildHeader(),
+        Divider(height: 0.5, thickness: 0.5, color: dividerColor),
         _buildBody(),
-        Divider(height: 1, color: dividerColor),
+        Divider(height: 0.5, thickness: 0.5, color: dividerColor),
         _buildFooter(dividerColor),
       ],
     );

@@ -29,11 +29,22 @@ class _LikeDetailPageState extends State<LikeDetailPage> {
     tag: Utils.generateRandomString(8),
   );
 
+  /// 构建点赞详情页，补充顶栏细底边。
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return SimpleScaffold(
-      appBar: AppBar(title: const Text('点赞详情')),
+      appBar: AppBar(
+        title: const Text('点赞详情'),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(0.5),
+          child: Divider(
+            height: 0.5,
+            thickness: 0.5,
+            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ),
+      ),
       body: refreshIndicator(
         onRefresh: _controller.onRefresh,
         child: CustomScrollView(
@@ -50,10 +61,12 @@ class _LikeDetailPageState extends State<LikeDetailPage> {
     );
   }
 
+  /// 构建点赞详情主体列表，统一缩进细分隔线。
   Widget _buildBody(
     ThemeData theme,
     LoadingState<List<MsgLikeDetailItem>?> loadingState,
   ) {
+    final colorScheme = theme.colorScheme;
     switch (loadingState) {
       case Loading():
         return const SliverPrototypeExtentList(
@@ -66,18 +79,20 @@ class _LikeDetailPageState extends State<LikeDetailPage> {
       case Success(:final response):
         final divider = Divider(
           indent: 72,
-          endIndent: 20,
-          height: 6,
-          color: Colors.grey.withValues(alpha: 0.1),
+          endIndent: 16,
+          height: 0.5,
+          thickness: 0.5,
+          color: colorScheme.outlineVariant.withValues(alpha: 0.35),
         );
         return SliverMainAxisGroup(
           slivers: [
             if (_controller.card != null) ...[
-              _buildCard(_controller.card!),
+              _buildCard(theme, _controller.card!),
               SliverToBoxAdapter(
                 child: Divider(
-                  height: 1,
-                  color: Colors.grey.withValues(alpha: 0.1),
+                  height: 0.5,
+                  thickness: 0.5,
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.45),
                 ),
               ),
             ],
@@ -101,25 +116,39 @@ class _LikeDetailPageState extends State<LikeDetailPage> {
     }
   }
 
-  Widget _buildCard(MsgLikeDetailCard card) {
+  /// 构建被赞内容摘要头部，突出原文标题层级。
+  Widget _buildCard(ThemeData theme, MsgLikeDetailCard card) {
     return SliverToBoxAdapter(
       child: ListTile(
+        tileColor: theme.colorScheme.surfaceContainerLow,
         onTap: () {
           if (_controller.uri != null) {
             PiliScheme.routePushFromUrl(_controller.uri!);
           }
         },
-        title: Text('${card.business}: ${card.title}'),
+        title: Text(
+          '${card.business}: ${card.title}',
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.titleSmall?.copyWith(fontWeight: .w600),
+        ),
+        trailing: Icon(
+          Icons.chevron_right_rounded,
+          size: 20,
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
       ),
     );
   }
 
+  /// 构建单条点赞用户记录，统一头像尺寸与次要时间字色。
   Widget _buildItem(ThemeData theme, MsgLikeDetailItem item) {
+    final colorScheme = theme.colorScheme;
     return ListTile(
       onTap: () => Get.toNamed('/member?mid=${item.user!.mid}'),
       leading: NetworkImgLayer(
-        width: 45,
-        height: 45,
+        width: 44,
+        height: 44,
         type: ImageType.avatar,
         src: item.user!.avatar,
       ),
@@ -130,14 +159,14 @@ class _LikeDetailPageState extends State<LikeDetailPage> {
               text: "${item.user!.nickname}",
               style: theme.textTheme.titleSmall!.copyWith(
                 height: 1.5,
-                color: theme.colorScheme.primary,
+                color: colorScheme.primary,
+                fontWeight: .w600,
               ),
             ),
             TextSpan(
               text: " 赞了我",
-              style: TextStyle(
-                fontSize: 13,
-                color: theme.colorScheme.onSurfaceVariant,
+              style: theme.textTheme.bodySmall!.copyWith(
+                color: colorScheme.onSurfaceVariant,
               ),
             ),
           ],
@@ -147,9 +176,8 @@ class _LikeDetailPageState extends State<LikeDetailPage> {
       ),
       subtitle: Text(
         DateFormatUtils.dateFormat(item.likeTime),
-        style: theme.textTheme.bodyMedium!.copyWith(
-          fontSize: 13,
-          color: theme.colorScheme.outline,
+        style: theme.textTheme.bodySmall!.copyWith(
+          color: colorScheme.onSurfaceVariant,
         ),
       ),
     );

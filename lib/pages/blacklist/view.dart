@@ -1,10 +1,12 @@
 import 'package:PiliPlus/common/skeleton/msg_feed_top.dart';
 import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/dialog/export_import.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
+import 'package:PiliPlus/common/widgets/personal_tab_bar.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart';
 import 'package:PiliPlus/common/widgets/sliver_wrap.dart';
@@ -61,15 +63,23 @@ class _BlackListPageState extends State<BlackListPage>
     super.dispose();
   }
 
+  /// 构建黑名单管理页，采用统一胶囊标签栏与细分割线。
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return SimpleScaffold(
       appBar: AppBar(title: const Text('黑名单管理')),
       body: Column(
         children: [
-          TabBar(
+          PersonalTabBar(
             controller: _tabController,
+            scrollable: false,
             tabs: _BlockType.values.map((e) => Tab(text: e.label)).toList(),
+          ),
+          Divider(
+            height: 0.5,
+            thickness: 0.5,
+            color: colorScheme.outlineVariant.withValues(alpha: 0.45),
           ),
           Expanded(
             child: tabBarView(
@@ -120,6 +130,7 @@ class _BlackListPageState extends State<BlackListPage>
     setState(() {});
   }
 
+  /// 弹出本地黑名单 UID 输入框，统一圆角边框样式。
   void _showAddMidDialog() {
     var text = '';
     showConfirmDialog(
@@ -137,7 +148,7 @@ class _BlackListPageState extends State<BlackListPage>
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
         decoration: const InputDecoration(
           labelText: 'UID',
-          border: OutlineInputBorder(),
+          border: OutlineInputBorder(borderRadius: Style.mdRadius),
         ),
       ),
       onConfirm: () => _onAddMid(text),
@@ -226,8 +237,13 @@ class _BlackListPageState extends State<BlackListPage>
     );
   }
 
+  /// 构建在线黑名单列表，使用细分隔线与高对比次要文案。
   Widget _buildBody(LoadingState<List<BlackListItem>?> loadingState) {
-    late final style = TextStyle(color: Theme.of(context).colorScheme.outline);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final style = theme.textTheme.bodySmall?.copyWith(
+      color: colorScheme.onSurfaceVariant,
+    );
     return switch (loadingState) {
       Loading() => const SliverPrototypeExtentList(
         prototypeItem: MsgFeedTopSkeleton(),
@@ -238,8 +254,15 @@ class _BlackListPageState extends State<BlackListPage>
       ),
       Success(:final response) =>
         response != null && response.isNotEmpty
-            ? SliverList.builder(
+            ? SliverList.separated(
                 itemCount: response.length,
+                separatorBuilder: (context, index) => Divider(
+                  height: 0.5,
+                  thickness: 0.5,
+                  indent: 72,
+                  endIndent: 16,
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.35),
+                ),
                 itemBuilder: (BuildContext context, int index) {
                   if (index == response.length - 1) {
                     _blackListController.onLoadMore();
@@ -249,8 +272,8 @@ class _BlackListPageState extends State<BlackListPage>
                     visualDensity: .standard,
                     onTap: () => Get.toNamed('/member?mid=${item.mid}'),
                     leading: NetworkImgLayer(
-                      width: 45,
-                      height: 45,
+                      width: 44,
+                      height: 44,
                       type: ImageType.avatar,
                       src: item.face,
                     ),
@@ -258,7 +281,9 @@ class _BlackListPageState extends State<BlackListPage>
                       item.uname!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 14),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: .w500,
+                      ),
                     ),
                     subtitle: Text(
                       '添加时间: ${DateFormatUtils.format(item.mtime, format: DateFormatUtils.longFormatDs)}',

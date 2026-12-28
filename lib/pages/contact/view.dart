@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/personal_tab_bar.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/pages/fan/view.dart';
@@ -38,13 +39,16 @@ class _ContactPageState extends State<ContactPage>
     Get.back(result: userModel);
   }
 
+  /// 构建通讯录页，接入统一胶囊标签栏与细分割线。
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return SimpleScaffold(
       appBar: AppBar(
         title: const Text('通讯录'),
         actions: [
           IconButton(
+            tooltip: '搜索',
             onPressed: () async {
               final UserModel? userModel = await Navigator.of(context).push(
                 GetPageRoute(
@@ -58,19 +62,25 @@ class _ContactPageState extends State<ContactPage>
                 Get.back(result: userModel);
               }
             },
-            icon: const Icon(Icons.search),
+            icon: const Icon(Icons.search_rounded),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 8),
         ],
       ),
       body: Column(
         children: [
-          TabBar(
+          PersonalTabBar(
             controller: _controller,
+            scrollable: false,
             tabs: const [
               Tab(text: '我的关注'),
               Tab(text: '我的粉丝'),
             ],
+          ),
+          Divider(
+            height: 0.5,
+            thickness: 0.5,
+            color: colorScheme.outlineVariant.withValues(alpha: 0.45),
           ),
           Expanded(
             child: tabBarView(

@@ -1,5 +1,6 @@
 import 'package:PiliPlus/common/widgets/hit_test.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
+import 'package:PiliPlus/common/widgets/personal_tab_bar.dart';
 import 'package:PiliPlus/models/common/member/contribute_type.dart';
 import 'package:PiliPlus/models_new/space/space/tab2.dart';
 import 'package:PiliPlus/pages/member_article/view.dart';
@@ -48,43 +49,18 @@ class _MemberContributeState extends State<MemberContribute>
     );
   }
 
+  /// 构建空间投稿多分类标签页，接入统一胶囊标签栏。
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final theme = Theme.of(context);
     return _controller.tabs != null
         ? Column(
             crossAxisAlignment: .stretch,
             children: [
               HitTestWidget(
-                child: TabBar(
-                  overlayColor: const WidgetStatePropertyAll(
-                    Colors.transparent,
-                  ),
-                  splashFactory: NoSplash.splashFactory,
-                  padding: const .symmetric(horizontal: 8),
-                  isScrollable: true,
-                  tabs: _controller.tabs!,
-                  tabAlignment: .start,
+                child: PersonalTabBar(
                   controller: _controller.tabController,
-                  dividerHeight: 0,
-                  indicatorWeight: 0,
-                  indicatorPadding: const .symmetric(
-                    horizontal: 3,
-                    vertical: 8,
-                  ),
-                  indicator: BoxDecoration(
-                    color: theme.colorScheme.secondaryContainer,
-                    borderRadius: const BorderRadius.all(Radius.circular(20)),
-                  ),
-                  indicatorSize: .tab,
-                  labelStyle:
-                      TabBarTheme.of(
-                        context,
-                      ).labelStyle?.copyWith(fontSize: 14) ??
-                      const TextStyle(fontSize: 14),
-                  labelColor: theme.colorScheme.onSecondaryContainer,
-                  unselectedLabelColor: theme.colorScheme.outline,
+                  tabs: _controller.tabs!,
                 ),
               ),
               Expanded(

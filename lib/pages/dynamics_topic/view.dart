@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/assets.dart';
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/button/style.dart';
 import 'package:PiliPlus/common/widgets/dynamic_sliver_app_bar/dynamic_sliver_app_bar.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
@@ -84,12 +85,16 @@ class _DynTopicPageState extends State<DynTopicPage>
                           return ToggleButtons(
                             fillColor: colorScheme.secondaryContainer,
                             selectedColor: colorScheme.onSecondaryContainer,
+                            borderColor: colorScheme.outlineVariant.withValues(
+                              alpha: 0.6,
+                            ),
+                            selectedBorderColor: colorScheme.secondaryContainer,
                             constraints: const BoxConstraints(
-                              minWidth: 54,
-                              minHeight: 24,
+                              minWidth: 56,
+                              minHeight: 30,
                             ),
                             tapTargetSize: .shrinkWrap,
-                            borderRadius: const .all(.circular(25)),
+                            borderRadius: Style.dialogRadius,
                             onPressed: (index) {
                               _controller.onSort(allSortBy[index].sortBy!);
                               context.refresh();
@@ -429,21 +434,36 @@ class _DynTopicPageState extends State<DynTopicPage>
     return Text(item.topicType ?? 'err');
   }
 
+  /// 构建话题折叠提示条，采用圆角浅底色卡片样式。
   Widget _buildFoldItem(FoldCardItem item) {
     return Padding(
-      padding: const .only(top: 12),
+      padding: const .fromLTRB(12, 12, 12, 0),
       child: Material(
-        color: colorScheme.outline.withValues(alpha: .05),
+        color: colorScheme.surfaceContainerLow,
+        borderRadius: Style.mdRadius,
+        clipBehavior: .antiAlias,
         child: InkWell(
           onTap: _controller.topicFold,
           child: Padding(
-            padding: const .symmetric(vertical: 10),
+            padding: const .symmetric(horizontal: 12, vertical: 10),
             child: Row(
               mainAxisSize: .min,
               mainAxisAlignment: .center,
               children: [
-                Text(item.foldDesc!),
-                const Icon(Icons.keyboard_arrow_right, size: 22),
+                Flexible(
+                  child: Text(
+                    item.foldDesc!,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ],
             ),
           ),

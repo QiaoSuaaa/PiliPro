@@ -1,5 +1,6 @@
 import 'package:PiliPlus/common/skeleton/msg_feed_top.dart';
 import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
@@ -32,14 +33,25 @@ class LikeMePage extends StatefulWidget {
 class _LikeMePageState extends State<LikeMePage> {
   final LikeMeController _likeMeController = Get.put(LikeMeController());
 
+  /// 构建“收到的赞”通知页，补充顶栏细底边。
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return SimpleScaffold(
       appBar: AppBar(
         title: const Text('收到的赞'),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(0.5),
+          child: Divider(
+            height: 0.5,
+            thickness: 0.5,
+            color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ),
         actions: [
           IconButton(
+            tooltip: '消息设置',
             onPressed: () => Get.to(
               const WhisperSettingsPage(
                 imSettingType: IMSettingType.SETTING_TYPE_OLD_RECEIVE_LIKE,
@@ -47,11 +59,11 @@ class _LikeMePageState extends State<LikeMePage> {
             ),
             icon: Icon(
               size: 20,
-              Icons.settings,
-              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
+              Icons.settings_outlined,
+              color: colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
         ],
       ),
       body: refreshIndicator(
@@ -70,6 +82,7 @@ class _LikeMePageState extends State<LikeMePage> {
     );
   }
 
+  /// 构建收到的赞列表主体，统一柔和缩进细分隔线。
   Widget _buildBody(ThemeData theme, LoadingState loadingState) {
     switch (loadingState) {
       case Loading():
@@ -83,9 +96,10 @@ class _LikeMePageState extends State<LikeMePage> {
       case Success(:final response):
         final divider = Divider(
           indent: 72,
-          endIndent: 20,
-          height: 6,
-          color: Colors.grey.withValues(alpha: 0.1),
+          endIndent: 16,
+          height: 0.5,
+          thickness: 0.5,
+          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.35),
         );
         return Builder(
           builder: (context) {
@@ -274,15 +288,13 @@ class _LikeMePageState extends State<LikeMePage> {
               style: theme.textTheme.titleSmall!.copyWith(
                 height: 1.5,
                 color: theme.colorScheme.primary,
+                fontWeight: .w600,
               ),
             ),
             if (item.counts! > 1)
               TextSpan(
                 text: ' 等${item.counts}人',
-                style: theme.textTheme.titleSmall!.copyWith(
-                  fontSize: 12,
-                  height: 1.5,
-                ),
+                style: theme.textTheme.bodySmall!.copyWith(height: 1.5),
               ),
             TextSpan(
               text: ' 赞了我的${item.item?.business}',
@@ -306,7 +318,7 @@ class _LikeMePageState extends State<LikeMePage> {
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodyMedium!.copyWith(
-                color: theme.colorScheme.outline,
+                color: theme.colorScheme.onSurfaceVariant,
                 height: 1.5,
               ),
             ),
@@ -314,9 +326,8 @@ class _LikeMePageState extends State<LikeMePage> {
           const SizedBox(height: 4),
           Text(
             DateFormatUtils.dateFormat(item.likeTime),
-            style: theme.textTheme.bodyMedium!.copyWith(
-              fontSize: 13,
-              color: theme.colorScheme.outline,
+            style: theme.textTheme.bodySmall!.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -326,17 +337,17 @@ class _LikeMePageState extends State<LikeMePage> {
         children: [
           if (item.item?.image?.isNotEmpty == true)
             NetworkImgLayer(
-              width: 45,
-              height: 45,
+              width: 44,
+              height: 44,
               src: item.item!.image,
-              borderRadius: const BorderRadius.all(Radius.circular(8)),
+              borderRadius: Style.mdRadius,
             ),
           if (item.noticeState == 1) ...[
             if (item.item?.image?.isNotEmpty == true) const SizedBox(width: 4),
             Icon(
               size: 18,
-              Icons.notifications_off,
-              color: theme.colorScheme.outline,
+              Icons.notifications_off_outlined,
+              color: theme.colorScheme.onSurfaceVariant,
             ),
           ],
         ],

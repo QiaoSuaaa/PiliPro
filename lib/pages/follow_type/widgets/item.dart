@@ -18,45 +18,51 @@ class FollowTypeItem extends StatelessWidget {
   final VoidCallback? onLongPress;
   final VoidCallback? onSecondaryTap;
 
+  /// 构建粉丝/关注用户列表项，改用最小高度避免系统大字号上下溢出并提升签名对比度。
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 66,
+    final theme = Theme.of(context);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 64),
       child: InkWell(
         onTap: onTap ?? () => Get.toNamed('/member?mid=${item.mid}'),
         onLongPress: onLongPress,
         onSecondaryTap: onSecondaryTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: 12,
+            horizontal: 14,
             vertical: 10,
           ),
           child: Row(
-            spacing: 10,
+            spacing: 12,
             children: [
               NetworkImgLayer(
-                width: 45,
-                height: 45,
+                width: 44,
+                height: 44,
                 type: ImageType.avatar,
                 src: item.face,
               ),
               Expanded(
                 child: Column(
+                  mainAxisSize: .min,
                   spacing: 3,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       item.uname!,
-                      style: const TextStyle(fontSize: 14),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: .w500,
+                      ),
                     ),
-                    if (item.sign case final sign?)
+                    if (item.sign case final sign? when sign.isNotEmpty)
                       Text(
                         sign,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: ColorScheme.of(context).outline,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
                   ],

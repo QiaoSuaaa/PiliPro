@@ -57,40 +57,48 @@ class _NoteListPageState extends State<NoteListPage>
     super.dispose();
   }
 
+  /// 构建视频笔记列表抽屉，使用自适应最小高度顶栏与柔和细底边。
   @override
   Widget buildPage() {
     return Material(
       child: MiniScaffold(
         body: Column(
           children: [
-            Container(
-              height: 45,
+            DecoratedBox(
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(
-                    color: theme.colorScheme.outline.withValues(alpha: 0.1),
+                    width: 0.5,
+                    color: theme.colorScheme.outlineVariant.withValues(
+                      alpha: 0.45,
+                    ),
                   ),
                 ),
               ),
-              child: Row(
-                children: [
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Obx(() {
-                      final count = _controller.count.value;
-                      return Text(
-                        '笔记${count == -1 ? '' : '($count)'}',
-                        style: const TextStyle(fontSize: 16),
-                      );
-                    }),
-                  ),
-                  IconButton(
-                    tooltip: '关闭',
-                    icon: const Icon(Icons.close, size: 20),
-                    onPressed: Get.back,
-                  ),
-                  const SizedBox(width: 2),
-                ],
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Row(
+                  children: [
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Obx(() {
+                        final count = _controller.count.value;
+                        return Text(
+                          '笔记${count == -1 ? '' : '($count)'}',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: .w600,
+                          ),
+                        );
+                      }),
+                    ),
+                    IconButton(
+                      tooltip: '关闭',
+                      icon: const Icon(Icons.close_rounded, size: 20),
+                      onPressed: Get.back,
+                    ),
+                    const SizedBox(width: 4),
+                  ],
+                ),
               ),
             ),
             Expanded(child: enableSlide ? slideList() : buildList()),
@@ -135,11 +143,11 @@ class _NoteListPageState extends State<NoteListPage>
         Expanded(child: child),
         DecoratedBox(
           decoration: BoxDecoration(
-            color: theme.hoverColor,
+            color: theme.colorScheme.surfaceContainerLow,
             border: Border(
               top: BorderSide(
                 width: 0.5,
-                color: theme.colorScheme.outline.withValues(alpha: 0.1),
+                color: theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
               ),
             ),
           ),
@@ -181,8 +189,11 @@ class _NoteListPageState extends State<NoteListPage>
       case Success(:final response):
         if (response != null && response.isNotEmpty) {
           final divider = Divider(
-            height: 1,
-            color: theme.colorScheme.outline.withValues(alpha: 0.1),
+            height: 0.5,
+            thickness: 0.5,
+            indent: 16,
+            endIndent: 16,
+            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.35),
           );
           return SliverList.separated(
             itemBuilder: (context, index) {
@@ -237,16 +248,21 @@ class _NoteListPageState extends State<NoteListPage>
                           Get.toNamed('/member?mid=${item.author!.mid}'),
                       child: Row(
                         children: [
-                          Text(
-                            item.author!.name!,
-                            style: TextStyle(
-                              color:
-                                  item.author?.vipInfo?.status != null &&
-                                      item.author!.vipInfo!.status > 0 &&
-                                      item.author!.vipInfo!.type == 2
-                                  ? theme.colorScheme.vipColor
-                                  : theme.colorScheme.outline,
-                              fontSize: 13,
+                          Flexible(
+                            child: Text(
+                              item.author!.name!,
+                              maxLines: 1,
+                              overflow: .ellipsis,
+                              style: TextStyle(
+                                color:
+                                    item.author?.vipInfo?.status != null &&
+                                        item.author!.vipInfo!.status > 0 &&
+                                        item.author!.vipInfo!.type == 2
+                                    ? theme.colorScheme.vipColor
+                                    : theme.colorScheme.onSurfaceVariant,
+                                fontSize: 13,
+                                fontWeight: .w500,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 6),
@@ -262,9 +278,8 @@ class _NoteListPageState extends State<NoteListPage>
                     if (item.pubtime != null)
                       Text(
                         item.pubtime!,
-                        style: TextStyle(
-                          color: theme.colorScheme.outline,
-                          fontSize: 12,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
                     if (item.summary != null) ...[

@@ -67,12 +67,12 @@ class _LocalIntroPanelState extends State<LocalIntroPanel> {
     );
   }
 
+  /// 构建离线缓存播放项，统一圆角封面与高对比作者信息。
   Widget _buildItem(
     bool isCurr,
     int index,
     BiliDownloadEntryInfo entry,
   ) {
-    final outline = colorScheme.outline;
     final cover = File(path.join(entry.entryDirPath, PathUtils.coverName));
     final cacheWidth = entry.pageData?.isCacheWidth ?? false;
     return Padding(
@@ -116,6 +116,7 @@ class _LocalIntroPanelState extends State<LocalIntroPanel> {
                             src: entry.cover,
                             width: 160,
                             height: 100,
+                            borderRadius: Style.mdRadius,
                           ),
                     PBadge(
                       text: DurationUtils.formatDuration(
@@ -141,9 +142,9 @@ class _LocalIntroPanelState extends State<LocalIntroPanel> {
                             textAlign: .start,
                             style: TextStyle(
                               height: 1.42,
-                              letterSpacing: 0.3,
+                              letterSpacing: 0.2,
                               color: isCurr ? colorScheme.primary : null,
-                              fontWeight: isCurr ? .bold : null,
+                              fontWeight: isCurr ? .w600 : null,
                             ),
                             maxLines: entry.ep != null ? 1 : 2,
                             overflow: .ellipsis,
@@ -174,13 +175,17 @@ class _LocalIntroPanelState extends State<LocalIntroPanel> {
                       if (entry.ownerName case final ownerName?)
                         Align(
                           alignment: .bottomLeft,
-                          child: Text(
-                            ownerName,
-                            maxLines: 1,
-                            style: TextStyle(
-                              fontSize: 12,
-                              height: 1,
-                              color: outline,
+                          child: Padding(
+                            padding: const .only(right: 28),
+                            child: Text(
+                              ownerName,
+                              maxLines: 1,
+                              overflow: .ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                height: 1,
+                                color: colorScheme.onSurfaceVariant,
+                              ),
                             ),
                           ),
                         ),

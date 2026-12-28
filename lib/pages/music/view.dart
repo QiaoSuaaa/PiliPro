@@ -66,7 +66,16 @@ class _MusicDetailPageState extends CommonDynPageState<MusicDetailPage> {
     );
   }
 
+  /// 构建音乐详情顶栏，补充细底边并对标题做窄屏溢出保护。
   PreferredSizeWidget _buildAppBar() => AppBar(
+    bottom: PreferredSize(
+      preferredSize: const Size.fromHeight(0.5),
+      child: Divider(
+        height: 0.5,
+        thickness: 0.5,
+        color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+      ),
+    ),
     title: Padding(
       padding: const EdgeInsets.only(right: 12),
       child: Obx(
@@ -87,7 +96,13 @@ class _MusicDetailPageState extends CommonDynPageState<MusicDetailPage> {
                       height: 36,
                       type: ImageType.avatar,
                     ),
-                    Text(response.musicTitle!),
+                    Flexible(
+                      child: Text(
+                        response.musicTitle!,
+                        maxLines: 1,
+                        overflow: .ellipsis,
+                      ),
+                    ),
                   ],
                 ),
               ),
