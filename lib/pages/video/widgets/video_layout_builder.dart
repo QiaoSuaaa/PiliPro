@@ -17,6 +17,7 @@
 
 // ignore_for_file: library_private_types_in_public_api,  invalid_use_of_protected_member
 
+import 'package:PiliPlus/models/common/video/vertical_video_layout.dart';
 import 'package:PiliPlus/pages/video/widgets/video_layout_constraints.dart';
 import 'package:flutter/rendering.dart'
     show
@@ -32,6 +33,7 @@ class VideoLayoutBuilder extends AbstractLayoutBuilder<VideoLayoutConstraints> {
     required this.theme,
     required this.isVertical,
     required this.horizontalScreen,
+    this.verticalVideoLayout = VerticalVideoLayout.centerThreeColumn,
     required this.padding,
     required this.builder,
   });
@@ -39,6 +41,7 @@ class VideoLayoutBuilder extends AbstractLayoutBuilder<VideoLayoutConstraints> {
   final int theme;
   final bool isVertical;
   final bool horizontalScreen;
+  final VerticalVideoLayout verticalVideoLayout;
   final EdgeInsets padding;
 
   @override
@@ -48,6 +51,7 @@ class VideoLayoutBuilder extends AbstractLayoutBuilder<VideoLayoutConstraints> {
   @override
   RenderObjectElement createElement() => _LayoutBuilderElement(this);
 
+  /// 创建视频布局构建渲染对象并传递竖屏布局偏好。
   @override
   _RenderVideoLayoutBuilder createRenderObject(BuildContext context) =>
       _RenderVideoLayoutBuilder(
@@ -55,8 +59,10 @@ class VideoLayoutBuilder extends AbstractLayoutBuilder<VideoLayoutConstraints> {
         padding: padding,
         isVertical: isVertical,
         horizontalScreen: horizontalScreen,
+        verticalVideoLayout: verticalVideoLayout,
       );
 
+  /// 同步更新主题、安全边距、竖屏标记及竖屏布局偏好。
   @override
   void updateRenderObject(
     BuildContext context,
@@ -65,7 +71,8 @@ class VideoLayoutBuilder extends AbstractLayoutBuilder<VideoLayoutConstraints> {
     renderObject
       ..theme = theme
       ..padding = padding
-      ..isVertical = isVertical;
+      ..isVertical = isVertical
+      ..verticalVideoLayout = verticalVideoLayout;
   }
 }
 
@@ -106,6 +113,7 @@ class _RenderVideoLayoutBuilder extends RenderBox
     required this._theme,
     required this._isVertical,
     required this._horizontalScreen,
+    required this._verticalVideoLayout,
     required this._padding,
   });
 
@@ -125,6 +133,13 @@ class _RenderVideoLayoutBuilder extends RenderBox
 
   final bool _horizontalScreen;
 
+  VerticalVideoLayout _verticalVideoLayout;
+  set verticalVideoLayout(VerticalVideoLayout value) {
+    if (_verticalVideoLayout == value) return;
+    _verticalVideoLayout = value;
+    markNeedsLayout();
+  }
+
   EdgeInsets _padding;
   set padding(EdgeInsets value) {
     if (_padding == value) return;
@@ -132,6 +147,7 @@ class _RenderVideoLayoutBuilder extends RenderBox
     markNeedsLayout();
   }
 
+  /// 计算当前窗口下的视频布局约束并驱动子组件重建。
   @override
   void performLayout() {
     final constraints = this.constraints;
@@ -143,6 +159,7 @@ class _RenderVideoLayoutBuilder extends RenderBox
         constraints,
         horizontalScreen: _horizontalScreen,
         isVertical: _isVertical,
+        verticalVideoLayout: _verticalVideoLayout,
       ),
       width: constraints.maxWidth,
       height: constraints.maxHeight,

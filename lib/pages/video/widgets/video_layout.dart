@@ -283,11 +283,20 @@ class _RenderVideoLayout extends RenderBox
           rightWidth = 0.0;
         } else {
           playerHeight = maxHeight - padding.bottom;
-          playerWidth =
+          final idealWidth =
               padding.left +
               (_layoutType == .SH
                   ? playerHeight * Style.aspectRatio16x9
                   : playerHeight / Style.aspectRatio16x9);
+          // 左侧全高竖屏模式下为右侧简介/评论面板保留至少 380dp 舒适宽度
+          if (_layoutType == .SV && maxWidth >= 640) {
+            playerWidth = math.min(
+              idealWidth,
+              maxWidth - 380.0 - padding.right,
+            );
+          } else {
+            playerWidth = idealWidth;
+          }
           rightWidth = maxWidth - playerWidth;
         }
         final player = this.player;

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/avatars.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
 import 'package:PiliPlus/http/loading_state.dart';
@@ -7,6 +8,7 @@ import 'package:PiliPlus/pages/dynamics/widgets/author_panel.dart';
 import 'package:PiliPlus/pages/dynamics/widgets/dyn_content.dart';
 import 'package:PiliPlus/pages/dynamics/widgets/interaction.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
+import 'package:PiliPlus/utils/global_data.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -123,6 +125,33 @@ class DynamicPanel extends StatelessWidget {
     );
     if (isSave || (isDetail && !isDetailPortraitW)) {
       return child;
+    }
+    // 宽屏单列模式下使用圆角独立卡片与细边框，消除居中单列浮在纯白背景中的割裂感
+    final isWideSingleColumn =
+        !isDetail &&
+        !GlobalData().dynamicsWaterfallFlow &&
+        MediaQuery.widthOf(context) > 680;
+    if (isWideSingleColumn) {
+      final colorScheme = theme.colorScheme;
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colorScheme.isDark
+                ? colorScheme.surfaceContainerLow
+                : colorScheme.surfaceContainerLowest,
+            borderRadius: Style.cardRadius,
+            border: Border.all(
+              width: 0.5,
+              color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+            ),
+          ),
+          child: ClipRRect(
+            borderRadius: Style.cardRadius,
+            child: child,
+          ),
+        ),
+      );
     }
     return DecoratedBox(
       decoration: BoxDecoration(

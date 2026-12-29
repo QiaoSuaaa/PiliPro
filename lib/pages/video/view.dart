@@ -18,6 +18,7 @@ import 'package:PiliPlus/common/widgets/simple_app_bar.dart';
 import 'package:PiliPlus/common/widgets/svg/play_icon.dart';
 import 'package:PiliPlus/models/common/episode_panel_type.dart';
 import 'package:PiliPlus/models/common/pgc_episode_type.dart';
+import 'package:PiliPlus/models/common/video/vertical_video_layout.dart';
 import 'package:PiliPlus/models_new/pgc/pgc_info_model/result.dart';
 import 'package:PiliPlus/models_new/video/video_stein_edgeinfo/choice.dart';
 import 'package:PiliPlus/models_new/video/video_tag/data.dart';
@@ -77,6 +78,7 @@ import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/theme_utils.dart';
 import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -129,6 +131,9 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
   bool get enableVerticalExpand =>
       videoDetailController.plPlayerController.enableVerticalExpand;
+
+  late final VerticalVideoLayout _verticalVideoLayout =
+      Pref.verticalVideoLayout;
 
   bool get pipNoDanmaku =>
       videoDetailController.plPlayerController.pipNoDanmaku;
@@ -977,20 +982,30 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     );
   }
 
+  /// 构建响应式视频页布局，横屏按用户竖屏布局偏好展示，小屏沿用竖屏扩大设置。
   Widget _builder() {
+    final isHorizontal = videoDetailController.horizontalScreen;
+    final enableVertical = isHorizontal
+        ? _verticalVideoLayout != .standard
+        : enableVerticalExpand;
     return VideoLayoutBuilder(
       padding: padding,
       theme: theme.hashCode,
-      isVertical:
-          enableVerticalExpand && videoDetailController.isVertical.value,
-      horizontalScreen: videoDetailController.horizontalScreen,
+      isVertical: enableVertical && videoDetailController.isVertical.value,
+      horizontalScreen: isHorizontal,
+      verticalVideoLayout: _verticalVideoLayout,
       builder: _layoutBuilder,
     );
   }
 
+  /// 构建视频详情页根节点，按需监听竖屏视频尺寸变化并切换布局。
   @override
   Widget build(BuildContext context) {
-    Widget child = enableVerticalExpand ? Obx(_builder) : _builder();
+    final watchVertical =
+        enableVerticalExpand ||
+        (videoDetailController.horizontalScreen &&
+            _verticalVideoLayout != .standard);
+    Widget child = watchVertical ? Obx(_builder) : _builder();
     if (videoDetailController.plPlayerController.keyboardControl) {
       child = PlayerFocus(
         plPlayerController: videoDetailController.plPlayerController,

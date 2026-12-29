@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:PiliPlus/common/skeleton/dynamic_card.dart';
 import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
 import 'package:PiliPlus/common/style.dart';
@@ -14,12 +16,13 @@ mixin DynMixin {
     maxCrossAxisExtent: Grid.smallCardWidth * 2,
   );
 
+  /// 包裹动态列表，单列模式在宽屏下放宽至至少 680dp 的舒适阅读宽度。
   Widget buildPage(Widget child) {
     if (GlobalData().dynamicsWaterfallFlow) {
       return child;
     }
     return CenteredSliverConstrainedCrossAxis(
-      maxExtent: Grid.smallCardWidth * 2,
+      maxExtent: math.max(Grid.smallCardWidth * 2, 680.0),
       sliver: child,
     );
   }

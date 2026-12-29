@@ -35,6 +35,7 @@ abstract final class SettingBoxKey {
       showImageViewProgress = 'showImageViewProgress';
 
   static const String enableVerticalExpand = 'enableVerticalExpand',
+      verticalVideoLayout = 'verticalVideoLayout',
       feedBackEnable = 'feedBackEnable',
       enableLongShowControl = 'enableLongShowControl',
       horizontalScreen = 'horizontalScreen',

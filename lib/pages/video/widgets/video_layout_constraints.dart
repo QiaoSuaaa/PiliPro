@@ -18,6 +18,7 @@
 // ignore_for_file: constant_identifier_names
 
 import 'package:PiliPlus/common/style.dart';
+import 'package:PiliPlus/models/common/video/vertical_video_layout.dart';
 import 'package:PiliPlus/plugin/pl_player/models/fullscreen_mode.dart'
     show kScreenRatio;
 import 'package:flutter/painting.dart' show EdgeInsets;
@@ -25,10 +26,13 @@ import 'package:flutter/rendering.dart' show BoxConstraints;
 
 enum VideoLayoutType { V, HLV, HLH, SH, HS, SV }
 
+/// 根据窗口约束、横屏开关与竖屏视频布局偏好计算当前视频页布局类型。
 VideoLayoutType defineVideoLayoutType(
   BoxConstraints constraints, {
   required bool horizontalScreen,
   required bool isVertical,
+  VerticalVideoLayout verticalVideoLayout =
+      VerticalVideoLayout.centerThreeColumn,
 }) {
   if (!horizontalScreen) return .V;
 
@@ -37,16 +41,19 @@ VideoLayoutType defineVideoLayoutType(
 
   final ratio = maxWidth / maxHeight;
   if (ratio >= kScreenRatio) {
-    return isVertical
-        ? .HLV
-        : ratio > 2.2
-        ? .SH
-        : .HLH;
+    if (isVertical) {
+      return switch (verticalVideoLayout) {
+        .leftFullHeight => .SV,
+        .centerThreeColumn => .HLV,
+        .standard => ratio > 2.2 ? .SH : .HLH,
+      };
+    }
+    return ratio > 2.2 ? .SH : .HLH;
   }
   if (maxWidth / Style.aspectRatio16x9 < 0.4 * maxHeight) {
     return .V;
   }
-  return isVertical ? .SV : .HS;
+  return isVertical && verticalVideoLayout != .standard ? .SV : .HS;
 }
 
 class VideoLayoutConstraints extends BoxConstraints {

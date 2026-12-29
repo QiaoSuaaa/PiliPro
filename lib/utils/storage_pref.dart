@@ -24,6 +24,7 @@ import 'package:PiliPlus/models/common/theme/theme_type.dart';
 import 'package:PiliPlus/models/common/video/base_quality.dart';
 import 'package:PiliPlus/models/common/video/cdn_type.dart';
 import 'package:PiliPlus/models/common/video/subtitle_pref_type.dart';
+import 'package:PiliPlus/models/common/video/vertical_video_layout.dart';
 import 'package:PiliPlus/models/common/video/video_decode_type.dart';
 import 'package:PiliPlus/models/user/danmaku_rule.dart';
 import 'package:PiliPlus/models/user/info.dart';
@@ -691,6 +692,22 @@ abstract final class Pref {
 
   static bool get enableVerticalExpand =>
       _setting.get(SettingBoxKey.enableVerticalExpand, defaultValue: false);
+
+  /// 获取横屏或桌面端播放竖屏视频时的布局模式。
+  static VerticalVideoLayout get verticalVideoLayout {
+    final int? index = _setting.get(SettingBoxKey.verticalVideoLayout);
+    if (index != null &&
+        index >= 0 &&
+        index < VerticalVideoLayout.values.length) {
+      return VerticalVideoLayout.values[index];
+    }
+    if (PlatformUtils.isDesktop) {
+      return VerticalVideoLayout.leftFullHeight;
+    }
+    return enableVerticalExpand
+        ? VerticalVideoLayout.centerThreeColumn
+        : VerticalVideoLayout.standard;
+  }
 
   static double get defaultTextScale =>
       _setting.get(SettingBoxKey.defaultTextScale, defaultValue: 1.0);

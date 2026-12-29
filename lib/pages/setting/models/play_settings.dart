@@ -6,6 +6,7 @@ import 'package:PiliPlus/models/common/audio_normalization.dart';
 import 'package:PiliPlus/models/common/super_chat_type.dart';
 import 'package:PiliPlus/models/common/super_resolution_type.dart';
 import 'package:PiliPlus/models/common/video/subtitle_pref_type.dart';
+import 'package:PiliPlus/models/common/video/vertical_video_layout.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
 import 'package:PiliPlus/pages/setting/pages/fullscreen_sc.dart';
 import 'package:PiliPlus/pages/setting/widgets/select_dialog.dart';
@@ -304,6 +305,17 @@ List<SettingsModel> get playSettings => [
     leading: Icon(Icons.expand_outlined),
     setKey: SettingBoxKey.enableVerticalExpand,
     defaultVal: false,
+  ),
+  PopupModel(
+    title: '横屏竖屏视频布局',
+    leading: const Icon(Icons.view_sidebar_outlined),
+    value: () => Pref.verticalVideoLayout,
+    items: VerticalVideoLayout.values,
+    onSelected: (value, setState) {
+      GStorage.setting
+          .put(SettingBoxKey.verticalVideoLayout, value.index)
+          .whenComplete(setState);
+    },
   ),
   const SwitchModel(
     title: '自动全屏',
