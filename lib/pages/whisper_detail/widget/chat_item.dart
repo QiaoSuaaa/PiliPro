@@ -18,6 +18,7 @@ import 'package:PiliPlus/pages/article/view.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
 import 'package:PiliPlus/utils/date_utils.dart';
 import 'package:PiliPlus/utils/duration_utils.dart';
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/id_utils.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
@@ -189,25 +190,29 @@ class ChatItem extends StatelessWidget {
         case MsgType.EN_MSG_TYPE_PIC || MsgType.EN_MSG_TYPE_CUSTOM_FACE:
           return msgTypePic_2(content);
         case MsgType.EN_MSG_TYPE_SHARE_V2:
-          return msgTypeShareV2_7(content, textColor);
+          return msgTypeShareV2_7(content, textColor, theme);
         case MsgType.EN_MSG_TYPE_VIDEO_CARD:
           return msgTypeVideoCard_11(theme, content, textColor);
         case MsgType.EN_MSG_TYPE_ARTICLE_CARD:
-          return msgTypeArticleCard_12(content, textColor);
+          return msgTypeArticleCard_12(theme, content, textColor);
         case MsgType.EN_MSG_TYPE_COMMON_SHARE_CARD:
-          return msgTypeCommonShareCard_14(content, textColor);
+          return msgTypeCommonShareCard_14(theme, content, textColor);
         default:
           if (item.msgType == 16) {
             return msgType_16(theme, content, textColor);
           }
-          return def(textColor);
+          return def(theme, textColor);
       }
     } catch (err) {
-      return def(textColor, err: err);
+      return def(theme, textColor, err: err);
     }
   }
 
-  Widget msgTypeCommonShareCard_14(dynamic content, Color textColor) {
+  Widget msgTypeCommonShareCard_14(
+    ThemeData theme,
+    dynamic content,
+    Color textColor,
+  ) {
     if (content['source'] == '直播') {
       return GestureDetector(
         behavior: .opaque,
@@ -233,7 +238,7 @@ class ChatItem extends StatelessWidget {
                 letterSpacing: 0.6,
                 height: 1.5,
                 color: textColor,
-                fontWeight: FontWeight.bold,
+                fontWeight: theme.bold,
               ),
             ),
             const SizedBox(height: 1),
@@ -250,11 +255,15 @@ class ChatItem extends StatelessWidget {
         ),
       );
     } else {
-      return def(textColor);
+      return def(theme, textColor);
     }
   }
 
-  Widget msgTypeArticleCard_12(dynamic content, Color textColor) {
+  Widget msgTypeArticleCard_12(
+    ThemeData theme,
+    dynamic content,
+    Color textColor,
+  ) {
     return GestureDetector(
       behavior: .opaque,
       onTap: () => ArticlePage.toArticlePage(
@@ -285,7 +294,7 @@ class ChatItem extends StatelessWidget {
                 letterSpacing: 0.6,
                 height: 1.5,
                 color: textColor,
-                fontWeight: FontWeight.bold,
+                fontWeight: theme.bold,
               ),
             ),
           if (content['summary'] case final String summary
@@ -327,7 +336,7 @@ class ChatItem extends StatelessWidget {
                 letterSpacing: 0.6,
                 height: 1.5,
                 color: textColor,
-                fontWeight: FontWeight.bold,
+                fontWeight: theme.bold,
               ),
             ),
             for (final i in content['sub_cards'])
@@ -381,7 +390,7 @@ class ChatItem extends StatelessWidget {
                               letterSpacing: 0.6,
                               height: 1.5,
                               color: textColor,
-                              fontWeight: FontWeight.bold,
+                              fontWeight: theme.bold,
                             ),
                           ),
                           Text(
@@ -490,7 +499,7 @@ class ChatItem extends StatelessWidget {
                     letterSpacing: 0.6,
                     height: 1.5,
                     color: textColor,
-                    fontWeight: .bold,
+                    fontWeight: theme.bold,
                   ),
                 ),
               ),
@@ -515,7 +524,7 @@ class ChatItem extends StatelessWidget {
     );
   }
 
-  Widget msgTypeShareV2_7(dynamic content, Color textColor) {
+  Widget msgTypeShareV2_7(dynamic content, Color textColor, ThemeData theme) {
     String? type;
     GestureTapCallback onTap;
     switch (content['source']) {
@@ -600,7 +609,7 @@ class ChatItem extends StatelessWidget {
               letterSpacing: 0.6,
               height: 1.5,
               color: textColor,
-              fontWeight: FontWeight.bold,
+              fontWeight: theme.bold,
             ),
           ),
           if (content['source'] == 6 &&
@@ -612,7 +621,7 @@ class ChatItem extends StatelessWidget {
                 letterSpacing: 0.6,
                 height: 1.5,
                 color: textColor,
-                fontWeight: FontWeight.bold,
+                fontWeight: theme.bold,
               ),
             ),
           ],
@@ -773,7 +782,7 @@ class ChatItem extends StatelessWidget {
             Text(
               content['title'],
               style: theme.textTheme.titleMedium!.copyWith(
-                fontWeight: FontWeight.bold,
+                fontWeight: theme.bold,
               ),
             ),
             Divider(color: theme.colorScheme.primary.withValues(alpha: 0.05)),
@@ -825,14 +834,14 @@ class ChatItem extends StatelessWidget {
     return SizedBox(width: 400.0, child: child);
   }
 
-  Widget def(Color textColor, {err}) {
+  Widget def(ThemeData theme, Color textColor, {err}) {
     return Text(
       '${item.content}${err != null ? '\n\ntype: ${msgTypeFromValue(item.msgType)}\nerr: $err' : ''}',
       style: TextStyle(
         letterSpacing: 0.6,
         height: 1.5,
         color: textColor,
-        fontWeight: FontWeight.bold,
+        fontWeight: theme.bold,
       ),
     );
   }

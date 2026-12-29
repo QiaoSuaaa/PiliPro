@@ -47,7 +47,8 @@ class DynTopicPage extends StatefulWidget {
 
 class _DynTopicPageState extends State<DynTopicPage>
     with DynMixin, SingleTickerProviderStateMixin, BaseFabMixin, FabMixin {
-  late ColorScheme colorScheme;
+  late ThemeData theme;
+  ColorScheme get colorScheme => theme.colorScheme;
   final DynTopicController _controller = Get.put(
     DynTopicController(),
     tag: Utils.generateRandomString(8),
@@ -56,7 +57,7 @@ class _DynTopicPageState extends State<DynTopicPage>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    colorScheme = ColorScheme.of(context);
+    theme = Theme.of(context);
   }
 
   @override
@@ -228,10 +229,7 @@ class _DynTopicPageState extends State<DynTopicPage>
                   ),
                   Text(
                     response.topicItem!.name,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: .bold,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: theme.bold),
                   ),
                   const SizedBox(height: 6),
                   SelectionText(
