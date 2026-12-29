@@ -124,7 +124,6 @@ class _ZonePageState extends State<ZonePage>
           itemBuilder: (context, index) => Card(
             color: cardColor,
             margin: EdgeInsets.zero,
-            clipBehavior: Clip.antiAlias,
             child: Padding(
               padding: const .symmetric(vertical: 5),
               child: items == null

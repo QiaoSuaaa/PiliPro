@@ -77,8 +77,6 @@ class VideoCardV extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = ColorScheme.of(context);
-
     /// 长按封面时沿用原有的保存菜单。
     void onLongPress() => imageSaveDialog(
       title: videoItem.title,
@@ -89,11 +87,6 @@ class VideoCardV extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         Card(
-          color:
-              CardTheme.of(context).color ??
-              (colors.brightness == .dark
-                  ? colors.surfaceContainer
-                  : colors.surface),
           child: InkWell(
             onTap: onPushDetail,
             onLongPress: onLongPress,
@@ -166,11 +159,7 @@ class VideoCardV extends StatelessWidget {
                 ),
               ),
             ),
-            FittedBox(
-              fit: .scaleDown,
-              alignment: .centerLeft,
-              child: videoStat(theme),
-            ),
+            videoStat(theme),
             Row(
               spacing: 2,
               children: [
@@ -235,10 +224,9 @@ class VideoCardV extends StatelessWidget {
   static final shortFormat = DateFormat('M-d');
   static final longFormat = DateFormat('yy-M-d');
 
-  /// 统计内容过宽时等比收紧，避免长日期挤掉播放量和弹幕数。
+  /// 排版视频统计信息，日期使用 Flexible 避免窄屏溢出且省去 FittedBox 二次测量。
   Widget videoStat(ThemeData theme) {
     return Row(
-      mainAxisSize: .min,
       children: [
         StatWidget(
           type: .play,
@@ -253,15 +241,18 @@ class VideoCardV extends StatelessWidget {
         ],
         if (videoItem is RcmdVideoItemModel) ...[
           const SizedBox(width: 8),
-          Text(
-            DateFormatUtils.dateFormat(
-              videoItem.pubdate,
-              short: shortFormat,
-              long: longFormat,
-            ),
-            maxLines: 1,
-            style: theme.textTheme.labelSmall!.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+          Flexible(
+            child: Text(
+              DateFormatUtils.dateFormat(
+                videoItem.pubdate,
+                short: shortFormat,
+                long: longFormat,
+              ),
+              maxLines: 1,
+              overflow: .ellipsis,
+              style: theme.textTheme.labelSmall!.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
         ],

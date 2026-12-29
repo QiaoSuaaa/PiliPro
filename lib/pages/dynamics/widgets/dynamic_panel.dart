@@ -62,9 +62,17 @@ class DynamicPanel extends StatelessWidget {
 
     void showMore() => _imageSaveDialog(context, authorWidget.morePanel);
 
+    // 宽屏单列模式下使用圆角独立卡片与细边框，避免整卡 ClipRRect 带来的滚动裁剪开销
+    final isWideSingleColumn =
+        !isSave &&
+        !isDetail &&
+        !GlobalData().dynamicsWaterfallFlow &&
+        MediaQuery.widthOf(context) > 680;
+
     final child = Material(
       type: MaterialType.transparency,
       child: InkWell(
+        borderRadius: isWideSingleColumn ? Style.cardRadius : null,
         onTap:
             isDetail &&
                 !const {
@@ -126,11 +134,6 @@ class DynamicPanel extends StatelessWidget {
     if (isSave || (isDetail && !isDetailPortraitW)) {
       return child;
     }
-    // 宽屏单列模式下使用圆角独立卡片与细边框，消除居中单列浮在纯白背景中的割裂感
-    final isWideSingleColumn =
-        !isDetail &&
-        !GlobalData().dynamicsWaterfallFlow &&
-        MediaQuery.widthOf(context) > 680;
     if (isWideSingleColumn) {
       final colorScheme = theme.colorScheme;
       return Padding(
@@ -146,10 +149,7 @@ class DynamicPanel extends StatelessWidget {
               color: colorScheme.outlineVariant.withValues(alpha: 0.45),
             ),
           ),
-          child: ClipRRect(
-            borderRadius: Style.cardRadius,
-            child: child,
-          ),
+          child: child,
         ),
       );
     }

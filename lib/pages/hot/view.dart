@@ -204,7 +204,6 @@ class _HotPageState extends State<HotPage> with AutomaticKeepAliveClientMixin {
             return Card(
               color: cardColor,
               margin: EdgeInsets.zero,
-              clipBehavior: Clip.antiAlias,
               child: Padding(
                 padding: const .symmetric(vertical: 5),
                 child: items == null

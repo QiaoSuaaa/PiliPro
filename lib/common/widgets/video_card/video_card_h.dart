@@ -191,22 +191,20 @@ class VideoCardH extends StatelessWidget {
             const SizedBox(height: 3),
             Padding(
               padding: .only(right: trailingSpace),
-              child: FittedBox(
-                fit: .scaleDown,
-                child: Row(
-                  mainAxisSize: .min,
-                  spacing: 8,
-                  children: [
-                    StatWidget(
-                      type: .play,
-                      value: videoItem.stat.view,
-                    ),
-                    StatWidget(
+              child: Row(
+                spacing: 8,
+                children: [
+                  StatWidget(
+                    type: .play,
+                    value: videoItem.stat.view,
+                  ),
+                  Flexible(
+                    child: StatWidget(
                       type: .danmaku,
                       value: videoItem.stat.danmu,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ],

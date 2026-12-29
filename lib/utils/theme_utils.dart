@@ -174,11 +174,21 @@ abstract final class ThemeUtils {
         shape: const RoundedRectangleBorder(borderRadius: Style.cardRadius),
         surfaceTintColor: Colors.transparent,
       ),
+      // 统一关闭卡片阴影以消除高频列表光栅化开销，浅色模式改用极细描边维持层次。
       cardTheme: CardThemeData(
-        elevation: isDark ? 0 : 1,
+        elevation: 0,
         margin: EdgeInsets.zero,
-        shape: const RoundedRectangleBorder(borderRadius: Style.cardRadius),
-        shadowColor: colorScheme.shadow.withValues(alpha: 0.12),
+        color: isDark ? colorScheme.surfaceContainer : colorScheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: Style.cardRadius,
+          side: isDark
+              ? BorderSide.none
+              : BorderSide(
+                  width: 0.5,
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.35),
+                ),
+        ),
+        shadowColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
       ),
       progressIndicatorTheme: isDark
