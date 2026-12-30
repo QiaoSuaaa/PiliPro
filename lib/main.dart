@@ -18,6 +18,7 @@ import 'package:PiliPlus/services/service_locator.dart';
 import 'package:PiliPlus/utils/cache_manager.dart';
 import 'package:PiliPlus/utils/date_utils.dart';
 import 'package:PiliPlus/utils/desktop/calc_window_position.dart';
+import 'package:PiliPlus/utils/desktop/window_controller.dart';
 import 'package:PiliPlus/utils/device_utils.dart';
 import 'package:PiliPlus/utils/extension/core_palettes_ext.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
@@ -48,7 +49,6 @@ import 'package:media_kit/media_kit.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:screen_brightness_platform_interface/screen_brightness_platform_interface.dart';
-import 'package:window_manager/window_manager.dart';
 
 WebViewEnvironment? webViewEnvironment;
 
@@ -207,7 +207,7 @@ void main() async {
   }
 
   if (PlatformUtils.isDesktop) {
-    final window = WindowManager.instance.getCurrent();
+    final window = WindowController.getMainWindow();
     if (window != null) {
       final showTitleBar = Pref.showWindowTitleBar;
       // macOS 隐藏标题栏时改用 contentUnderTitleBar，保持窗口可拖动
@@ -224,14 +224,14 @@ void main() async {
         ..isVisibleInTaskbar = true
         ..title = Constants.appName;
       if (useContentUnderTitleBar) window.setContentUnderTitleBar(true);
-      final shouldMaximize = Pref.isWindowMaximized;
+      if (Pref.isWindowMaximized) window.maximize();
       final binding = WidgetsBinding.instance;
 
-      /// 等首帧绘制完成后再显示并最大化窗口，并强制补绘一帧避免冷启动白屏。
+      /// 等首帧绘制完成后再显示并聚焦窗口，并强制补绘一帧避免冷启动白屏。
       void show([_]) {
-        window.show();
-        if (shouldMaximize) window.maximize();
-        window.focus();
+        window
+          ..show()
+          ..focus();
         binding.scheduleForcedFrame();
       }
 
