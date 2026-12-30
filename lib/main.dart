@@ -123,12 +123,21 @@ void main() async {
       if (Platform.isIOS) IOSPipHelper.init(),
     ]);
   } else if (Platform.isWindows) {
-    if (await WebViewEnvironment.getAvailableVersion() != null) {
-      webViewEnvironment = await WebViewEnvironment.create(
-        settings: WebViewEnvironmentSettings(
-          userDataFolder: path.join(appSupportDirPath, 'flutter_inappwebview'),
-        ),
-      );
+    try {
+      if (await WebViewEnvironment.getAvailableVersion() != null) {
+        webViewEnvironment = await WebViewEnvironment.create(
+          settings: WebViewEnvironmentSettings(
+            userDataFolder: path.join(
+              appSupportDirPath,
+              'flutter_inappwebview',
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('WebViewEnvironment init error: $e');
+      }
     }
   } else if (Platform.isMacOS || Platform.isLinux) {
     await setupServiceLocator();
@@ -215,15 +224,21 @@ void main() async {
         ..isVisibleInTaskbar = true
         ..title = Constants.appName;
       if (useContentUnderTitleBar) window.setContentUnderTitleBar(true);
-      if (Pref.isWindowMaximized) window.maximize();
-      void show([_]) => window
-        ..show()
-        ..focus();
-      switch (WidgetsBinding.instance.schedulerPhase) {
-        case .idle || .postFrameCallbacks:
-          WidgetsBinding.instance.scheduleFrameCallback(show);
-        case .transientCallbacks || .midFrameMicrotasks || .persistentCallbacks:
-          WidgetsBinding.instance.addPostFrameCallback(show);
+      final shouldMaximize = Pref.isWindowMaximized;
+      final binding = WidgetsBinding.instance;
+
+      /// 等首帧绘制完成后再显示并最大化窗口，并强制补绘一帧避免冷启动白屏。
+      void show([_]) {
+        window.show();
+        if (shouldMaximize) window.maximize();
+        window.focus();
+        binding.scheduleForcedFrame();
+      }
+
+      binding.addPostFrameCallback(show);
+      if (binding.schedulerPhase == .idle ||
+          binding.schedulerPhase == .postFrameCallbacks) {
+        binding.scheduleFrame();
       }
     }
   }
