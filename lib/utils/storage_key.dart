@@ -36,6 +36,8 @@ abstract final class SettingBoxKey {
 
   static const String enableVerticalExpand = 'enableVerticalExpand',
       verticalVideoLayout = 'verticalVideoLayout',
+      portraitVideoLayoutProfile = 'portraitVideoLayoutProfile',
+      landscapeVideoLayoutProfile = 'landscapeVideoLayoutProfile',
       feedBackEnable = 'feedBackEnable',
       enableLongShowControl = 'enableLongShowControl',
       horizontalScreen = 'horizontalScreen',

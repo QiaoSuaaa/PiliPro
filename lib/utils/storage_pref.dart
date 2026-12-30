@@ -26,6 +26,7 @@ import 'package:PiliPlus/models/common/video/cdn_type.dart';
 import 'package:PiliPlus/models/common/video/subtitle_pref_type.dart';
 import 'package:PiliPlus/models/common/video/vertical_video_layout.dart';
 import 'package:PiliPlus/models/common/video/video_decode_type.dart';
+import 'package:PiliPlus/models/common/video/video_layout_profile.dart';
 import 'package:PiliPlus/models/user/danmaku_rule.dart';
 import 'package:PiliPlus/models/user/info.dart';
 import 'package:PiliPlus/pages/setting/pages/fullscreen_sc.dart'
@@ -680,7 +681,10 @@ abstract final class Pref {
   static bool get enableVerticalExpand =>
       _setting.get(SettingBoxKey.enableVerticalExpand, defaultValue: false);
 
-  /// 获取横屏或桌面端播放竖屏视频时的布局模式。
+  /// 视频布局排版配置变更版本号，用于驱动正在播放的视频页实时重排。
+  static final RxInt videoLayoutRevision = 0.obs;
+
+  /// 获取横屏或桌面端播放竖屏视频时的布局模式（旧版兼容读取）。
   static VerticalVideoLayout get verticalVideoLayout {
     final int? index = _setting.get(SettingBoxKey.verticalVideoLayout);
     if (index != null &&
@@ -694,6 +698,75 @@ abstract final class Pref {
     return enableVerticalExpand
         ? VerticalVideoLayout.centerThreeColumn
         : VerticalVideoLayout.standard;
+  }
+
+  /// 获取竖屏视频的自定义布局与画面格式配置。
+  static VideoLayoutProfile get portraitVideoLayoutProfile {
+    final fallback = VideoLayoutProfile.defaultFor(
+      isVerticalVideo: true,
+      isDesktop: PlatformUtils.isDesktop,
+      legacyVerticalLayout: verticalVideoLayout,
+    );
+    final raw = _setting.get(SettingBoxKey.portraitVideoLayoutProfile);
+    if (raw is Map) {
+      return VideoLayoutProfile.fromMap(
+        raw,
+        fallback: fallback,
+        isVerticalVideo: true,
+      );
+    }
+    return fallback;
+  }
+
+  /// 获取横屏视频的自定义布局与画面格式配置。
+  static VideoLayoutProfile get landscapeVideoLayoutProfile {
+    final fallback = VideoLayoutProfile.defaultFor(
+      isVerticalVideo: false,
+      isDesktop: PlatformUtils.isDesktop,
+    );
+    final raw = _setting.get(SettingBoxKey.landscapeVideoLayoutProfile);
+    if (raw is Map) {
+      return VideoLayoutProfile.fromMap(
+        raw,
+        fallback: fallback,
+        isVerticalVideo: false,
+      );
+    }
+    return fallback;
+  }
+
+  /// 按当前视频是否为竖屏读取对应的布局排版配置。
+  static VideoLayoutProfile videoLayoutProfileFor({
+    required bool isVerticalVideo,
+  }) => isVerticalVideo
+      ? portraitVideoLayoutProfile
+      : landscapeVideoLayoutProfile;
+
+  /// 保存指定方向视频的布局排版配置并通知当前播放页立即生效。
+  static Future<void> saveVideoLayoutProfile(
+    VideoLayoutProfile profile, {
+    required bool isVerticalVideo,
+  }) async {
+    final key = isVerticalVideo
+        ? SettingBoxKey.portraitVideoLayoutProfile
+        : SettingBoxKey.landscapeVideoLayoutProfile;
+    await _setting.put(key, profile.toMap());
+    videoLayoutRevision.value++;
+  }
+
+  /// 重置指定方向视频的布局排版配置为系统默认值。
+  static Future<VideoLayoutProfile> resetVideoLayoutProfile({
+    required bool isVerticalVideo,
+  }) async {
+    final key = isVerticalVideo
+        ? SettingBoxKey.portraitVideoLayoutProfile
+        : SettingBoxKey.landscapeVideoLayoutProfile;
+    await _setting.delete(key);
+    if (isVerticalVideo) {
+      await _setting.delete(SettingBoxKey.verticalVideoLayout);
+    }
+    videoLayoutRevision.value++;
+    return videoLayoutProfileFor(isVerticalVideo: isVerticalVideo);
   }
 
   static double get defaultTextScale =>

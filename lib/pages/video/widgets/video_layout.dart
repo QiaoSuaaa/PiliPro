@@ -43,6 +43,8 @@ class VideoLayout
     required this.padding,
     required this.isPortrait,
     required this.isFullScreen,
+    this.playerWidthRatio,
+    this.mirrorHorizontal = false,
   });
 
   final VideoLayoutType layoutType;
@@ -56,6 +58,12 @@ class VideoLayout
   final bool isPortrait;
   final bool isFullScreen;
 
+  /// 用户自定义的播放器宽度占比（`null` 表示沿用默认自适应计算）。
+  final double? playerWidthRatio;
+
+  /// 是否左右镜像布局（播放器靠右、信息栏靠左）。
+  final bool mirrorHorizontal;
+
   @override
   Iterable<_VideoType> get slots => _VideoType.values;
 
@@ -67,6 +75,7 @@ class VideoLayout
     .intro => intro,
   };
 
+  /// 创建视频页渲染布局对象并同步自定义占比与镜像配置。
   @override
   _RenderVideoLayout createRenderObject(BuildContext context) {
     return _RenderVideoLayout(
@@ -74,9 +83,12 @@ class VideoLayout
       padding: padding,
       isPortrait: isPortrait,
       isFullScreen: isFullScreen,
+      playerWidthRatio: playerWidthRatio,
+      mirrorHorizontal: mirrorHorizontal,
     );
   }
 
+  /// 更新视频页渲染布局对象的配置属性。
   @override
   void updateRenderObject(
     BuildContext context,
@@ -86,7 +98,9 @@ class VideoLayout
       ..layoutType = layoutType
       ..padding = padding
       ..isPortrait = isPortrait
-      ..isFullScreen = isFullScreen;
+      ..isFullScreen = isFullScreen
+      ..playerWidthRatio = playerWidthRatio
+      ..mirrorHorizontal = mirrorHorizontal;
   }
 }
 
@@ -102,6 +116,8 @@ class _RenderVideoLayout extends RenderBox
     required this._padding,
     required this._isPortrait,
     required this._isFullScreen,
+    required this._playerWidthRatio,
+    required this._mirrorHorizontal,
   });
 
   VideoLayoutType _layoutType;
@@ -135,6 +151,20 @@ class _RenderVideoLayout extends RenderBox
     markNeedsLayout();
   }
 
+  double? _playerWidthRatio;
+  set playerWidthRatio(double? value) {
+    if (_playerWidthRatio == value) return;
+    _playerWidthRatio = value;
+    markNeedsLayout();
+  }
+
+  bool _mirrorHorizontal;
+  set mirrorHorizontal(bool value) {
+    if (_mirrorHorizontal == value) return;
+    _mirrorHorizontal = value;
+    markNeedsLayout();
+  }
+
   @override
   void performLayout() {
     final constraints = this.constraints;
@@ -162,7 +192,16 @@ class _RenderVideoLayout extends RenderBox
           bodyWidth = 0.0;
         } else {
           playerHeight = maxHeight - appBarSize.height - padding.bottom;
-          playerWidth = playerHeight / Style.aspectRatio16x9;
+          final customRatio = _playerWidthRatio;
+          if (customRatio != null && maxWidth >= 780) {
+            playerWidth = clampDouble(
+              maxWidth * customRatio,
+              260.0,
+              math.max(260.0, maxWidth - 520.0 - padding.horizontal),
+            );
+          } else {
+            playerWidth = playerHeight / Style.aspectRatio16x9;
+          }
           bodyWidth = math.max(
             0.0,
             (maxWidth - playerWidth - padding.horizontal) / 2,
@@ -196,52 +235,80 @@ class _RenderVideoLayout extends RenderBox
         }
 
       case .HLH:
-        double playerWidth, playerHeight, rightWidth;
+        double playerWidth, playerHeight, sideWidth;
         if (isFullScreen) {
           playerWidth = maxWidth;
           playerHeight = maxHeight;
-          rightWidth = 0.0;
+          sideWidth = 0.0;
         } else {
-          playerWidth =
-              clampDouble(maxHeight / maxWidth * 1.08, 0.5, 0.7) * maxWidth;
-          rightWidth = maxWidth - playerWidth;
-          if (maxWidth >= 720) {
-            rightWidth = clampDouble(rightWidth, 360, 425);
-            playerWidth = maxWidth - rightWidth;
+          final customRatio = _playerWidthRatio;
+          final playerPad = _mirrorHorizontal ? padding.right : padding.left;
+          final sidePad = _mirrorHorizontal ? padding.left : padding.right;
+          if (customRatio != null && maxWidth >= 680) {
+            playerWidth = clampDouble(
+              maxWidth * customRatio,
+              360.0,
+              math.max(360.0, maxWidth - 320.0 - sidePad),
+            );
+            sideWidth = maxWidth - playerWidth;
+          } else {
+            playerWidth =
+                clampDouble(maxHeight / maxWidth * 1.08, 0.5, 0.7) * maxWidth;
+            sideWidth = maxWidth - playerWidth;
+            if (maxWidth >= 720) {
+              sideWidth = clampDouble(sideWidth, 360, 425);
+              playerWidth = maxWidth - sideWidth;
+            }
           }
-          playerHeight = (playerWidth - padding.left) / Style.aspectRatio16x9;
+          final maxPlayerHeight = math.max(
+            0.0,
+            (maxHeight - appBarSize.height) * 0.78,
+          );
+          playerHeight = math.min(
+            (playerWidth - playerPad) / Style.aspectRatio16x9,
+            customRatio != null ? maxPlayerHeight : double.infinity,
+          );
         }
 
+        final playerPad = _mirrorHorizontal ? padding.right : padding.left;
+        final sidePad = _mirrorHorizontal ? padding.left : padding.right;
+        final playerActualWidth = isFullScreen
+            ? playerWidth
+            : math.max(0.0, playerWidth - playerPad);
+        final playerX = isFullScreen
+            ? 0.0
+            : (_mirrorHorizontal ? sideWidth : padding.left);
+
         final player = this.player;
-        final playerSize = Size(
-          isFullScreen ? playerWidth : playerWidth - padding.left,
-          playerHeight,
-        );
+        final playerSize = Size(playerActualWidth, playerHeight);
         player.layout(BoxConstraints.tight(playerSize));
-        setOffset(
-          player,
-          Offset(isFullScreen ? 0.0 : padding.left, appBarSize.height),
-        );
+        setOffset(player, Offset(playerX, appBarSize.height));
 
         if (!isFullScreen) {
           final intro = this.intro;
           if (intro != null) {
             final dy = appBarSize.height + playerHeight;
             final introSize = Size(
-              playerWidth - padding.left,
+              playerActualWidth,
               math.max(maxHeight - dy, 0.0),
             );
             intro.layout(BoxConstraints.tight(introSize));
-            setOffset(intro, Offset(padding.left, dy));
+            setOffset(intro, Offset(playerX, dy));
           }
 
           final body = this.body;
           final bodySize = Size(
-            rightWidth - padding.right,
+            math.max(0.0, sideWidth - sidePad),
             maxHeight - appBarSize.height,
           );
           body.layout(BoxConstraints.tight(bodySize));
-          setOffset(body, Offset(playerWidth, appBarSize.height));
+          setOffset(
+            body,
+            Offset(
+              _mirrorHorizontal ? padding.left : playerWidth,
+              appBarSize.height,
+            ),
+          );
         }
 
       case .HS:
@@ -276,48 +343,68 @@ class _RenderVideoLayout extends RenderBox
         }
 
       case .SH || .SV:
-        double playerWidth, playerHeight, rightWidth;
+        double playerWidth, playerHeight, sideWidth;
+        final playerPad = _mirrorHorizontal ? padding.right : padding.left;
+        final sidePad = _mirrorHorizontal ? padding.left : padding.right;
         if (isFullScreen) {
           playerWidth = maxWidth;
           playerHeight = maxHeight;
-          rightWidth = 0.0;
+          sideWidth = 0.0;
         } else {
           playerHeight = maxHeight - padding.bottom;
-          final idealWidth =
-              padding.left +
-              (_layoutType == .SH
-                  ? playerHeight * Style.aspectRatio16x9
-                  : playerHeight / Style.aspectRatio16x9);
-          // 左侧全高竖屏模式下为右侧简介/评论面板保留至少 380dp 舒适宽度
-          if (_layoutType == .SV && maxWidth >= 640) {
-            playerWidth = math.min(
-              idealWidth,
-              maxWidth - 380.0 - padding.right,
-            );
+          final customRatio = _playerWidthRatio;
+          if (customRatio != null) {
+            final targetWidth = maxWidth * customRatio;
+            if (maxWidth >= 640) {
+              // 自定义占比下为侧边信息栏保留至少 340dp，为播放器保留至少 260dp
+              final maxAllowed = math.max(260.0, maxWidth - 340.0 - sidePad);
+              playerWidth = clampDouble(targetWidth, 260.0, maxAllowed);
+            } else {
+              playerWidth = targetWidth;
+            }
           } else {
-            playerWidth = idealWidth;
+            final idealWidth =
+                playerPad +
+                (_layoutType == .SH
+                    ? playerHeight * Style.aspectRatio16x9
+                    : playerHeight / Style.aspectRatio16x9);
+            // 自动全高竖屏模式下为侧边简介/评论面板保留至少 380dp 舒适宽度
+            if (_layoutType == .SV && maxWidth >= 640) {
+              playerWidth = math.min(idealWidth, maxWidth - 380.0 - sidePad);
+            } else {
+              playerWidth = idealWidth;
+            }
           }
-          rightWidth = maxWidth - playerWidth;
+          sideWidth = maxWidth - playerWidth;
         }
         final player = this.player;
         final playerSize = Size(
-          isFullScreen ? playerWidth : playerWidth - padding.left,
+          isFullScreen ? playerWidth : math.max(0.0, playerWidth - playerPad),
           playerHeight,
         );
         player.layout(BoxConstraints.tight(playerSize));
         setOffset(
           player,
-          Offset(isFullScreen ? 0.0 : padding.left, appBarSize.height),
+          Offset(
+            isFullScreen ? 0.0 : (_mirrorHorizontal ? sideWidth : padding.left),
+            appBarSize.height,
+          ),
         );
 
         if (!isFullScreen) {
           final body = this.body;
           final bodySize = Size(
-            rightWidth - padding.right,
+            math.max(0.0, sideWidth - sidePad),
             maxHeight - appBarSize.height,
           );
           body.layout(BoxConstraints.tight(bodySize));
-          setOffset(body, Offset(playerWidth, appBarSize.height));
+          setOffset(
+            body,
+            Offset(
+              _mirrorHorizontal ? padding.left : playerWidth,
+              appBarSize.height,
+            ),
+          );
         }
     }
   }

@@ -33,6 +33,7 @@ import 'package:PiliPlus/pages/video/introduction/ugc/widgets/menu_row.dart';
 import 'package:PiliPlus/pages/video/widgets/header_layout.dart';
 import 'package:PiliPlus/pages/video/widgets/header_mixin.dart';
 import 'package:PiliPlus/pages/video/widgets/time_battery_mixin.dart';
+import 'package:PiliPlus/pages/video/widgets/video_layout_sheet.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/data_source.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_repeat.dart';
@@ -249,6 +250,23 @@ class HeaderControlState extends State<HeaderControl>
     }
   }
 
+  /// 打开自定义视频布局与排版面板，按当前视频方向实时预览并保存。
+  void showVideoLayoutSheet() {
+    showBottomSheet_(
+      (context, setState) {
+        return Padding(
+          padding: const EdgeInsets.all(12),
+          child: VideoLayoutSheet(
+            initialIsVertical: videoDetailCtr.isVertical.value,
+            currentVideoIsVertical: videoDetailCtr.isVertical.value,
+            plPlayerController: plPlayerController,
+            onClose: Get.back,
+          ),
+        );
+      },
+    );
+  }
+
   /// 设置面板
   void showSettingSheet() {
     showBottomSheet_(
@@ -264,6 +282,24 @@ class HeaderControlState extends State<HeaderControl>
             child: ListView(
               padding: const EdgeInsets.symmetric(vertical: 14),
               children: [
+                if (horizontalScreen)
+                  ListTile(
+                    dense: true,
+                    onTap: () {
+                      Get.back();
+                      showVideoLayoutSheet();
+                    },
+                    leading: const Icon(
+                      Icons.dashboard_customize_outlined,
+                      size: 20,
+                    ),
+                    title: const Text('视频布局与排版', style: titleStyle),
+                    subtitle: Text(
+                      '${videoDetailCtr.isVertical.value ? '竖屏' : '横屏'} · '
+                      '${Pref.videoLayoutProfileFor(isVerticalVideo: videoDetailCtr.isVertical.value).summaryLabel}',
+                      style: subTitleStyle,
+                    ),
+                  ),
                 ListTile(
                   dense: true,
                   onTap: () {

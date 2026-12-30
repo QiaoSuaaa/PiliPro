@@ -19,6 +19,7 @@
 
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/models/common/video/vertical_video_layout.dart';
+import 'package:PiliPlus/models/common/video/video_layout_profile.dart';
 import 'package:PiliPlus/plugin/pl_player/models/fullscreen_mode.dart'
     show kScreenRatio;
 import 'package:flutter/painting.dart' show EdgeInsets;
@@ -26,13 +27,14 @@ import 'package:flutter/rendering.dart' show BoxConstraints;
 
 enum VideoLayoutType { V, HLV, HLH, SH, HS, SV }
 
-/// 根据窗口约束、横屏开关与竖屏视频布局偏好计算当前视频页布局类型。
+/// 根据窗口约束、横屏开关与视频排版配置计算当前视频页布局类型。
 VideoLayoutType defineVideoLayoutType(
   BoxConstraints constraints, {
   required bool horizontalScreen,
   required bool isVertical,
   VerticalVideoLayout verticalVideoLayout =
       VerticalVideoLayout.centerThreeColumn,
+  VideoLayoutProfile? layoutProfile,
 }) {
   if (!horizontalScreen) return .V;
 
@@ -41,6 +43,14 @@ VideoLayoutType defineVideoLayoutType(
 
   final ratio = maxWidth / maxHeight;
   if (ratio >= kScreenRatio) {
+    if (layoutProfile != null) {
+      return switch (layoutProfile.style) {
+        .leftFullHeight || .rightFullHeight => isVertical ? .SV : .SH,
+        .centerThreeColumn => .HLV,
+        .leftSplit || .rightSplit =>
+          (ratio > 2.2 && layoutProfile.widthRatio == null) ? .SH : .HLH,
+      };
+    }
     if (isVertical) {
       return switch (verticalVideoLayout) {
         .leftFullHeight => .SV,
@@ -52,6 +62,14 @@ VideoLayoutType defineVideoLayoutType(
   }
   if (maxWidth / Style.aspectRatio16x9 < 0.4 * maxHeight) {
     return .V;
+  }
+  if (layoutProfile != null) {
+    if (isVertical &&
+        (layoutProfile.style.isFullHeightSide ||
+            layoutProfile.style == .centerThreeColumn)) {
+      return .SV;
+    }
+    return .HS;
   }
   return isVertical && verticalVideoLayout != .standard ? .SV : .HS;
 }
@@ -66,6 +84,8 @@ class VideoLayoutConstraints extends BoxConstraints {
     required this.isVertical,
     required this.padding,
     required this.layoutType,
+    this.playerWidthRatio,
+    this.mirrorHorizontal = false,
   });
 
   VideoLayoutConstraints.tight(
@@ -74,6 +94,8 @@ class VideoLayoutConstraints extends BoxConstraints {
     required this.isVertical,
     required this.padding,
     required this.layoutType,
+    this.playerWidthRatio,
+    this.mirrorHorizontal = false,
   }) : super.tight();
 
   const VideoLayoutConstraints.tightFor({
@@ -83,6 +105,8 @@ class VideoLayoutConstraints extends BoxConstraints {
     required this.isVertical,
     required this.padding,
     required this.layoutType,
+    this.playerWidthRatio,
+    this.mirrorHorizontal = false,
   }) : super.tightFor();
 
   const VideoLayoutConstraints.tightForFinite({
@@ -92,6 +116,8 @@ class VideoLayoutConstraints extends BoxConstraints {
     required this.isVertical,
     required this.padding,
     required this.layoutType,
+    this.playerWidthRatio,
+    this.mirrorHorizontal = false,
   }) : super.tightForFinite();
 
   VideoLayoutConstraints.loose(
@@ -100,6 +126,8 @@ class VideoLayoutConstraints extends BoxConstraints {
     required this.isVertical,
     required this.padding,
     required this.layoutType,
+    this.playerWidthRatio,
+    this.mirrorHorizontal = false,
   }) : super.loose();
 
   const VideoLayoutConstraints.expand({
@@ -109,6 +137,8 @@ class VideoLayoutConstraints extends BoxConstraints {
     required this.isVertical,
     required this.padding,
     required this.layoutType,
+    this.playerWidthRatio,
+    this.mirrorHorizontal = false,
   }) : super.expand();
 
   VideoLayoutConstraints.fromViewConstraints(
@@ -117,12 +147,20 @@ class VideoLayoutConstraints extends BoxConstraints {
     required this.isVertical,
     required this.padding,
     required this.layoutType,
+    this.playerWidthRatio,
+    this.mirrorHorizontal = false,
   }) : super.fromViewConstraints();
 
   final int theme;
   final bool isVertical;
   final EdgeInsets padding;
   final VideoLayoutType layoutType;
+
+  /// 用户自定义的播放器宽度占比（`null` 表示自动）。
+  final double? playerWidthRatio;
+
+  /// 是否将播放器与信息栏左右镜像（播放器靠右）。
+  final bool mirrorHorizontal;
 
   @override
   bool operator ==(Object other) {
@@ -137,6 +175,8 @@ class VideoLayoutConstraints extends BoxConstraints {
         other.layoutType == layoutType &&
         other.isVertical == isVertical &&
         other.padding == padding &&
+        other.playerWidthRatio == playerWidthRatio &&
+        other.mirrorHorizontal == mirrorHorizontal &&
         other.minWidth == minWidth &&
         other.maxWidth == maxWidth &&
         other.minHeight == minHeight &&
@@ -149,6 +189,8 @@ class VideoLayoutConstraints extends BoxConstraints {
     layoutType,
     isVertical,
     padding,
+    playerWidthRatio,
+    mirrorHorizontal,
     minWidth,
     maxWidth,
     minHeight,
@@ -157,6 +199,6 @@ class VideoLayoutConstraints extends BoxConstraints {
 
   @override
   String toString() {
-    return 'VideoLayoutConstraints(theme=$theme, layoutType=$layoutType, isVertical=$isVertical, padding=$padding), ${super.toString()}';
+    return 'VideoLayoutConstraints(theme=$theme, layoutType=$layoutType, isVertical=$isVertical, padding=$padding, playerWidthRatio=$playerWidthRatio, mirrorHorizontal=$mirrorHorizontal), ${super.toString()}';
   }
 }

@@ -1313,10 +1313,33 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     video.put(VideoBoxKey.cacheVideoFit, value.index);
   }
 
-  /// 读取fit
+  /// 读取并应用当前视频的画面填充模式，横屏模式下优先遵循按方向保存的排版格式。
   var _prefFit = VideoFitType.values[Pref.cacheVideoFit];
   void _initVideoFit() {
+    if (Pref.horizontalScreen) {
+      final profileFit = Pref.videoLayoutProfileFor(
+        isVerticalVideo: _isVertical,
+      ).videoFit;
+      if (profileFit != null) {
+        videoFit.value = profileFit;
+        return;
+      }
+    }
     if (_prefFit == .fill && _isVertical) {
+      videoFit.value = .contain;
+    } else {
+      videoFit.value = _prefFit;
+    }
+  }
+
+  /// 根据排版面板中选择的画面填充格式实时更新当前播放器显示模式。
+  void applyLayoutVideoFit(
+    VideoFitType? fit, {
+    required bool isVerticalVideo,
+  }) {
+    if (fit != null) {
+      videoFit.value = fit;
+    } else if (_prefFit == .fill && isVerticalVideo) {
       videoFit.value = .contain;
     } else {
       videoFit.value = _prefFit;

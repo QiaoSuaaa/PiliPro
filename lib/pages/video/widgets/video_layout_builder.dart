@@ -18,6 +18,7 @@
 // ignore_for_file: library_private_types_in_public_api,  invalid_use_of_protected_member
 
 import 'package:PiliPlus/models/common/video/vertical_video_layout.dart';
+import 'package:PiliPlus/models/common/video/video_layout_profile.dart';
 import 'package:PiliPlus/pages/video/widgets/video_layout_constraints.dart';
 import 'package:flutter/rendering.dart'
     show
@@ -34,6 +35,7 @@ class VideoLayoutBuilder extends AbstractLayoutBuilder<VideoLayoutConstraints> {
     required this.isVertical,
     required this.horizontalScreen,
     this.verticalVideoLayout = VerticalVideoLayout.centerThreeColumn,
+    this.layoutProfile,
     required this.padding,
     required this.builder,
   });
@@ -42,6 +44,7 @@ class VideoLayoutBuilder extends AbstractLayoutBuilder<VideoLayoutConstraints> {
   final bool isVertical;
   final bool horizontalScreen;
   final VerticalVideoLayout verticalVideoLayout;
+  final VideoLayoutProfile? layoutProfile;
   final EdgeInsets padding;
 
   @override
@@ -51,7 +54,7 @@ class VideoLayoutBuilder extends AbstractLayoutBuilder<VideoLayoutConstraints> {
   @override
   RenderObjectElement createElement() => _LayoutBuilderElement(this);
 
-  /// 创建视频布局构建渲染对象并传递竖屏布局偏好。
+  /// 创建视频布局构建渲染对象并传递当前排版配置。
   @override
   _RenderVideoLayoutBuilder createRenderObject(BuildContext context) =>
       _RenderVideoLayoutBuilder(
@@ -60,9 +63,10 @@ class VideoLayoutBuilder extends AbstractLayoutBuilder<VideoLayoutConstraints> {
         isVertical: isVertical,
         horizontalScreen: horizontalScreen,
         verticalVideoLayout: verticalVideoLayout,
+        layoutProfile: layoutProfile,
       );
 
-  /// 同步更新主题、安全边距、竖屏标记及竖屏布局偏好。
+  /// 同步更新主题、安全边距、竖屏标记及当前排版配置。
   @override
   void updateRenderObject(
     BuildContext context,
@@ -72,7 +76,8 @@ class VideoLayoutBuilder extends AbstractLayoutBuilder<VideoLayoutConstraints> {
       ..theme = theme
       ..padding = padding
       ..isVertical = isVertical
-      ..verticalVideoLayout = verticalVideoLayout;
+      ..verticalVideoLayout = verticalVideoLayout
+      ..layoutProfile = layoutProfile;
   }
 }
 
@@ -80,6 +85,7 @@ class _LayoutBuilderElement
     extends LayoutBuilderElement<VideoLayoutConstraints> {
   _LayoutBuilderElement(super.widget);
 
+  /// 比较两次布局约束是否完全一致，包含自定义占比与镜像方向。
   static bool _isSameLayout(
     VideoLayoutConstraints? lastLayoutInfo,
     VideoLayoutConstraints layoutInfo,
@@ -88,7 +94,9 @@ class _LayoutBuilderElement
         lastLayoutInfo.theme == layoutInfo.theme &&
         lastLayoutInfo.padding == layoutInfo.padding &&
         lastLayoutInfo.layoutType == layoutInfo.layoutType &&
-        lastLayoutInfo.isVertical == layoutInfo.isVertical;
+        lastLayoutInfo.isVertical == layoutInfo.isVertical &&
+        lastLayoutInfo.playerWidthRatio == layoutInfo.playerWidthRatio &&
+        lastLayoutInfo.mirrorHorizontal == layoutInfo.mirrorHorizontal;
   }
 
   VideoLayoutConstraints? _lastLayoutInfo;
@@ -114,6 +122,7 @@ class _RenderVideoLayoutBuilder extends RenderBox
     required this._isVertical,
     required this._horizontalScreen,
     required this._verticalVideoLayout,
+    required this._layoutProfile,
     required this._padding,
   });
 
@@ -140,6 +149,13 @@ class _RenderVideoLayoutBuilder extends RenderBox
     markNeedsLayout();
   }
 
+  VideoLayoutProfile? _layoutProfile;
+  set layoutProfile(VideoLayoutProfile? value) {
+    if (_layoutProfile == value) return;
+    _layoutProfile = value;
+    markNeedsLayout();
+  }
+
   EdgeInsets _padding;
   set padding(EdgeInsets value) {
     if (_padding == value) return;
@@ -151,6 +167,7 @@ class _RenderVideoLayoutBuilder extends RenderBox
   @override
   void performLayout() {
     final constraints = this.constraints;
+    final profile = _layoutProfile;
     layoutInfo = VideoLayoutConstraints.tightFor(
       theme: _theme,
       padding: _padding,
@@ -160,7 +177,10 @@ class _RenderVideoLayoutBuilder extends RenderBox
         horizontalScreen: _horizontalScreen,
         isVertical: _isVertical,
         verticalVideoLayout: _verticalVideoLayout,
+        layoutProfile: profile,
       ),
+      playerWidthRatio: profile?.widthRatio,
+      mirrorHorizontal: profile?.style.isMirrored ?? false,
       width: constraints.maxWidth,
       height: constraints.maxHeight,
     );

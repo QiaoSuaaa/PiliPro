@@ -3,10 +3,14 @@ import 'dart:typed_data';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/sliver/sliver_constrained_cross_axis.dart';
 import 'package:PiliPlus/models/common/video/vertical_video_layout.dart';
+import 'package:PiliPlus/models/common/video/video_layout_profile.dart';
 import 'package:PiliPlus/pages/video/widgets/video_layout.dart';
 import 'package:PiliPlus/pages/video/widgets/video_layout_constraints.dart';
+import 'package:PiliPlus/pages/video/widgets/video_layout_sheet.dart';
+import 'package:PiliPlus/plugin/pl_player/models/video_fit_type.dart';
 import 'package:PiliPlus/utils/global_data.dart';
 import 'package:PiliPlus/utils/storage.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/waterfall.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
@@ -159,6 +163,143 @@ void main() {
       expect(wrapped, isA<CenteredSliverConstrainedCrossAxis>());
       final constrained = wrapped as CenteredSliverConstrainedCrossAxis;
       expect(constrained.maxExtent, greaterThanOrEqualTo(680.0));
+    });
+  });
+
+  group('VideoLayoutProfile 自定义排版、占比与镜像', () {
+    test('横竖屏独立持久化配置与序列化还原', () async {
+      const portrait = VideoLayoutProfile(
+        style: VideoLayoutStyle.rightFullHeight,
+        widthRatio: 0.50,
+        videoFit: VideoFitType.cover,
+      );
+      const landscape = VideoLayoutProfile(
+        style: VideoLayoutStyle.rightSplit,
+        widthRatio: 0.62,
+        videoFit: VideoFitType.ratio_16x9,
+      );
+
+      await Pref.saveVideoLayoutProfile(portrait, isVerticalVideo: true);
+      await Pref.saveVideoLayoutProfile(landscape, isVerticalVideo: false);
+
+      expect(Pref.videoLayoutProfileFor(isVerticalVideo: true), portrait);
+      expect(Pref.videoLayoutProfileFor(isVerticalVideo: false), landscape);
+
+      await Pref.resetVideoLayoutProfile(isVerticalVideo: true);
+      await Pref.resetVideoLayoutProfile(isVerticalVideo: false);
+    });
+
+    test('defineVideoLayoutType 按横竖屏自定义配置映射布局类型', () {
+      const pcWide = BoxConstraints.tightFor(width: 1440, height: 900);
+      expect(
+        defineVideoLayoutType(
+          pcWide,
+          horizontalScreen: true,
+          isVertical: true,
+          layoutProfile: const VideoLayoutProfile(
+            style: VideoLayoutStyle.rightFullHeight,
+            widthRatio: 0.50,
+          ),
+        ),
+        VideoLayoutType.SV,
+      );
+      expect(
+        defineVideoLayoutType(
+          pcWide,
+          horizontalScreen: true,
+          isVertical: false,
+          layoutProfile: const VideoLayoutProfile(
+            style: VideoLayoutStyle.leftFullHeight,
+            widthRatio: 0.60,
+          ),
+        ),
+        VideoLayoutType.SH,
+      );
+      expect(
+        defineVideoLayoutType(
+          pcWide,
+          horizontalScreen: true,
+          isVertical: false,
+          layoutProfile: const VideoLayoutProfile(
+            style: VideoLayoutStyle.rightSplit,
+            widthRatio: 0.65,
+          ),
+        ),
+        VideoLayoutType.HLH,
+      );
+    });
+
+    testWidgets('50% 自定义宽度占比与左右镜像（右侧全高）位置校验', (tester) async {
+      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        const Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: SizedBox(
+              width: 1440,
+              height: 900,
+              child: VideoLayout(
+                layoutType: VideoLayoutType.SV,
+                appBar: null,
+                player: ColoredBox(key: Key('player'), color: Colors.black),
+                body: ColoredBox(key: Key('body'), color: Colors.white),
+                intro: null,
+                padding: EdgeInsets.zero,
+                isPortrait: false,
+                isFullScreen: false,
+                playerWidthRatio: 0.50,
+                mirrorHorizontal: true,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      final playerRect = tester.getRect(find.byKey(const Key('player')));
+      final bodyRect = tester.getRect(find.byKey(const Key('body')));
+      expect(playerRect.width, closeTo(720.0, 1.0));
+      expect(bodyRect.width, closeTo(720.0, 1.0));
+      expect(bodyRect.left, closeTo(0.0, 1.0));
+      expect(playerRect.left, closeTo(720.0, 1.0));
+    });
+
+    testWidgets('VideoLayoutSheet 面板可正常渲染并切换方向与占比', (tester) async {
+      tester.view.physicalSize = const Size(480, 720);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 420,
+                child: VideoLayoutSheet(
+                  initialIsVertical: true,
+                  currentVideoIsVertical: true,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('视频布局与排版'), findsOneWidget);
+      expect(find.text('50% 一半'), findsOneWidget);
+
+      await tester.tap(find.text('右侧全高'));
+      await tester.pumpAndSettle();
+      expect(
+        Pref.videoLayoutProfileFor(isVerticalVideo: true).style,
+        VideoLayoutStyle.rightFullHeight,
+      );
+
+      await Pref.resetVideoLayoutProfile(isVerticalVideo: true);
     });
   });
 }
