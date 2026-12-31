@@ -45,38 +45,36 @@ class _HomePageState extends CommonPageState<HomePage>
       final textTheme = Theme.of(context).textTheme;
       tabBar = Padding(
         padding: const EdgeInsets.only(top: 4),
-        child: SizedBox(
-          height: 42,
-          width: double.infinity,
-          child: TabBar(
-            controller: _homeController.tabController,
-            tabs: _homeController.tabs.map((e) => Tab(text: e.label)).toList(),
-            isScrollable: true,
-            labelPadding: const .symmetric(horizontal: 14),
-            labelColor: _colorScheme.onSurface,
-            unselectedLabelColor: _colorScheme.onSurfaceVariant,
-            labelStyle: textTheme.titleMedium!.copyWith(
-              fontSize: 17,
-              fontWeight: .w600,
-            ),
-            unselectedLabelStyle: textTheme.bodyLarge!.copyWith(fontSize: 15),
-            indicatorSize: .label,
-            indicator: UnderlineTabIndicator(
-              borderSide: BorderSide(width: 3, color: _colorScheme.primary),
-              borderRadius: Style.borderRadius6,
-              insets: const .symmetric(horizontal: 5),
-            ),
-            dividerColor: Colors.transparent,
-            dividerHeight: 0,
-            splashBorderRadius: Style.mdRadius,
-            tabAlignment: TabAlignment.center,
-            onTap: (_) {
-              feedBack();
-              if (!_homeController.tabController.indexIsChanging) {
-                _homeController.animateToTop();
-              }
-            },
+        child: TabBar(
+          controller: _homeController.tabController,
+          tabs: _homeController.tabs
+              .map((e) => Tab(height: 40, text: e.label))
+              .toList(),
+          isScrollable: true,
+          labelPadding: const .symmetric(horizontal: 14),
+          labelColor: _colorScheme.onSurface,
+          unselectedLabelColor: _colorScheme.onSurfaceVariant,
+          labelStyle: textTheme.titleMedium!.copyWith(
+            fontSize: 17,
+            fontWeight: .w600,
           ),
+          unselectedLabelStyle: textTheme.bodyLarge!.copyWith(fontSize: 15),
+          indicatorSize: .label,
+          indicator: UnderlineTabIndicator(
+            borderSide: BorderSide(width: 3, color: _colorScheme.primary),
+            borderRadius: Style.borderRadius6,
+            insets: const .symmetric(horizontal: 5),
+          ),
+          dividerColor: Colors.transparent,
+          dividerHeight: 0,
+          splashBorderRadius: Style.mdRadius,
+          tabAlignment: TabAlignment.center,
+          onTap: (_) {
+            feedBack();
+            if (!_homeController.tabController.indexIsChanging) {
+              _homeController.animateToTop();
+            }
+          },
         ),
       );
       if (_homeController.hideTopBar &&

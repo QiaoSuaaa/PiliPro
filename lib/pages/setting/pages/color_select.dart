@@ -359,19 +359,18 @@ class _Preview extends StatelessWidget {
         DefaultTabController(
           initialIndex: 1,
           length: HomeTabType.values.length,
-          child: SizedBox(
-            height: 42,
-            child: TabBar(
-              dividerHeight: 0,
-              isScrollable: true,
-              tabAlignment: .center,
-              labelPadding: const .symmetric(horizontal: 14),
-              labelColor: colorScheme.onSurface,
-              unselectedLabelColor: colorScheme.onSurfaceVariant,
-              labelStyle: const TextStyle(fontSize: 17, fontWeight: .w600),
-              unselectedLabelStyle: const TextStyle(fontSize: 15),
-              tabs: HomeTabType.values.map((e) => Tab(text: e.label)).toList(),
-            ),
+          child: TabBar(
+            dividerHeight: 0,
+            isScrollable: true,
+            tabAlignment: .center,
+            labelPadding: const .symmetric(horizontal: 14),
+            labelColor: colorScheme.onSurface,
+            unselectedLabelColor: colorScheme.onSurfaceVariant,
+            labelStyle: const TextStyle(fontSize: 17, fontWeight: .w600),
+            unselectedLabelStyle: const TextStyle(fontSize: 15),
+            tabs: HomeTabType.values
+                .map((e) => Tab(height: 40, text: e.label))
+                .toList(),
           ),
         ),
         const Padding(

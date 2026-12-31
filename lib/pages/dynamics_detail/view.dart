@@ -297,58 +297,56 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
 
   /// 构建动态详情页转发/评论/点赞分类标签栏。
   Widget _buildTabBar() {
-    return SizedBox(
-      height: 42,
-      child: DynTabBar(
-        padding: .zero,
-        // isScrollable: true,
-        indicatorSize: .tab,
-        tabAlignment: .start,
-        controller: tabController,
-        labelPadding: const .symmetric(horizontal: 14),
-        labelColor: colorScheme.primary,
-        unselectedLabelColor: colorScheme.onSurfaceVariant,
-        labelStyle: theme.textTheme.labelLarge?.copyWith(fontWeight: .w600),
-        unselectedLabelStyle: theme.textTheme.labelLarge,
-        dividerColor: colorScheme.outlineVariant.withValues(alpha: 0.45),
-        onTap: (value) {
-          if (!tabController.indexIsChanging) {
-            final positions = PrimaryScrollController.of(context).positions;
-            if (positions.length == 1) {
-              final postion = positions.single;
-              if (postion.pixels >= postion.maxScrollExtent) {
-                postion.jumpTo(postion.pixels);
-              }
-              switch (value) {
-                case 0:
-                  _onRefresh(_repostController.onRefresh());
-                case 1:
-                  _onRefresh(controller.onRefresh());
-                case 2:
-                  _onRefresh(_likeController.onRefresh());
-              }
-            } else if (positions.length > 1) {
-              positions.elementAt(1).jumpTo(0);
+    return DynTabBar(
+      padding: .zero,
+      // isScrollable: true,
+      indicatorSize: .tab,
+      tabAlignment: .start,
+      controller: tabController,
+      labelPadding: const .symmetric(horizontal: 14),
+      labelColor: colorScheme.primary,
+      unselectedLabelColor: colorScheme.onSurfaceVariant,
+      labelStyle: theme.textTheme.labelLarge?.copyWith(fontWeight: .w600),
+      unselectedLabelStyle: theme.textTheme.labelLarge,
+      dividerColor: colorScheme.outlineVariant.withValues(alpha: 0.45),
+      onTap: (value) {
+        if (!tabController.indexIsChanging) {
+          final positions = PrimaryScrollController.of(context).positions;
+          if (positions.length == 1) {
+            final postion = positions.single;
+            if (postion.pixels >= postion.maxScrollExtent) {
+              postion.jumpTo(postion.pixels);
             }
+            switch (value) {
+              case 0:
+                _onRefresh(_repostController.onRefresh());
+              case 1:
+                _onRefresh(controller.onRefresh());
+              case 2:
+                _onRefresh(_likeController.onRefresh());
+            }
+          } else if (positions.length > 1) {
+            positions.elementAt(1).jumpTo(0);
           }
-        },
-        tabs: DynType.values
-            .map(
-              (e) => Tab(
-                child: Obx(() {
-                  final count = switch (e) {
-                    .repost => _repostController.count.value,
-                    .reply => controller.count.value,
-                    .like => _likeController.count.value,
-                  };
-                  return Text(
-                    '${e.label}${count < 0 ? '' : ' ${NumUtils.numFormat(count)}'}',
-                  );
-                }),
-              ),
-            )
-            .toList(),
-      ),
+        }
+      },
+      tabs: DynType.values
+          .map(
+            (e) => Tab(
+              height: 40,
+              child: Obx(() {
+                final count = switch (e) {
+                  .repost => _repostController.count.value,
+                  .reply => controller.count.value,
+                  .like => _likeController.count.value,
+                };
+                return Text(
+                  '${e.label}${count < 0 ? '' : ' ${NumUtils.numFormat(count)}'}',
+                );
+              }),
+            ),
+          )
+          .toList(),
     );
   }
 

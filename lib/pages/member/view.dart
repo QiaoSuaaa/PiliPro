@@ -166,14 +166,11 @@ class _MemberPageState extends State<MemberPage> {
                     child: Column(
                       children: [
                         if ((_userController.tab2?.length ?? 0) > 1)
-                          SizedBox(
-                            height: 45,
-                            child: PersonalTabBar(
-                              scrollable: _userController.tabs.length > 5,
-                              controller: _userController.tabController,
-                              tabs: _userController.tabs,
-                              onTap: _userController.onTapTab,
-                            ),
+                          PersonalTabBar(
+                            scrollable: _userController.tabs.length > 5,
+                            controller: _userController.tabController,
+                            tabs: _userController.tabs,
+                            onTap: _userController.onTapTab,
                           ),
                         Expanded(child: _buildBody),
                       ],
